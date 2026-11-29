@@ -39,6 +39,70 @@ Base UC는 Extending UC에 독립적임
 
 \* 화살표 방향은 최초 interaction 방향, 점선은 «include». 원본: `diagrams/use_case.svg` (생성 스크립트 `diagrams/use_case_gen.py`)
 
+**Use Case별 Diagram**
+
+위 통합 Diagram을 Use Case별로 나누어 각 UC의 Triggering Actor(왼쪽)와 관련 Actor(오른쪽)를 보인다. «include»를 사용하는 UC(UC-03, UC-09, UC-15)는 포함되는 UC-05와 그 Actor를 함께 표시하고, UC-05는 자신을 포함하는 UC를 함께 표시한다. 원본: `diagrams/uc/uc_NN.svg` (생성 스크립트 `diagrams/use_case_each_gen.py`, 통합 Diagram과 같은 배치 데이터 사용)
+
+*UC-01 자전거 반납*
+
+![UC-01 자전거 반납](diagrams/uc/uc_01.png)
+
+*UC-02 자전거 대여*
+
+![UC-02 자전거 대여](diagrams/uc/uc_02.png)
+
+*UC-03 자전거 예약 관리·수수료 결제*
+
+![UC-03 자전거 예약 관리·수수료 결제](diagrams/uc/uc_03.png)
+
+*UC-04 장비 고장 감지*
+
+![UC-04 장비 고장 감지](diagrams/uc/uc_04.png)
+
+*UC-05 요금 결제*
+
+![UC-05 요금 결제](diagrams/uc/uc_05.png)
+
+*UC-06 주변 대여소 조회*
+
+![UC-06 주변 대여소 조회](diagrams/uc/uc_06.png)
+
+*UC-07 결제수단 관리*
+
+![UC-07 결제수단 관리](diagrams/uc/uc_07.png)
+
+*UC-08 만료 예약 자동 취소*
+
+![UC-08 만료 예약 자동 취소](diagrams/uc/uc_08.png)
+
+*UC-09 요금 정산·결제 후속 처리*
+
+![UC-09 요금 정산·결제 후속 처리](diagrams/uc/uc_09.png)
+
+*UC-10 재배치 대상 대여소 추천*
+
+![UC-10 재배치 대상 대여소 추천](diagrams/uc/uc_10.png)
+
+*UC-11 대여소 현황 관제*
+
+![UC-11 대여소 현황 관제](diagrams/uc/uc_11.png)
+
+*UC-12 잠금 장치 원격 제어*
+
+![UC-12 잠금 장치 원격 제어](diagrams/uc/uc_12.png)
+
+*UC-13 정비 자전거 관리*
+
+![UC-13 정비 자전거 관리](diagrams/uc/uc_13.png)
+
+*UC-14 이용 이력 조회*
+
+![UC-14 이용 이력 조회](diagrams/uc/uc_14.png)
+
+*UC-15 미결제 요금 결제*
+
+![UC-15 미결제 요금 결제](diagrams/uc/uc_15.png)
+
 **Actor 구성**
 
 - System Context Diagram의 External Entity 10개(자전거 이용자, 관제 관리자, 정비 담당자, 고객센터 상담원, 인식 리더기, 잠금 장치, 거치대 카메라, 키오스크, 결제 대행 시스템, 앱 푸시 서버)를 그대로 Actor로 사용한다. External Interface 9개는 모두 같은 방향의 Association으로 표현된다.
