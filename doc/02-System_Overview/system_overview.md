@@ -22,9 +22,9 @@ External entity 입장에서 명명; 시스템 관점에서의 기능/역할이 
 Interface의 목적/특성 등이 반영된 이름을 정의함.
 -->
 
-![System Context Diagram](diagrams/system_context.png)
+![System Context Diagram](../ETC/diagrams/system_context.png)
 
-\* 화살표 방향은 최초 제어 방향(Client → Server), [ ]는 multiplicity. 원본: `diagrams/system_context.mmd`
+\* 화살표 방향은 최초 제어 방향(Client → Server), [ ]는 multiplicity. 원본: `../ETC/diagrams/system_context.mmd`
 
 | External Interface | 방향 | 유형 | 목적 |
 | --- | --- | --- | --- |

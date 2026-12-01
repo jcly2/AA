@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
 # 머메이드(.mmd) → draw.io(.drawio) → PNG 한 번에.
-# 사용: tools/convert.sh <입력.mmd> <출력 폴더> [viewer-static.min.js 경로]
+# 사용: tools/convert.sh <입력.mmd> [출력 폴더] [viewer-static.min.js 경로]
+#   출력 폴더를 생략하거나 "-"로 주면 diagrams/draw_io/ 에 저장한다
+#   (viewer만 주려면: tools/convert.sh a.mmd - <viewer 경로>)
 #   필요: Node.js, Python 3, Playwright(chromium), mermaid-cli(npx로 자동 설치)
 #   viewer-static.min.js: draw.io 공식 저장소 jgraph/drawio의 src/main/webapp/js/viewer-static.min.js
 #   (경로를 주지 않으면 PNG는 건너뛴다)
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
-in="$1"; out="$2"; viewer="${3:-}"
+in="$1"; out="${2:--}"; viewer="${3:-}"
+[ "$out" = "-" ] && out="$here/../draw_io"
 name="$(basename "${in%.mmd}")"
 work="$(mktemp -d)"
 mkdir -p "$out"

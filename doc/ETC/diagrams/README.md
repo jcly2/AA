@@ -87,7 +87,17 @@ git clone --depth 1 https://github.com/jgraph/drawio.git
 ```
 
 ### 3.2 실행
-한 번에 변환합니다. 결과는 출력 폴더의 `<이름>.drawio`와 `png/<이름>.png`입니다.
+한 번에 변환합니다. 결과는 출력 폴더의 `<이름>.drawio`와 `png/<이름>.png`입니다. **출력 폴더를 생략하거나 `-`로 주면 `draw_io/`에 저장합니다**(이 저장소의 기본 저장 위치).
+
+```bash
+tools/convert.sh system_context.mmd
+```
+
+```bash
+tools/convert.sh system_context.mmd - drawio/src/main/webapp/js/viewer-static.min.js
+```
+
+예제처럼 다른 폴더에 저장하려면 출력 폴더를 직접 줍니다.
 
 ```bash
 tools/convert.sh example/sample.mmd example/out drawio/src/main/webapp/js/viewer-static.min.js
@@ -121,13 +131,14 @@ node tools/render_drawio_png.js example/out example/out/png drawio/src/main/weba
 ### 3.3 파일
 | 파일 | 역할 |
 | --- | --- |
-| `tools/convert.sh` | ①~⑥을 한 번에 실행 |
+| `tools/convert.sh` | ①~⑥을 한 번에 실행. 출력 폴더 기본값은 `draw_io/` |
 | `tools/extract_layout.js` | 머메이드 SVG → 좌표 JSON. 노드(`g.node`), subgraph(`g.cluster`), 선(`path.flowchart-link`의 `data-points`, 글자) |
 | `tools/mmd2drawio.py` | 좌표 JSON + 머메이드 원본 → draw.io. 크기 통일, 40 격자, 줄·열 맞춤, 순서 유지, subgraph 맞춤, 직교선, 변 위 연결점 분배 |
 | `tools/check_drawio.py` | 격자 벗어남·도형 겹침 점검. 0이어야 합니다 |
 | `tools/render_drawio_png.js` | draw.io 공식 뷰어로 PNG(2배 해상도) 생성. 서버 없이 페이지에 스크립트를 직접 넣습니다 |
 | `example/sample.mmd` | 예제(4.2 CQRS 그림을 줄인 것) |
 | `example/out/` | 예제 결과(`sample.drawio`, `png/sample.png`) |
+| `draw_io/` | 이 저장소에서 생성한 `.drawio`와 `png/`의 기본 저장 위치 |
 
 ### 3.4 코드에서 볼 곳
 - **머메이드 SVG에서 좌표 읽기** (`extract_layout.js`)

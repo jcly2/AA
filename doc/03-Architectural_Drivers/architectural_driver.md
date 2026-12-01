@@ -35,69 +35,69 @@ Use case간의 <<extend>> 관계 사용
 Base UC는 Extending UC에 독립적임
 -->
 
-![Use Case Diagram](diagrams/use_case.png)
+![Use Case Diagram](../ETC/diagrams/use_case.png)
 
-\* 화살표 방향은 최초 interaction 방향, 점선은 «include». 원본: `diagrams/use_case.svg` (생성 스크립트 `diagrams/use_case_gen.py`). UC별 Diagram 원본: `diagrams/uc/uc_NN.svg` (생성 스크립트 `diagrams/use_case_each_gen.py`, 통합 Diagram과 같은 배치 데이터 사용)
+\* 화살표 방향은 최초 interaction 방향, 점선은 «include». 원본: `../ETC/diagrams/use_case.svg` (생성 스크립트 `../ETC/diagrams/use_case_gen.py`). UC별 Diagram 원본: `../ETC/diagrams/uc/uc_NN.svg` (생성 스크립트 `../ETC/diagrams/use_case_each_gen.py`, 통합 Diagram과 같은 배치 데이터 사용)
 
 *UC-01 자전거 반납*
 
-![UC-01 자전거 반납](diagrams/uc/uc_01.png)
+![UC-01 자전거 반납](../ETC/diagrams/uc/uc_01.png)
 
 *UC-02 자전거 대여*
 
-![UC-02 자전거 대여](diagrams/uc/uc_02.png)
+![UC-02 자전거 대여](../ETC/diagrams/uc/uc_02.png)
 
 *UC-03 장비 고장 감지*
 
-![UC-03 장비 고장 감지](diagrams/uc/uc_03.png)
+![UC-03 장비 고장 감지](../ETC/diagrams/uc/uc_03.png)
 
 *UC-04 요금 결제*
 
-![UC-04 요금 결제](diagrams/uc/uc_04.png)
+![UC-04 요금 결제](../ETC/diagrams/uc/uc_04.png)
 
 *UC-05 요금 정산·결제 후속 처리*
 
-![UC-05 요금 정산·결제 후속 처리](diagrams/uc/uc_05.png)
+![UC-05 요금 정산·결제 후속 처리](../ETC/diagrams/uc/uc_05.png)
 
 *UC-06 주변 대여소 조회*
 
-![UC-06 주변 대여소 조회](diagrams/uc/uc_06.png)
+![UC-06 주변 대여소 조회](../ETC/diagrams/uc/uc_06.png)
 
 *UC-07 결제수단 관리*
 
-![UC-07 결제수단 관리](diagrams/uc/uc_07.png)
+![UC-07 결제수단 관리](../ETC/diagrams/uc/uc_07.png)
 
 *UC-08 만료 예약 자동 취소*
 
-![UC-08 만료 예약 자동 취소](diagrams/uc/uc_08.png)
+![UC-08 만료 예약 자동 취소](../ETC/diagrams/uc/uc_08.png)
 
 *UC-09 자전거 예약 관리·수수료 결제*
 
-![UC-09 자전거 예약 관리·수수료 결제](diagrams/uc/uc_09.png)
+![UC-09 자전거 예약 관리·수수료 결제](../ETC/diagrams/uc/uc_09.png)
 
 *UC-10 재배치 대상 대여소 추천*
 
-![UC-10 재배치 대상 대여소 추천](diagrams/uc/uc_10.png)
+![UC-10 재배치 대상 대여소 추천](../ETC/diagrams/uc/uc_10.png)
 
 *UC-11 대여소 현황 관제*
 
-![UC-11 대여소 현황 관제](diagrams/uc/uc_11.png)
+![UC-11 대여소 현황 관제](../ETC/diagrams/uc/uc_11.png)
 
 *UC-12 잠금 장치 원격 제어*
 
-![UC-12 잠금 장치 원격 제어](diagrams/uc/uc_12.png)
+![UC-12 잠금 장치 원격 제어](../ETC/diagrams/uc/uc_12.png)
 
 *UC-13 정비 자전거 관리*
 
-![UC-13 정비 자전거 관리](diagrams/uc/uc_13.png)
+![UC-13 정비 자전거 관리](../ETC/diagrams/uc/uc_13.png)
 
 *UC-14 이용 이력 조회*
 
-![UC-14 이용 이력 조회](diagrams/uc/uc_14.png)
+![UC-14 이용 이력 조회](../ETC/diagrams/uc/uc_14.png)
 
 *UC-15 미결제 요금 결제*
 
-![UC-15 미결제 요금 결제](diagrams/uc/uc_15.png)
+![UC-15 미결제 요금 결제](../ETC/diagrams/uc/uc_15.png)
 
 **Actor 구성**
 
