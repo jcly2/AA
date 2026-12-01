@@ -6,3 +6,4 @@
 [software-architecture-spec-template-analysis.md] 소프트웨어 아키텍처 명세 보고서 양식 분석 자료, 작성 가이드 정리
 ["Reference/평가피드백예제/취약계층돌봄-Interim-Report-Feedback-요약.pdf"] 중간 평가 피드백 자료. 문서, 아키텍처 요구사항 검토
 ["Reference/2026 AA 인증과제-보고서-양식-v4.2.pdf"] 소프트웨어 아키텍트 인증 보고서 양식, 작성 가이드 포함
+[review_guide.md] 아키텍처 명세 리뷰 가이드. 참고 자료 용도, 장별 체크리스트, 평가자 지적 패턴, docx 검토 방법, 팀 결정 사항, 리뷰 결과 작성 형식
