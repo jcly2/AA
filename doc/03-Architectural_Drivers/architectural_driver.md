@@ -108,6 +108,7 @@ Base UC는 Extending UC에 독립적임
 - 반납 후 이용 요금 결제, 결과 불명 결제의 재조회, 환불은 모두 UC-05에서 한 가지 규칙으로 처리한다. 반납·대여·예약·장비 고장 감지 UC는 "정산 대기", "환불 대기" 같은 상태만 남긴다.
 - 과제 안내 자료에 없고 아키텍처와 관련이 적은 단순 기능(이용자의 본인 이용 내역 조회)은 UC에서 제외한다.
 
+<!-- docx 제외 시작: 중간 피드백 C29("템플릿에 없는 테이블")에 따라 docx에는 넣지 않는다. UC→Actor·SF 대응의 근거 확인용으로 md에만 유지한다. -->
 **Use Case List**
 
 | ID | Use Case | Triggering Actor | 관련 Actor | 관계 | System Feature |
@@ -127,6 +128,7 @@ Base UC는 Extending UC에 독립적임
 | UC-13 | 정비 자전거 관리 | 정비 담당자 | 키오스크 | – | SF-05 |
 | UC-14 | 이용 이력 조회 | 고객센터 상담원 | – | – | SF-09 |
 | UC-15 | 미결제 요금 결제 | 자전거 이용자 | – | UC-04 «include» | SF-04 |
+<!-- docx 제외 끝 -->
 
 \* UC 번호 부여 기준: Text 명세 대상 5개를 UC-01~UC-05로 두었다. 선정 기준은 "명세 대상 QA-01~05가 참조하는 UC를 모두 포함할 것"이며, 순서는 기본 업무 흐름(반납 → 대여) → 장비 감시 → 결제(Included UC → Including UC) 순이다. UC-06~UC-15는 Diagram에만 표현하고, 명세는 참고용 부록(`architectural_driver_appendix.md`)에 둔다.
 
