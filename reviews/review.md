@@ -21,12 +21,12 @@
 
 | 참고 문서 | 확인한 내용 |
 | --- | --- |
-| `doc/Materials/공공자전거 대여 시스템 개발.txt` | 과제 시나리오 원문. 요구사항이 원문과 어긋나는지 확인 |
-| `doc/Reference/Study/2026 AA 아키텍쳐 개론 11월 updated.pdf` | 1차 평가 범위(1~3장), CEP 보고서 작성 방법 |
+| `references/assignment/공공자전거 대여 시스템 개발.txt` | 과제 시나리오 원문. 요구사항이 원문과 어긋나는지 확인 |
+| `references/lectures/2026 AA 아키텍쳐 개론 11월 updated.pdf` | 1차 평가 범위(1~3장), CEP 보고서 작성 방법 |
 | 요구사항 분석·OOAD 강의 자료 | Context Diagram, Use Case, QA Scenario 작성 규칙 |
-| `doc/software-architecture-spec-template-analysis.md` | 보고서 양식의 장별 작성 방법 요약 |
-| `doc/Reference/2026 AA 인증과제-보고서-양식-v4.2.pdf` | 쪽수 제한, UC·QA 명세 개수 |
-| `doc/Reference/평가피드백예제/취약계층돌봄-Interim-Report-Feedback-요약.pdf` | 평가자가 실제로 지적하는 항목(체크리스트로 사용) |
+| `guides/report-template-analysis.md` | 보고서 양식의 장별 작성 방법 요약 |
+| `references/template/2026 AA 인증과제-보고서-양식-v4.2.pdf` | 쪽수 제한, UC·QA 명세 개수 |
+| `references/feedback-examples/취약계층돌봄-Interim-Report-Feedback-요약.pdf` | 평가자가 실제로 지적하는 항목(체크리스트로 사용) |
 
 ### 리뷰에 적용한 주요 규칙
 
@@ -126,9 +126,9 @@ Importance와 Difficulty가 모두 "상"인 5개를 선정했다.
 > | UC-03 | **UC-09** | 자전거 예약 관리·수수료 결제 (부록) |
 > | UC-06~08, 10~15 | 변경 없음 | (부록) |
 >
-> 이 문서의 UC 번호는 모두 신규 번호 기준이다. 변경 파일: `doc/03-Architectural_Drivers/architectural_driver.md`, `doc/03-Architectural_Drivers/architectural_driver_appendix.md`, `doc/ETC/diagrams/use_case_gen.py`, `doc/ETC/diagrams/use_case.svg/png`, `doc/ETC/diagrams/uc/uc_NN.svg/png`.
+> 이 문서의 UC 번호는 모두 신규 번호 기준이다. 변경 파일: `report/03-Architectural_Drivers/architectural_driver.md`, `report/03-Architectural_Drivers/architectural_driver_appendix.md`, `report/diagrams/use_case_gen.py`, `report/diagrams/use_case.svg/png`, `report/diagrams/uc/uc_NN.svg/png`.
 
-명세에서 뺀 UC 10개와 QA 7개는 삭제하지 않고 `doc/03-Architectural_Drivers/architectural_driver_appendix.md`로 옮겨 보존했다. UC Diagram에는 15개를 모두 그대로 둔다(최대 20개 이내).
+명세에서 뺀 UC 10개와 QA 7개는 삭제하지 않고 `report/03-Architectural_Drivers/architectural_driver_appendix.md`로 옮겨 보존했다. UC Diagram에는 15개를 모두 그대로 둔다(최대 20개 이내).
 
 ---
 
@@ -136,7 +136,7 @@ Importance와 Difficulty가 모두 "상"인 5개를 선정했다.
 
 모든 변경은 커밋 전 상태이며 `git diff`로 확인할 수 있다.
 
-### 5.1 `doc/01-Project_Overview/project_overview.md` (1장, 약 3.5쪽 → 2쪽 목표)
+### 5.1 `report/01-Project_Overview/project_overview.md` (1장, 약 3.5쪽 → 2쪽 목표)
 
 | 구분 | 변경 내용 |
 | --- | --- |
@@ -147,7 +147,7 @@ Importance와 Difficulty가 모두 "상"인 5개를 선정했다.
 | Stakeholder | 11명 모두 유지. 각 행을 "배경·역할 1줄 + 애로사항 1줄"로 축약 |
 | Business Goal | 18개 모두 유지(SF 추적성). 목표 문장만 줄이고 지표·중요도는 그대로. BG-01 기준값은 하단 "측정 기준" 주석(직전 1년 실적)을 따르도록 "기존 대비"로 통일 |
 
-### 5.2 `doc/02-System_Overview/system_overview.md` (2장)
+### 5.2 `report/02-System_Overview/system_overview.md` (2장)
 
 | 구분 | 변경 내용 |
 | --- | --- |
@@ -185,7 +185,7 @@ Importance와 Difficulty가 모두 "상"인 5개를 선정했다.
 | 30 | 중복 통보 | UC-01 A2, QA-03 |
 | 33 | 장치 복구(연속 3회 정상) | UC-03 A3 |
 
-### 5.3 `doc/03-Architectural_Drivers/architectural_driver.md` (3장)
+### 5.3 `report/03-Architectural_Drivers/architectural_driver.md` (3장)
 
 | 구분 | 변경 내용 | 관련 지적 |
 | --- | --- | --- |
@@ -213,7 +213,7 @@ Importance와 Difficulty가 모두 "상"인 5개를 선정했다.
   - "이 기록이 영구 저장된 시점" → "이 기록은 이후 장애가 나도 유실되지 않는다"
   - "서로 기다리지 않고 진행" → "그 결과는 단계 6~9에 영향을 주지 않는다"
 
-### 5.4 `doc/03-Architectural_Drivers/architectural_driver_appendix.md` (신규)
+### 5.4 `report/03-Architectural_Drivers/architectural_driver_appendix.md` (신규)
 
 명세 대상에서 제외한 UC 10개, QA 7개, UC별 Diagram을 원문 그대로 보존한 참고용 파일이다. 제출 대상이 아니다.
 

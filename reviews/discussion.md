@@ -1,7 +1,7 @@
 # 팀 협의 자료: 3장 Architectural Driver 검토 사항
 
 - 작성일: 2026-12-01
-- 대상 문서: `doc/03-Architectural_Drivers/architectural_driver.md` (보고서 3장)
+- 대상 문서: `report/03-Architectural_Drivers/architectural_driver.md` (보고서 3장)
 - 목적: 3장 검토 중 나온 쟁점을 팀원과 공유하고, 결정이 필요한 항목에 대해 의견을 모으기 위함
 
 | # | 항목 | 상태 |
@@ -50,7 +50,7 @@ QA-01 "출퇴근 피크 시 반납 확정 표시"는 이용자가 자전거를 �
 
 **시간 목표(P95 2.5초, 최대 4초)의 측정 대상을 UC-01 기본 흐름으로 한정한다. 처리 누락 0건은 모든 반납에 그대로 적용한다.**
 
-`doc/03-Architectural_Drivers/architectural_driver.md` QA-01 Response Measure의 "측정 기준" 끝에 다음 문장을 추가했다.
+`report/03-Architectural_Drivers/architectural_driver.md` QA-01 Response Measure의 "측정 기준" 끝에 다음 문장을 추가했다.
 
 > 시간 측정 대상은 잠금 장치가 잠금 결과를 정상 응답한 반납(UC-01 기본 흐름)으로 한정하며, 잠금 재시도·상태 조회(UC-01 E3)와 잠금 실패(E2) 건은 제외한다
 
@@ -90,7 +90,7 @@ QA 목록에는 12개를 식별했고, 이 중 Importance(I)와 Difficulty(D)가
 
 ### 2.2 쟁점
 
-과제 원문(`doc/Materials/공공자전거 대여 시스템 개발.txt`)은 품질 속성 예시로 다음 네 가지를 든다.
+과제 원문(`references/assignment/공공자전거 대여 시스템 개발.txt`)은 품질 속성 예시로 다음 네 가지를 든다.
 
 > 확장성(거치소 및 앱 사용자 증대) / 성능(신속한 대여·반납·파손 점검) / 가용성(365일 24시간, 장비 고장 탐지) / 보안성(고객 정보 보호)
 
@@ -162,7 +162,7 @@ UC 명세 대상은 "명세한 QA가 참조하는 UC를 모두 포함한다"는 
 
 ## 참고 파일
 
-- `doc/03-Architectural_Drivers/architectural_driver.md`: 3장 원본 (QA 목록, QA-01 Scenario)
-- `doc/03-Architectural_Drivers/architectural_driver_appendix.md`: 명세에서 제외한 UC·QA 원문
+- `report/03-Architectural_Drivers/architectural_driver.md`: 3장 원본 (QA 목록, QA-01 Scenario)
+- `report/03-Architectural_Drivers/architectural_driver_appendix.md`: 명세에서 제외한 UC·QA 원문
 - `review_interim_pdf.md`, `review_interim_docx.md`: 제출본 리뷰 결과 (이 협의 항목은 리뷰의 M1에 해당)
-- `doc/Materials/공공자전거 대여 시스템 개발.txt`: 과제 원문 (품질 속성 예시)
+- `references/assignment/공공자전거 대여 시스템 개발.txt`: 과제 원문 (품질 속성 예시)

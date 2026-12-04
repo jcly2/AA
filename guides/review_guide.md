@@ -4,7 +4,7 @@
 
 - 작성일: 2026-12-01 (같은 날 개정: 멘토 코멘트, 장 간 연결 대조표, UC 블랙박스 규칙, 11월 차수 범위 변경, 그림 규칙, 4~5장 감점 포인트 추가)
 - 적용 범위: 1~3장(1차 평가). 4~6장(2차 평가) 기준은 8절에 요약
-- 양식의 장별 작성 규칙은 `doc/software-architecture-spec-template-analysis.md`에 있다. 이 문서는 그 규칙을 **리뷰 관점의 점검 항목**으로 바꾸고, 평가 피드백 패턴, 멘토 코멘트, 이 과제에서 내린 결정을 더한 것이다.
+- 양식의 장별 작성 규칙은 `guides/report-template-analysis.md`에 있다. 이 문서는 그 규칙을 **리뷰 관점의 점검 항목**으로 바꾸고, 평가 피드백 패턴, 멘토 코멘트, 이 과제에서 내린 결정을 더한 것이다.
 
 ---
 
@@ -14,21 +14,21 @@
 
 | 자료 | 경로 | 리뷰에서 쓰는 곳 |
 | --- | --- | --- |
-| 과제 원문 | `doc/Materials/공공자전거 대여 시스템 개발.txt` | 요구사항이 원문과 다른지 확인. 다르면 "안내 자료 수정·확장" 표시가 있는지 확인 |
-| 대여소 구성·개발 범위 그림 | `doc/Materials/대여소구성.png`, `시스템_설계_개발_범위.png` | External Entity와 개발 범위 확인 |
-| 보고서 양식 원본 | `doc/Reference/2026 AA 인증과제-보고서-양식-v4.2.pdf` / `.docx` | 장 구성, 쪽수 제한, 각 항목의 `<작성 방법>` |
-| 양식 분석 | `doc/software-architecture-spec-template-analysis.md` | 장별 규칙, 일관성 체크포인트, 분량 제한 요약. **7절 "전자칠판 프로젝트" 부분은 다른 과제 예시이므로 무시** |
-| 문서 목록 설명 | `doc/ETC/docu_guide.txt` | 참고 자료 안내 |
-| 아키텍처 개론 | `doc/Reference/Study/2026 AA 아키텍쳐 개론 11월 updated.pdf` | 평가 범위(1차 1~3장), 보고서 작성 가이드 |
-| 요구사항 분석 강의 | `doc/Reference/Study/삼성전자AA_요구사항분석_강의_20261124-1125_지은경.pdf` | Context Diagram, UC, QA Scenario 작성 규칙 |
-| OOAD 강의 | `doc/Reference/Study/2026 AA 4차 - OOAD (20261126).pdf` | UC 관계(«include»/«extend»), 2차 설계 |
-| 평가 피드백 예제 | `doc/Reference/평가피드백예제/취약계층돌봄-Interim-Report-Feedback-요약.pdf` (Final도 있음) | 평가자가 실제로 지적하는 패턴(4절). 그림 위주 쪽은 텍스트로 추출되지 않으므로 필요하면 이미지로 확인 |
-| 장별 원본 | `doc/01-Project_Overview` ~ `doc/06-Epilog` | 리뷰 대상 Markdown |
-| 명세 제외 UC·QA | `doc/03-Architectural_Drivers/architectural_driver_appendix.md` | 제출 대상 아님. 공유 데이터 사용 UC 대조에만 씀 |
-| Diagram 원본 | `doc/ETC/diagrams/` (`system_context.mmd`, `use_case_gen.py` 등) | 그림과 표가 일치하는지 확인 |
-| 제출 문서 | `HomeWork/*.docx` | 실제 평가 대상. **md와 따로 검토**(6절) |
+| 과제 원문 | `references/assignment/공공자전거 대여 시스템 개발.txt` | 요구사항이 원문과 다른지 확인. 다르면 "안내 자료 수정·확장" 표시가 있는지 확인 |
+| 대여소 구성·개발 범위 그림 | `references/assignment/대여소구성.png`, `시스템_설계_개발_범위.png` | External Entity와 개발 범위 확인 |
+| 보고서 양식 원본 | `references/template/2026 AA 인증과제-보고서-양식-v4.2.pdf` / `.docx` | 장 구성, 쪽수 제한, 각 항목의 `<작성 방법>` |
+| 양식 분석 | `guides/report-template-analysis.md` | 장별 규칙, 일관성 체크포인트, 분량 제한 요약. **7절 "전자칠판 프로젝트" 부분은 다른 과제 예시이므로 무시** |
+| 문서 목록 설명 | `guides/docu_guide.txt` | 참고 자료 안내 |
+| 아키텍처 개론 | `references/lectures/2026 AA 아키텍쳐 개론 11월 updated.pdf` | 평가 범위(1차 1~3장), 보고서 작성 가이드 |
+| 요구사항 분석 강의 | `references/lectures/삼성전자AA_요구사항분석_강의_20261124-1125_지은경.pdf` | Context Diagram, UC, QA Scenario 작성 규칙 |
+| OOAD 강의 | `references/lectures/2026 AA 4차 - OOAD (20261126).pdf` | UC 관계(«include»/«extend»), 2차 설계 |
+| 평가 피드백 예제 | `references/feedback-examples/취약계층돌봄-Interim-Report-Feedback-요약.pdf` (Final도 있음) | 평가자가 실제로 지적하는 패턴(4절). 그림 위주 쪽은 텍스트로 추출되지 않으므로 필요하면 이미지로 확인 |
+| 장별 원본 | `report/01-Project_Overview` ~ `report/06-Epilog` | 리뷰 대상 Markdown |
+| 명세 제외 UC·QA | `report/03-Architectural_Drivers/architectural_driver_appendix.md` | 제출 대상 아님. 공유 데이터 사용 UC 대조에만 씀 |
+| Diagram 원본 | `report/diagrams/` (`system_context.mmd`, `use_case_gen.py` 등) | 그림과 표가 일치하는지 확인 |
+| 제출 문서 | `submissions/final/*.docx` | 실제 평가 대상. **md와 따로 검토**(6절) |
 | 검토·결정 도구 | `.claude/agents/report-reviewer.md` (Claude Code용 검토 agent), `.claude/skills/grilling/`·`grill-me/` (결정용 grill 스킬) | 2절 "도구로 검토할 때", 7.1 결정 방법. 저장소에 파일을 넣은 뒤 사용한다 |
-| 이전 리뷰·협의 | `review_discussion/` (`review.md`, `review_interim_pdf.md`, `discussion.md`, `review_architect_*.md` 등 모든 리뷰·협의 파일) | 이미 지적되거나 결정된 사항 확인(7절) |
+| 이전 리뷰·협의 | `reviews/` (`review.md`, `review_interim_pdf.md`, `discussion.md`, `review_architect_*.md` 등 모든 리뷰·협의 파일) | 이미 지적되거나 결정된 사항 확인(7절) |
 
 ---
 
@@ -44,7 +44,7 @@
 **도구로 검토할 때**
 - Claude Code에서는 `report-reviewer` agent(`.claude/agents/report-reviewer.md`)를, Cowork 세션에서는 계정 스킬 `spec-report-review`를 쓴다. 둘 다 위 1~6 절차를 따른다.
 - 도구는 **이 가이드만 기준으로 읽는다.** 강의·피드백 PDF는 다시 읽지 않는다(필요한 내용은 3~5절에 요약되어 있다).
-- 도구는 `review_discussion/`에 결과 파일만 쓰고, md·docx·그림 원본은 고치지 않는다. 고칠지는 사용자가 정한다.
+- 도구는 `reviews/`에 결과 파일만 쓰고, md·docx·그림 원본은 고치지 않는다. 고칠지는 사용자가 정한다.
 - 사용자가 검토를 요청할 때만 돌린다. 기준을 바꿀 때는 도구 정의가 아니라 이 가이드를 고친다.
 
 ---
@@ -288,7 +288,7 @@
 | 문장이 중간에 잘림 | 수작업 편집 | md와 docx를 단어 단위로 비교 |
 | 4~6장 템플릿 안내문·다른 과제 예시 잔존 | 양식 파일에서 시작 | "Elevator", "주차장", `<작성` 검색 |
 | 목차 미갱신, 띄어쓰기 붙음 | 목차 필드 | "StakeholderList", "Decisionfor" 검색 |
-| 그림이 최신본이 아님 | 이미지 수동 삽입 | 내장 이미지 해상도·내용을 `doc/ETC/diagrams/` 최신본과 비교 |
+| 그림이 최신본이 아님 | 이미지 수동 삽입 | 내장 이미지 해상도·내용을 `report/diagrams/` 최신본과 비교 |
 
 **docx에 반드시 있어야 하는 근거 문장** (md에는 있으나 과거 제출본에서 빠졌던 것)
 
@@ -327,7 +327,7 @@
 | 파손 판정 주체 (12-03) | 카메라는 촬영만 하고 파손 판정은 시스템 내부에서 한다. 외부 판정 업체 API는 쓰지 않음(교수님 확인) | 2장 가정 10, `discussion_external_inspection_api_20261202.md` |
 | QA-07 Type (12-01) | 보안 – 저항성(Resistance). 계정 차단 보안 이벤트는 [확인 필요 목록]에 기록해 관제 관리자가 확인 | 3장 QA 목록, 부록 QA-07 |
 
-결정을 새로 내리거나 바꾸면 이 표에 한 줄 추가한다. 표의 `review.md`, `discussion.md`는 `review_discussion/`에 있다.
+결정을 새로 내리거나 바꾸면 이 표에 한 줄 추가한다. 표의 `review.md`, `discussion.md`는 `reviews/`에 있다.
 
 ### 7.1 아직 정하지 않은 사항
 
@@ -342,7 +342,7 @@
 
 ## 8. 2차 평가(4~5장) 리뷰 기준 요약
 
-상세 규칙은 양식 분석 문서 2.4~2.5절과 `doc/04-…/architectural_design_decision.md`의 `<작성 방법>`을 따른다. 리뷰 때 특히 볼 것만 적는다.
+상세 규칙은 양식 분석 문서 2.4~2.5절과 `report/04-…/architectural_design_decision.md`의 `<작성 방법>`을 따른다. 리뷰 때 특히 볼 것만 적는다.
 
 - **Design Goal**: QA를 다시 쓰지 않고, 그 QA를 어렵게 만드는 장애 요인(병목, fault 발생 상황, 변경 요인)을 구체화한다.
 - **Design Approach**: 같은 Goal을 푸는 대안끼리 비교한다(예: crash 탐지 → ping/echo vs heartbeat ○, ping/echo vs exception handling ✗).
@@ -351,7 +351,7 @@
   - 일반 설명이 아니라 이 시스템에 적용한 모습(View, 데이터, 주기, 비용)을 제시
 - **Decision**: 목표 QA를 포함한 관련 AD 관점의 장단점, 선택한 대안의 단점에 대한 대책
 - **5장 View**: UC ↔ Sequence, Component ↔ Node, External Interface ↔ Communication Path의 이름·방향·Multiplicity 일치
-- 1차 요구사항에서 남겨 둔 설계 소재는 `review_discussion/review.md` 8절에 있다.
+- 1차 요구사항에서 남겨 둔 설계 소재는 `reviews/review.md` 8절에 있다.
 - 장 간 연결은 3.0의 A14~A18로 대조한다. 멘토 코멘트 M6~M11, M14, M16(5절)도 함께 본다.
 
 ### 8.1 4장 Design Decision 감점 포인트 (피드백 사례 기준)
@@ -406,7 +406,7 @@
 
 ## 9. 리뷰 결과 작성 형식
 
-- 파일: 저장소 루트의 `review_discussion/` 디렉토리에 `review_<관점>_<YYYYMMDD>.md`로 만든다. 날짜는 KST 기준이다. 같은 날 같은 관점의 파일이 이미 있으면 덮어쓰지 않고 `review_<관점>_<YYYYMMDD>_<HHMM>.md`로 만든다. 리뷰 결과는 모두 이 디렉토리에 둔다.
+- 파일: 저장소 루트의 `reviews/` 디렉토리에 `review_<관점>_<YYYYMMDD>.md`로 만든다. 날짜는 KST 기준이다. 같은 날 같은 관점의 파일이 이미 있으면 덮어쓰지 않고 `review_<관점>_<YYYYMMDD>_<HHMM>.md`로 만든다. 리뷰 결과는 모두 이 디렉토리에 둔다.
 - 구성
   1. 대상(md 커밋, docx 파일명)과 기준
   2. 총평(잘된 점 한 단락, 감점 위험 요약)

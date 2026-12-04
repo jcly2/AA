@@ -1,13 +1,13 @@
 # 소프트웨어 아키텍처 명세 아키텍트 리뷰 (2026-12-01)
 
 - 대상
-  - **Markdown 원본**: `doc/01~06` (최신 커밋 "디렉토리 구조 변경" 기준)
-  - **제출 문서**: `HomeWork/2026년 AA 4차 인증과제 Interim 리포트 조창래.docx` (LibreOffice로 PDF 변환 시 54쪽. Word와 쪽 나눔이 조금 다를 수 있음)
+  - **Markdown 원본**: `report/01~06` (최신 커밋 "디렉토리 구조 변경" 기준)
+  - **제출 문서**: `submissions/interim/2026년 AA 4차 인증과제 Interim 리포트 조창래.docx` (LibreOffice로 PDF 변환 시 54쪽. Word와 쪽 나눔이 조금 다를 수 있음)
 - 리뷰 범위: 1~3장(1차 평가 범위). 4~6장은 제출 형태만 확인
 - 리뷰 기준
   - 보고서 양식 v4.2 작성방법
-  - `software-architecture-spec-template-analysis.md`, `docu_guide.txt`
-  - 과제 원문(`Materials/공공자전거 대여 시스템 개발.txt`)
+  - `report-template-analysis.md`, `docu_guide.txt`
+  - 과제 원문(`references/assignment/공공자전거 대여 시스템 개발.txt`)
   - 취약계층돌봄 Interim·Final 피드백 예제 (평가자 지적 패턴을 체크리스트로 사용)
 - 기존 리뷰(`review.md`, `review_interim_pdf.md`)와 협의 자료(`discussion.md`)를 먼저 확인했다. 그 지적들이 지금 얼마나 반영됐는지(2장)와 이번에 새로 찾은 문제(3~5장)를 나눠 정리한다.
 

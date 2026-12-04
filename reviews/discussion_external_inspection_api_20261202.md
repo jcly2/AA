@@ -96,7 +96,7 @@
 | 4 | 업체를 이해관계자로 추가할지 | 추가(BG 1개 추가) / EE로만 다룸 | 1장 Stakeholder·BG |
 
 - 1·2·4는 요구사항(1~3장)에 반영하고, 3은 4장 설계에서 정해도 된다.
-- 결정은 `doc/review_guide.md` 7.1의 방식대로 grill 스킬로 하고, 정해지면 가이드 7절 결정 표로 옮긴다.
+- 결정은 `guides/review_guide.md` 7.1의 방식대로 grill 스킬로 하고, 정해지면 가이드 7절 결정 표로 옮긴다.
 
 ---
 
@@ -104,10 +104,10 @@
 
 | 내용 | 파일 · 위치 |
 | --- | --- |
-| 카메라 역할·품질 수준, 인터페이스 | `doc/02-System_Overview/system_overview.md` External Interface 표, External Entity 표 거치대 카메라 행 |
+| 카메라 역할·품질 수준, 인터페이스 | `report/02-System_Overview/system_overview.md` External Interface 표, External Entity 표 거치대 카메라 행 |
 | 판정 주체, 영상 보관, 판정 불가 정책 | 같은 파일 가정 7·10·11·13·22 |
-| 영상 처리 흐름 | `doc/03-Architectural_Drivers/architectural_driver.md` UC-01 단계 5·10~13, A1, A3 |
+| 영상 처리 흐름 | `report/03-Architectural_Drivers/architectural_driver.md` UC-01 단계 5·10~13, A1, A3 |
 | 카메라 고장 시 처리 | 같은 파일 UC-03 A1 |
 | 파손 점검 품질 요구 | 같은 파일 QA-05 |
-| 정비 담당자의 판정 영상 조회·오탐 기록 | `doc/03-Architectural_Drivers/architectural_driver_appendix.md` UC-13 |
-| 과제 원문 | `doc/Materials/공공자전거 대여 시스템 개발.txt` |
+| 정비 담당자의 판정 영상 조회·오탐 기록 | `report/03-Architectural_Drivers/architectural_driver_appendix.md` UC-13 |
+| 과제 원문 | `references/assignment/공공자전거 대여 시스템 개발.txt` |

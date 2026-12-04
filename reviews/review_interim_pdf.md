@@ -2,7 +2,7 @@
 
 - 대상: `2026 AA 4차 인증과제 Interim 리포트 조창래.pdf` (53쪽, 2026-11-30 17:18 생성본)
 - 리뷰 범위: 1~3장 (1차 평가 범위). 4~6장은 제출 형태만 확인
-- 기준: 과제 원문(`doc/Materials/공공자전거 대여 시스템 개발.txt`), 보고서 양식 v4.2의 작성방법, 요구사항분석·OOAD 강의, 취약계층돌봄 Interim 피드백 예제
+- 기준: 과제 원문(`references/assignment/공공자전거 대여 시스템 개발.txt`), 보고서 양식 v4.2의 작성방법, 요구사항분석·OOAD 강의, 취약계층돌봄 Interim 피드백 예제
 - 참고: 기존 `review.md`는 md 원본을 고친 기록이다. 이 문서는 **실제로 제출할 PDF**를 기준으로 다시 본 결과다. md에서 고친 내용 중 상당수가 PDF에는 반영되지 않았다.
 
 ---
@@ -152,7 +152,7 @@ BG-05와 SF-10은 중요도가 "상"인데, 명세된 QA가 하나도 없어 추
   - 목차 "UC-01[자전거 반납]"과 "UC-03 [장비 고장 감지]"의 띄어쓰기가 다름
   - QA 목록의 "출퇴근 피크 시 거치 후 키오스크 반납 확정 표시까지 2.5초 안에 처리"는 본문 제목 "출퇴근 피크 시 반납 확정 표시"와 다름. 하나로 통일
 - **Revision History**: 이번 수정을 반영해 버전 6을 추가한다.
-- **Diagram 확인**: 저장소의 `doc/ETC/diagrams/system_context.png`와 `doc/ETC/diagrams/use_case.png`는 External Entity·Multiplicity·방향·«include»가 텍스트와 일치한다. PDF에 들어간 그림이 이 최신본인지 Word에서 한 번 더 확인한다. 전체 UC Diagram은 선이 많이 교차해 인쇄 시 읽기 어려우므로, 외부 장치 Actor를 오른쪽에 모으는 현재 배치를 유지하면서 해상도를 높인다.
+- **Diagram 확인**: 저장소의 `report/diagrams/system_context.png`와 `report/diagrams/use_case.png`는 External Entity·Multiplicity·방향·«include»가 텍스트와 일치한다. PDF에 들어간 그림이 이 최신본인지 Word에서 한 번 더 확인한다. 전체 UC Diagram은 선이 많이 교차해 인쇄 시 읽기 어려우므로, 외부 장치 Actor를 오른쪽에 모으는 현재 배치를 유지하면서 해상도를 높인다.
 
 ---
 
