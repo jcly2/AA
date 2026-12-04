@@ -30,6 +30,8 @@
 | 검토·결정 도구 | `.claude/agents/report-reviewer.md` (Claude Code용 검토 agent), `.claude/skills/grilling/`·`grill-me/` (결정용 grill 스킬) | 2절 "도구로 검토할 때", 7.1 결정 방법. 저장소에 파일을 넣은 뒤 사용한다 |
 | 이전 리뷰·협의 | `reviews/` (`review.md`, `review_interim_pdf.md`, `discussion.md`, `review_architect_*.md` 등 모든 리뷰·협의 파일) | 이미 지적되거나 결정된 사항 확인(7절) |
 
+- `references/lectures/exercise/`(실습 자료: 요구사항분석 실습 1~3, QAS·요구사항명세 템플릿, 조별 실습 결과 xlsx, style·view exercise, 공공SW 요구사항 가이드 등)는 수업 실습용이다. 보고서 작성과 리뷰의 근거로 쓰지 않는다. 다른 조(5조 등) 실습 결과에서 내용을 가져오지 않는다.
+
 ---
 
 ## 2. 리뷰 절차
