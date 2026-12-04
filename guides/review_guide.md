@@ -17,7 +17,7 @@
 | 과제 원문 | `references/assignment/공공자전거 대여 시스템 개발.txt` | 요구사항이 원문과 다른지 확인. 다르면 "안내 자료 수정·확장" 표시가 있는지 확인 |
 | 대여소 구성·개발 범위 그림 | `references/assignment/대여소구성.png`, `시스템_설계_개발_범위.png` | External Entity와 개발 범위 확인 |
 | 보고서 양식 원본 | `references/template/2026 AA 인증과제-보고서-양식-v4.2.pdf` / `.docx` | 장 구성, 쪽수 제한, 각 항목의 `<작성 방법>` |
-| 양식 분석 | `guides/report-template-analysis.md` | 장별 규칙, 일관성 체크포인트, 분량 제한 요약. **7절 "전자칠판 프로젝트" 부분은 다른 과제 예시이므로 무시** |
+| 양식 분석 | `guides/report-template-analysis.md` | 장별 작성 규칙(양식·Interim 피드백·Final 작성안내·피드백 예제를 출처 쪽과 함께 정리), 일관성 체크포인트, 분량 제한, 배점·Final 제출 규칙(7절), 양식과 강의가 다른 부분(9절) |
 | 문서 목록 설명 | `guides/docu_guide.txt` | 참고 자료 안내 |
 | 아키텍처 개론 | `references/lectures/2026 AA 아키텍쳐 개론 11월 updated.pdf` | 평가 범위(1차 1~3장), 보고서 작성 가이드 |
 | 요구사항 분석 강의 | `references/lectures/삼성전자AA_요구사항분석_강의_20261124-1125_지은경.pdf` | Context Diagram, UC, QA Scenario 작성 규칙 |
