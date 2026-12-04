@@ -591,6 +591,7 @@ Component List 표 양식: `Layer | Component | Component Responsibility | Provi
 ## 8. 이 과제에 적용할 때 참고
 
 - 이 과제의 장별 원본은 `report/01-Project_Overview` ~ `report/06-Epilog`, 제출 문서는 `submissions/final/*.docx`다.
+- 그림 원본·해상도 규칙(§7.2)의 이 과제 적용은 `guides/review_guide.md` §3.5를 따른다.
 - 이 과제에서 이미 내린 결정과 리뷰 체크리스트는 `guides/review_guide.md`(3절 장별 체크리스트, 4절 지적 패턴, 7절 결정 사항, 8절 4~5장 감점 포인트)를 따른다.
 - 강의가 공공자전거 사례를 직접 든 항목: 이해관계자 예 [Interim p13], BG 나쁜 예 [Interim p22], 거치대 개별 장치 EE와 고장 판별 범위 [Interim p27, p49, p53], 선·후행조건 나쁜 예 [Interim p66], 인터페이스 특성(대여·반납 빈도, 파손 판단 이미지 용량) [Interim p31–32].
 

@@ -216,6 +216,8 @@
 - [ ] Context Diagram의 인터페이스 화살표에는 **이름만** 붙인다. 프로토콜(«https» 등)은 적지 않는다(멘토 M3). Multiplicity는 EE 이름 아래 `[n]`으로 적는다.
 - [ ] 그림 원본(스크립트·머메이드 등)과 그림, 본문 표의 내용이 같다.
 - [ ] 본문 폭에 맞춰 줄어들어도 글자가 6pt보다 작아지지 않는다.
+- [ ] 그림을 고해상도로 embed했다. 내장 이미지가 `report/diagrams/`의 원본 PNG(2배 해상도)와 같은 픽셀 크기이고, 200% 확대해도 글자가 깨지지 않는다. Word의 "파일의 이미지 압축 안 함"을 켜 둔다. [Final p76]
+- [ ] 그림 원본을 함께 제출한다. 이 과제는 EA 대신 다음 파일이 원본이다. Context: `system_context.mmd`·`.png` / UC Diagram: `use_case_gen.py`·`use_case.svg`·`.png` / UC별: `use_case_each_gen.py`·`uc/uc_NN.svg`·`.png` / 4~5장 그림: 해당 `.drawio`·`.png`. 압축해 첨부할 때는 `메일_첨부_안내.txt`의 .js 처리 방법을 따른다. [Final p76]
 
 ---
 
