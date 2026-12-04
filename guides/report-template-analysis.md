@@ -9,8 +9,8 @@
 | 표기 | 자료 | 경로 |
 |---|---|---|
 | [양식 pN] | 보고서 양식 v4.2 (PDF 32쪽) | `references/template/2026 AA 인증과제-보고서-양식-v4.2.pdf` (`.docx`도 있음) |
-| [Interim pN] | 11월 Interim Report Feedback 강의 | `references/lectures/2026 AA 11월 Interim-Report-Feedback.pdf` |
-| [Final pN] | 11월 Final 리포트 작성안내 | `references/lectures/2026 AA 11월 Final 리포트 작성안내.pdf` |
+| [Interim pN] | 11월 Interim Report Feedback 강의 | `references/lectures/feedback/2026 AA 11월 Interim-Report-Feedback.pdf` |
+| [Final pN] | 11월 Final 리포트 작성안내 | `references/lectures/feedback/2026 AA 11월 Final 리포트 작성안내.pdf` |
 | [예제-I pN] / [예제-F pN] | 다른 과제(취약계층돌봄) Interim / Final 피드백 요약 | `references/feedback-examples/` |
 
 - 쪽 번호는 PDF 쪽 번호다. 슬라이드 하단 번호와 다를 수 있다.

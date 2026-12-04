@@ -1,7 +1,7 @@
 # 3장 Architectural Drivers 리뷰 — Interim 피드백 기준
 
 - 대상: `report/03-Architectural_Drivers/architectural_driver.md` (UC Diagram, UC-01~05 명세, QA List, QA-01~05 Scenario). 부록은 docx에 들어가지 않으므로 제외
-- 기준: `references/lectures/2026 AA 11월 Interim-Report-Feedback.pdf` p42~114 (UC Diagram 점검 p45~55, UC 명세 p62~70, include/extend p71~88, QA List p93~101, QAS p102~111, 공통 코멘트 p113~114)
+- 기준: `references/lectures/feedback/2026 AA 11월 Interim-Report-Feedback.pdf` p42~114 (UC Diagram 점검 p45~55, UC 명세 p62~70, include/extend p71~88, QA List p93~101, QAS p102~111, 공통 코멘트 p113~114)
 - 작성일: 2026-12-04
 
 ---
