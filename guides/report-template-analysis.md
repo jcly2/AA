@@ -45,7 +45,7 @@ Stakeholder → Business Goal(BG) → System Feature(SF) → Use Case(UC) / QA S
 ```
 
 - 이 흐름은 양식 표의 ID 열(Related BG, System Feature ID, Related Use Case)에서 읽어 낸 구조다.
-- Overall Traceability는 Interim과 Final 모두에서 **따로 배점되는 평가 항목**이다(8절) [Interim p2–3; Final p75].
+- Overall Traceability는 Interim과 Final 모두에서 **따로 배점되는 평가 항목**이다(7절) [Interim p2–3; Final p75].
 - 추상화 수준: BG는 Why(이해관계자), SF는 What, UC·QA는 How(개발자) 수준이다 [Interim p6, p20].
 
 ---
@@ -359,6 +359,9 @@ QA-01~05 각각에 대해 **Design Goal → Design Approach List → Decision** 
 - 대안이 하나뿐이고 그것을 선택해도 되지만 드문 경우다 [Final p68].
 - DA는 텍스트보다 다이어그램으로 표현한다 [예제-F p76, p79].
 - 참고(ADD 3.0 순서): Reference Architecture·Deployment Pattern으로 큰 그림 → 패턴으로 Primary Functionality 배치 → 다른 AD를 위한 Tactic 반영 [Final p58].
+- Design Concept는 5가지다: Reference Architecture, Deployment Pattern, Architecture Style, Tactics, Externally Developed Components(COTS·프레임워크·플랫폼) [Final p53]. 단계별 기법: Top Level Design은 Reference architecture·Deployment pattern·Architectural pattern·Tactics·외부 개발 컴포넌트, Component Level Design은 Tactics·Design pattern [Final p56]. 외부 개발 컴포넌트는 Design Concept이지만, 플랫폼·프레임워크끼리 비교·선택하는 것은 Design Approach가 아니다(위 규칙).
+- 분해(Decomposition) 결과는 AD를 만족해야 한다. 각 AD는 만족되었거나, 하위 요소 하나에 위임되었거나, 여러 하위 요소에 배분되어야 한다 [Final p59]. DA 설명과 5장 Component List에서 AD가 어느 컴포넌트로 갔는지 보이게 한다.
+- 분해 전략: 기능, 품질 속성(변경 영향 국소화, 병렬성·통신량·병목 관리), Archetype(도메인 핵심 타입), 아키텍처 패턴(패턴이 정의하는 요소로 분해), Build-vs-buy, Product line(공통·가변 컴포넌트), 팀 배분 [Final p60–62].
 
 #### Decision (1쪽 이내)
 
@@ -387,7 +390,7 @@ QA-01~05 각각에 대해 **Design Goal → Design Approach List → Decision** 
 
 #### 5.1 Structure View
 - Deployment Model에서 **SW 컴포넌트가 배치되는 노드별**로 작성(SW가 없는 노드는 제외) [Final p85–86]
-- 각 노드마다 **System Structure Model**(Simplified / Strict 버전). 양식 예시는 관리 서버에 Component List(5.1.1.2)를 두고, 제어 서버는 Structure Model만 둔다 [양식 p26]
+- 각 노드마다 **System Structure Model**(Simplified / Strict 버전)과 **Component List**를 둔다(5.1.N.1 / 5.1.N.2) [Final p85–86]. 양식 예시에는 관리 서버에만 Component List가 있다 [양식 p26]. 차이는 9절 ④
 - 노드마다 layer 구성이 다를 수 있다(예: 제어 서버는 system interaction / business logic / device access) [Final p86]
 
 Component·Interface 작성 기준
@@ -399,6 +402,8 @@ Component·Interface 작성 기준
 | 설계 기법 | QA에 맞는 아키텍처 패턴(유지보수성: Layer, Front controller, Gateway, Wrapper 등 / 성능: Master-slave 등) |
 | 설계 전술 | Availability, Performance 등의 QA에 적절한 tactic 적용 [양식 p24] |
 | Strict version | 각 Component의 **Port** 식별, 각 Port의 communication mechanism을 **stereotype**으로 명시 |
+| Interface 명세 | Structure View에 Component Diagram과 함께 **Class Diagram으로 인터페이스 명세**를 그린다. `«interface»`마다 operation 이름·인자·반환 타입을 적고, 인자로 쓰는 타입은 `«enumeration»`·데이터 타입으로 정의한다. Behavior View의 message는 이 operation과 같아야 한다 [Final p13, p25–26, p38] |
+| Multiplicity | Component뿐 아니라 **Port에도 multiplicity**를 붙일 수 있다(예: `OnlineService[1..5]`). 성능·가용성을 고려해 Component·Port multiplicity를 설계한다 [Final p8, p29] |
 
 추가 규칙 (개념) [Final p8–24]
 - Structure View에는 Component **Type**을 쓴다. Instance(`:C1`)는 Behavior View에서만 쓴다 [p8–9].
@@ -574,12 +579,12 @@ Component List 표 양식: `Layer | Component | Component Responsibility | Provi
 | 단계 | 배점 | 구성 |
 |---|---|---|
 | Interim (1~3장) | 180점 (30%) | 1장 10, 2장 10, UC Diagram 15, UC 명세 15, UC 다이어그램–명세 일치 10, **QAS 30**, Overall Traceability 10 |
-| Final | 420점 | 4장 40%, 5장 35%(Structure 15, Behavior 10, Deployment 10), 3장 15%, 6장 Epilogue·Overall Traceability 10% |
+| Final | 420점 | 4장 40%, 5장 35%(Structure 15, Behavior 10, Deployment 10), 3장 15%, Overall Traceability 10% (6장 Epilogue는 배점 없음) |
 
 ### 7.2 Final 보고서 작업 방법 [Final p76–77]
 - **강사가 코멘트한 Interim 파일 위에서** Final 작업을 한다.
 - 목차가 깨졌으면 복구한다. Ctrl-F 탐색 창에서 계층 목차가 보이고 이동이 되는지 확인한다.
-- **Interim 이후 바뀐 내용(Delta) 표시**: 메모(댓글) 기능으로 변화된 내용을 요약하고, 본문의 해당 부분을 형광펜으로 표시한다. 예: 메모 제목 "[Pre-Final] Use Case Diagram 수정", 항목별로 "Interim: … / Pre-Final: …"을 대비해 적는다.
+- **Interim에 제출한 3장에서 바뀐 부분(Delta) 표시** [Final p76]: 메모(댓글) 기능으로 변화된 내용을 요약하고, 본문의 해당 부분을 형광펜으로 표시한다. 예: 메모 제목 "[Pre-Final] Use Case Diagram 수정", 항목별로 "Interim: … / Pre-Final: …"을 대비해 적는다.
 - 그림은 고해상도로 문서에 embed하고 해상도를 점검한다.
 - 그림 원본도 함께 제출한다. EA를 썼으면 `.eap` 또는 `.qea`, 다른 도구는 ppt·jpg·png 등.
 
@@ -605,3 +610,4 @@ Component List 표 양식: `Layer | Component | Component Responsibility | Provi
 | ① 선·후행조건의 미충족 동작 | "조건/상황의 충족여부 판단과 미충족 시의 동작은 시스템에 대한 요구사항", 표 형식 "조건1(이름): 조건설명, 미충족시 시스템동작설명" [양식 p14–15] | 조건 칸에 action을 쓰면 오류. 조건은 condition만, action은 Flow에 [Interim p66, p113] | 조건 칸에는 상태만 쓰고, 미충족 시 처리는 대안·예외 흐름에 쓴다. 미충족 동작도 요구사항이라는 양식의 취지는 흐름으로 충족한다 |
 | ② Behavior View 개수 | "Architectural Driver로 식별된 각 use case에 대한 realization" [양식 p27] | "Detailed UC 3개에 대해 작성 (QA 달성과 관련이 있을수록 좋음)" [Final p87] | 제출 기준은 UC 3개. QA 달성과 관련이 큰 UC를 고른다 |
 | ③ Health check 비교 | ping/echo vs heartbeat 비교는 적절한 예 [양식 p19], 단순 비교보다 health check 수준 결정 [양식 p20] | 같은 취지 [Final p82] | 두 기법을 비교하더라도 liveness·state consistency 수준 결정을 함께 다룬다 |
+| ④ Component List 범위 | 관리 서버에만 Component List 예시(5.1.1.2) [양식 p26] | 노드마다 System Structure Model과 Component List(5.1.1.2, 5.1.2.2) [Final p85–86] | SW 컴포넌트가 배치되는 모든 노드에 Component List를 둔다 |

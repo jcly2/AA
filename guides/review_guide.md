@@ -3,7 +3,7 @@
 공공자전거 대여 시스템 소프트웨어 아키텍처 명세(2026 AA 인증과제)를 리뷰할 때 쓰는 기준이다. 리뷰어(사람 또는 AI)는 리뷰를 시작하기 전에 이 문서를 먼저 읽는다.
 
 - 작성일: 2026-12-01 (같은 날 개정: 멘토 코멘트, 장 간 연결 대조표, UC 블랙박스 규칙, 11월 차수 범위 변경, 그림 규칙, 4~5장 감점 포인트 추가)
-- 적용 범위: 1~3장(1차 평가). 4~6장(2차 평가) 기준은 8절에 요약
+- 적용 범위: 1~3장(1차 평가)은 3~7절, 4~6장(2차 평가)은 3.0의 A14~A18과 8절
 - 양식의 장별 작성 규칙은 `guides/report-template-analysis.md`에 있다. 이 문서는 그 규칙을 **리뷰 관점의 점검 항목**으로 바꾸고, 평가 피드백 패턴, 멘토 코멘트, 이 과제에서 내린 결정을 더한 것이다.
 
 ---
@@ -18,6 +18,7 @@
 | 대여소 구성·개발 범위 그림 | `references/assignment/대여소구성.png`, `시스템_설계_개발_범위.png` | External Entity와 개발 범위 확인 |
 | 보고서 양식 원본 | `references/template/2026 AA 인증과제-보고서-양식-v4.2.pdf` / `.docx` | 장 구성, 쪽수 제한, 각 항목의 `<작성 방법>` |
 | 양식 분석 | `guides/report-template-analysis.md` | 장별 작성 규칙(양식·Interim 피드백·Final 작성안내·피드백 예제를 출처 쪽과 함께 정리), 일관성 체크포인트, 분량 제한, 배점·Final 제출 규칙(7절), 양식과 강의가 다른 부분(9절) |
+| Final 작성안내 전사본 | `guides/2026 AA 11월 Final 리포트 작성안내.md` | 4~5장 작성안내 원문 확인. 쪽 번호는 PDF 쪽 순서 |
 | 문서 목록 설명 | `guides/docu_guide.txt` | 참고 자료 안내 |
 | 아키텍처 개론 | `references/lectures/2026 AA 아키텍쳐 개론 11월 updated.pdf` | 평가 범위(1차 1~3장), 보고서 작성 가이드 |
 | 요구사항 분석 강의 | `references/lectures/삼성전자AA_요구사항분석_강의_20261124-1125_지은경.pdf` | Context Diagram, UC, QA Scenario 작성 규칙 |
@@ -307,6 +308,14 @@
 
 **쪽수 확인**: docx를 PDF로 변환해 장별 시작 쪽을 센다(예: `soffice --headless --convert-to pdf`, `pdftotext -f N -l N`). LibreOffice 변환은 Word와 쪽 나눔이 조금 다르므로 최종 확인은 Word에서 한다.
 
+**Final 제출본 추가 점검** [Final p76–77]
+
+- [ ] 강사가 코멘트한 Interim 파일 위에서 작업했다(강사 코멘트가 남아 있다).
+- [ ] 목차가 깨지지 않았다. Ctrl-F 탐색 창에 계층 목차가 보이고, 항목을 누르면 해당 위치로 이동한다.
+- [ ] Interim 이후 3장에서 바뀐 부분마다 메모로 변경 요약("[Pre-Final] … 수정", 항목별 "Interim: … / Pre-Final: …")이 있고, 본문 해당 부분이 형광펜으로 표시되어 있다.
+- [ ] 4~6장에 양식 안내문(`<작성 방법>`)과 Elevator·주차장 예시가 남아 있지 않다.
+- [ ] 6장 Epilogue가 1쪽 이내다(배점 없음).
+
 ---
 
 ## 7. 이 과제에서 이미 내린 결정 (리뷰 시 존중)
@@ -395,7 +404,8 @@
 - **컴포넌트 = 변경·빌드·배포의 단위**: 높은 응집도, 낮은 outgoing 결합도(High Fan-out 회피). CCP/CRP/REP로 판단한다(예: 탐지와 복구를 함께 바꾸면 컴포넌트 1개, 따로 바꾸면 2개).
 - **Interface**: ISP를 지킨다(장치·Client별로 분리). 구현을 암시하지 않는다(암시하면 DIP·OCP 위반). 이름이 같은 인터페이스는 기능도 같아야 한다.
 - **Façade를 남용하지 않는다.** 메시지 하나를 여러 컴포넌트에 나눠 보내는 것은 Façade가 아니다.
-- **Structure**: 노드별 구조도(Simplified/Strict)와 Component List. Strict 버전은 Port와 통신 stereotype. 본문에 적은 기법이 그림에 보여야 한다.
+- **Structure**: SW 컴포넌트가 배치되는 노드마다 구조도(Simplified/Strict)와 Component List가 있다. Strict 버전은 Port와 통신 stereotype. 본문에 적은 기법이 그림에 보여야 한다.
+- **Interface 명세**: 인터페이스마다 `«interface»` Class Diagram으로 operation·인자·반환 타입이 정의되어 있고, Sequence의 message가 그 operation과 같다. Component·Port multiplicity가 성능·가용성 설계(4장 결정)와 맞다.
 - **Sequence**: lifeline은 컴포넌트 인스턴스이고 노드가 Deployment와 같다. message는 받는 쪽 인터페이스 operation이고 인자가 일치한다. alt/opt/loop를 쓰고, «include»는 Interaction Use로 표현한다. UC와 동작이 일치하고 노드 구획을 표시한다.
 - **Deployment**
   - EE는 «external» 노드, External Interface는 Comm. Path로 잇는다. 존재·방향·Protocol·Multiplicity가 모두 맞아야 한다.
