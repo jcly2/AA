@@ -25,13 +25,13 @@ QA-01 Environment의 장비 상태 조회 부하(장치 200만 대, 평균 초�
 ## Design Approach List (각 Approach 별 2 페이지 이내)
 | DA | Title | 적용 Tactic·Pattern | 핵심 차이 |
 | --- | --- | --- | --- |
-| #1 | 처리 유형별 전용 자원 분리 | Containment › Barrier(Firewall, 처리 유형별 노드 그룹), Increase Resources, 데이터별 저장소 분리, Maintain Multiple Copies of Data(조회용 복제본) | 자원을 물리적으로 나누어 다른 처리가 반납 자원에 **닿지 못하게** 한다 |
+| #1 | 처리 유형별 전용 자원 분리 | Increase Resources(처리 유형별 전용 노드 그룹, 데이터별 DB 인스턴스), Maintain Multiple Copies of Data(조회용 복제본), Containment › Barrier(Firewall, 한 그룹의 과부하가 반납으로 번지는 것을 막음) | 자원을 물리적으로 나누어 다른 처리가 반납 자원에 **닿지 못하게** 한다 |
 | #2 | 공유 자원의 우선순위 스케줄링 | Schedule Resources(Fixed-priority scheduling, 우선순위 큐), Limit Event Response(동시 처리 상한) | 자원은 함께 쓰되 반납을 **먼저** 처리하고 다른 처리의 양을 제한한다 |
 
 두 DA 모두 다음은 같게 둔다. 반납 처리 시작은 [대여 정보]를 저장한 DB(DA #1은 거래 DB, DA #2는 원본 DB)에서 반납 처리 상태를 조건부로 갱신해(없음 → "반납 처리 중") 같은 자전거의 반납을 하나만 진행한다(가정 29). 반납 확정 기록은 같은 DB에 동기로 커밋한 뒤 키오스크 표시를 요청한다(가정 19). 이 커밋에 [판정 작업] 행 1개를 함께 기록한다. 파손 판정과 앱 푸시는 확정 커밋 이후 비동기로 진행한다(가정 22).
 
 ## Design Approach #1 Description: 처리 유형별 전용 자원 분리
-**핵심 기법**: 자원 사용 특성이 다른 처리를 서로 다른 노드 그룹에 배치해, 한 처리의 과부하가 반납 처리로 번지지 않게 막는다(Containment › Barrier의 Firewall, Increase Resources). 반납 처리는 다른 처리와 CPU·네트워크를 공유하지 않는다. 저장소도 데이터별로 나누어, 반납이 쓰는 거래 DB 인스턴스에는 장비 상태·정산·영상 쓰기와 조회 읽기가 들어오지 않게 한다. 조회 읽기는 거래 DB의 복제본으로 보낸다.
+**핵심 기법**: 반납 처리에 전용 노드 그룹과 전용 DB 인스턴스를 더해, 자원 사용 특성이 다른 처리와 서로 다른 자원을 쓰게 한다(Increase Resources). 그룹 사이에는 비동기 전달만 두어, 한 처리의 과부하가 반납 처리로 번지지 않게 막는다(Containment › Barrier의 Firewall). 반납 처리는 다른 처리와 CPU·네트워크를 공유하지 않는다. 저장소도 데이터별로 나누어, 반납이 쓰는 거래 DB 인스턴스에는 장비 상태·정산·영상 쓰기와 조회 읽기가 들어오지 않게 한다. 조회 읽기는 거래 DB의 복제본으로 보낸다.
 
 **그림 4-1. QA-01 DA #1 Deployment View**
 ```mermaid
@@ -242,7 +242,7 @@ sequenceDiagram
 범례: 세로선 = 참여 요소, 실선 화살표 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, 노트 = 상태·조건 설명
 
 ## Decision (1페이지 이내)
-**QA-01 출퇴근 피크 시 반납 확정 표시**: DA #1 처리 유형별 전용 자원 분리(Barrier + 데이터별 저장소 분리 + 조회용 복제본) vs DA #2 공유 자원의 우선순위 스케줄링(우선순위 큐 + 동시 처리 상한)
+**QA-01 출퇴근 피크 시 반납 확정 표시**: DA #1 처리 유형별 전용 자원 분리(Increase Resources + 조회용 복제본 + Barrier) vs DA #2 공유 자원의 우선순위 스케줄링(우선순위 큐 + 동시 처리 상한)
 
 | Quality Attribute | | Analysis | Approach #1 처리 유형별 전용 자원 분리<br>(Selected) | Approach #2 공유 자원의 우선순위 스케줄링 |
 | --- | --- | --- | --- | --- |
