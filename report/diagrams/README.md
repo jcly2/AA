@@ -140,7 +140,8 @@ node tools/render_drawio_png.js example/out example/out/png drawio/src/main/weba
 | `example/out/` | 예제 결과(`sample.drawio`, `png/sample.png`) |
 | `draw_io/` | 이 저장소에서 생성한 `.drawio`와 `png/`의 기본 저장 위치 |
 | `tools/puml2drawio.py` | PlantUML 컴포넌트 다이어그램 → draw.io (3.6절) |
-| `puml/` | Structure View PlantUML 원본과 `png/` |
+| `tools/puml2drawio_deploy.py` | PlantUML Deployment 다이어그램 → draw.io (3.7절) |
+| `puml/` | Structure·Deployment View PlantUML 원본과 `png/` |
 
 ### 3.4 코드에서 볼 곳
 - **머메이드 SVG에서 좌표 읽기** (`extract_layout.js`)
@@ -196,6 +197,21 @@ java -jar plantuml.jar -charset UTF-8 -tpng -o png puml/qa01_da1_structure.puml
   - `A -(0- B : I…` → B에서 ball까지 실선(제공) + A에서 ball까지 socket 선(요구). 인터페이스 이름은 ball 옆에 붙입니다.
   - 선은 PlantUML 경로의 꺾이는 점을 waypoint로 옮깁니다. `[hidden]` 연결은 옮기지 않습니다.
 - **한계**: 위치는 PlantUML 배치를 그대로 쓰고 40 격자로 맞추지 않습니다. socket과 ball이 맞물리는 모양은 draw.io에서 열어 확인하고, 어긋나면 선 끝점을 끌어 맞춥니다.
+
+### 3.7 PlantUML Deployment 다이어그램 → draw.io (`tools/puml2drawio_deploy.py`)
+Deployment View(UML Deployment)를 편집 가능한 draw.io 파일로 바꿉니다. `puml2drawio.py`의 SVG 렌더·좌표 읽기·라벨 함수를 그대로 쓰므로 준비물과 `--jar`·`--java` 옵션은 3.6절과 같습니다.
+
+```bash
+python tools/puml2drawio_deploy.py puml/qa01_da1_deployment.puml draw_io/qa01_da1_deployment.drawio
+```
+
+- **지원 요소**: `node`(«stereotype», 중괄호로 안에 요소 포함), `artifact`, `database`, 연결(`--` 실선, `.>`·`..>` 점선 화살표, `-->` 화살표). `[norank]`는 허용하고 `[hidden]` 연결은 옮기지 않습니다.
+- **변환 결과**
+  - node → 입체 상자(`shape=cube`). 안에 요소가 있으면 테두리만 그리고 이름을 왼쪽 위에, 없으면 채운 상자에 이름을 가운데 둡니다. 안의 요소는 자식이라 함께 움직입니다.
+  - artifact → 사각형 + 오른쪽 위 문서 아이콘(`note`).
+  - database → 원통(`cylinder3`).
+  - 선은 PlantUML 경로의 꺾이는 점을 waypoint로 옮기고, 라벨의 `\n` 줄바꿈을 유지합니다. 라벨에는 흰 배경을 깔아 선 위에서도 읽히게 합니다.
+- **한계**: 위치는 PlantUML 배치를 그대로 쓰고 40 격자로 맞추지 않습니다. 선 라벨이 서로 겹치거나 node 이름을 가릴 수 있으니 draw.io에서 라벨 위치를 옮겨 정리합니다.
 
 ## 4. 보고서에서 쓴 전체 생성기 (참고)
 
