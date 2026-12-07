@@ -1,0 +1,73 @@
+@startuml
+skinparam defaultFontName "Malgun Gothic"
+skinparam shadowing false
+skinparam linetype polyline
+skinparam nodesep 70
+skinparam ranksep 110
+left to right direction
+
+node "대여소 장치망" as DEVNET <<device>> {
+  node "인식리더기" as RDR <<device>>
+  node "잠금장치" as LK <<device>>
+  node "키오스크" as KS <<device>>
+  node "거치대카메라" as CM <<device>>
+}
+node "이용자 단말" as APPD <<device>> {
+  artifact "이용자앱" as APP
+}
+
+node "대여·반납 노드 [1]" as N_TX <<executionEnvironment>> {
+  artifact "반납처리" as A_RT
+  artifact "대여처리" as A_RN
+  artifact "예약처리" as A_RV
+}
+node "후속 처리 노드 [5]" as N_AF <<executionEnvironment>> {
+  artifact "파손판정" as A_DM
+  artifact "정산결제" as A_ST
+}
+node "장비 감시 노드 [5]" as N_MON <<executionEnvironment>> {
+  artifact "장비상태조회" as A_HC
+}
+node "조회 노드 [2]" as N_QR <<executionEnvironment>> {
+  artifact "대여소조회" as A_SQ
+}
+
+node "판정작업전달\n(QA-05에서 결정)" as N_MQ <<executionEnvironment>>
+
+node "거래 DB 서버" as D_TX <<device>> {
+  database "거래 DB" as TDB
+}
+node "조회용 복제본 서버" as D_RP <<device>> {
+  database "거래 DB 복제본" as RDB
+}
+node "장비 상태 DB 서버" as D_ED <<device>> {
+  database "장비 상태 DB" as EDB
+}
+node "정산 DB 서버" as D_SD <<device>> {
+  database "정산 DB" as SDB
+}
+node "영상 저장소" as D_IMG <<device>> {
+  database "반납 영상" as IMG
+}
+
+RDR -- N_TX : 태그 인식 통보\n초당 100건
+LK -- N_TX : 잠금 명령·결과
+KS -- N_TX : 표시 요청·결과
+APP -- N_TX : 대여·예약 요청
+CM -- N_AF : 촬영 요청·영상\n약 400Mbps
+DEVNET -- N_MON : 상태 조회\n초당 약 2.5만 건
+APP -- N_QR : 대여소 조회\n초당 3,000건
+
+N_TX -- TDB : 커밋 초당 약 400건\n연결 풀 100(가정값)
+N_TX -- SDB : 예약 수수료 결제 기록
+N_TX .[norank].> N_MQ : 판정 요청(비동기)
+N_MQ .[norank].> N_AF : 판정 작업 전달
+N_AF -- TDB : 판정 결과 초당 100건\n연결 상한 20(가정값)
+N_AF -- SDB : 결제 기록
+N_AF -- IMG : 영상 저장
+N_AF -- RDB : 확정된 대여 읽기
+N_MON -- TDB : 대여소 단위 서비스 중지\n연결 상한 10(가정값)
+N_MON -- EDB : 바뀐 상태만
+N_QR -- RDB : 읽기 초당 3,000건
+TDB .[norank].> RDB : 비동기 로그 복제\n지연 1초 이내(가정값)
+@enduml
