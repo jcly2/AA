@@ -80,15 +80,15 @@ QA-01은 종단 간 P95 2.5초·최대 4초를 요구한다. 잠금 장치(1초)
 **그림 4-2. QA-01 DA #1 Behavior View (피크에 판정·상태 조회와 반납 통보가 겹칠 때, UC-01 단계 1~7과 판정 요청)**
 ```mermaid
 sequenceDiagram
-  participant RD as 인식 리더기
-  participant RT as 반납 처리<br>(대여·반납 그룹)
+  participant RD as 인식리더기
+  participant RT as 반납처리<br>(대여·반납 그룹)
   participant TDB as 거래 DB
-  participant LK as 잠금 장치
+  participant LK as 잠금장치
   participant KS as 키오스크
-  participant MQ as 판정 작업 전달<br>(QA-05에서 결정)
-  participant DM as 파손 판정<br>(후속 처리 그룹)
+  participant MQ as 판정작업전달<br>(QA-05에서 결정)
+  participant DM as 파손판정<br>(후속 처리 그룹)
   Note over MQ,DM: 같은 시각 후속 처리 그룹은 판정 실행 중,<br>장비 감시 그룹은 상태 조회 초당 약 2.5만 건 실행 중
-  Note over RT,TDB: 대여·반납 노드의 CPU·연결과 거래 DB는<br>이 부하를 받지 않음
+  Note over RT,TDB: 대여·반납 노드의 CPU·연결은 이 부하를 받지 않음.<br>거래 DB에는 다른 그룹의 쓰기(판정 결과 등)가 연결 상한(합계 30) 안에서만 들어옴
   RD->>RT: 태그 인식 통보(거치대 ID, 자전거 ID, 인식 시각, 통보 일련번호)
   RT->>TDB: 반납 처리 상태 조건부 갱신(없음 → 반납 처리 중)
   RT->>LK: 잠금 명령(거치대 ID)
@@ -100,7 +100,7 @@ sequenceDiagram
   RT-)MQ: 판정 요청(대여 ID, 자전거 ID, 거치대 ID)
   MQ-)DM: 판정 작업 전달
 ```
-범례: 세로선 = 참여 요소, 실선 화살표 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, 노트 = 상태·조건 설명
+범례: 세로선 = 참여 요소, 실선 화살표 = 요청·메시지, 점선 화살표 = 응답, 열린 화살촉 화살표 = 비동기 전달(응답을 기다리지 않음), 노트 = 상태·조건 설명
 
 **반납 서버 처리 시간 추정 (P95)**: 대여·반납 그룹은 1대분(16 vCPU)에서 약 2 core만 쓰므로 CPU 대기는 거의 없다. 다른 그룹의 부하는 이 노드와 거래 DB에 들어오지 않으므로, 피크가 겹쳐도 아래 값이 그대로 유지된다.
 
@@ -113,98 +113,7 @@ sequenceDiagram
 | **합계** | **약 0.2초** | P95 예산 약 1초의 약 20%. 나머지는 재시도와 DB 장애 조치(QA-02)의 여유로 남는다 |
 
 **그림 4-3. QA-01 DA #1 Deployment View (UML Deployment)**
-```plantuml
-@startuml
-skinparam componentStyle uml2
-skinparam defaultFontName "Malgun Gothic"
-skinparam shadowing false
-skinparam linetype ortho
-skinparam nodesep 55
-skinparam ranksep 75
-left to right direction
-
-package "대여소 장치" as PX {
-  component "인식리더기" as RDR <<external>>
-  component "잠금장치" as LK <<external>>
-  component "키오스크" as KS <<external>>
-  component "거치대카메라" as CM <<external>>
-}
-
-package "대여·반납 (노드 1대분)" as P1 {
-    component "반납처리" as RT
-    component "대여처리" as RN
-}
-
-component "판정작업전달\n(QA-05에서 결정)" as MQ
-
-package "후속 처리 (노드 5대)" as P2 {
-    component "파손판정" as DM
-    component "정산결제" as ST
-}
-
-package "장비 감시 (노드 5대)" as P3 {
-    component "장비상태조회" as HC
-}
-
-package "조회 (노드 2대)" as P4 {
-    component "대여소조회" as SQ
-}
-
-package "데이터 접근" as PD {
-  together {
-    component "거래데이터관리" as TD
-    () "I거래기록" as ITX
-  }
-  together {
-    component "현황조회\n(거래 DB 복제본)" as RDA
-    () "I현황조회" as IRD
-  }
-  together {
-    component "정산데이터관리" as SD
-    () "I정산기록" as ISD
-  }
-  together {
-    component "장비상태데이터관리" as ED
-    () "I장비상태기록" as IED
-  }
-  ITX -[norank]- TD
-  IRD -[norank]- RDA
-  ISD -[norank]- SD
-  IED -[norank]- ED
-}
-
-' Two-row layout: rental/monitoring above, follow-up/query below.
-PX -[hidden]right- P1
-P1 -[hidden]right- MQ
-MQ -[hidden]right- P2
-P1 -[hidden]down- P3
-P2 -[hidden]down- P4
-P3 -[hidden]right- P4
-P2 -[hidden]right- PD
-P4 -[hidden]right- PD
-
-' External device interactions.
-RDR -[norank]right- RT : I반납통보
-RT -[norank]right- LK : I잠금제어
-RT -[norank]right- KS : I표시
-DM -[norank]right- CM : I촬영
-HC -[norank]right- LK : I장치상태
-
-' Asynchronous hand-off from return confirmation to damage inspection.
-RT -[norank]right-> MQ : I판정작업등록
-MQ -[norank]right-> DM : I판정실행
-
-' Application-to-data-access dependencies.
-RT -[norank]-( ITX
-RN -[norank]-( ITX
-DM -[norank]-( ITX
-HC -[norank]-( ITX
-SQ -[norank]-( IRD
-ST -[norank]-( IRD
-ST -[norank]-( ISD
-HC -[norank]-( IED
-@enduml
-```
+![QA-01 DA #1 Deployment View](../diagrams/puml/png/qa01_da1_deployment.png)
 범례: 입체 상자 = Node(«device» = 하드웨어·외부 장치, «executionEnvironment» = 애플리케이션 노드 그룹, [n] = 노드 수), 문서 아이콘 = Artifact(배치된 컴포넌트), 원통 = DB, 실선 = 통신 경로(글은 내용·양·연결 상한), 점선 화살표 = 비동기 전달·복제. 결제 대행 시스템·앱 푸시 서버 연결은 QA-03에서 다룬다. 원본: `../diagrams/puml/qa01_da1_deployment.puml`, PNG: `../diagrams/puml/png/qa01_da1_deployment.png`
 
 | 노드 그룹 | 배치 컴포넌트 | 자원 사용 특성 | 용량 기준 (16 vCPU 노드, 사용률 70% 상한, 가정값) | CPU 사용률 | 분리로 막는 간섭 |
