@@ -3,8 +3,8 @@ skinparam componentStyle uml2
 skinparam defaultFontName "Malgun Gothic"
 skinparam shadowing false
 skinparam linetype ortho
-skinparam nodesep 55
-skinparam ranksep 75
+skinparam nodesep 60
+skinparam ranksep 60
 left to right direction
 
 package "대여소 장치" as PX {
@@ -35,48 +35,44 @@ package "조회 (노드 2대)" as P4 {
 }
 
 package "데이터 접근" as PD {
-  together {
-    component "거래데이터관리" as TD
-    () "I거래기록" as ITX
-  }
-  together {
-    component "현황조회\n(거래 DB 복제본)" as RDA
-    () "I현황조회" as IRD
-  }
-  together {
-    component "정산데이터관리" as SD
-    () "I정산기록" as ISD
-  }
-  together {
-    component "장비상태데이터관리" as ED
-    () "I장비상태기록" as IED
-  }
-  ITX -[norank]- TD
-  IRD -[norank]- RDA
-  ISD -[norank]- SD
-  IED -[norank]- ED
+  component "현황조회\n(거래 DB 복제본)" as RDA
+  () "I현황조회" as IRD
+  component "거래데이터관리" as TD
+  () "I거래기록" as ITX
+  component "정산데이터관리" as SD
+  () "I정산기록" as ISD
+  component "장비상태데이터관리" as ED
+  () "I장비상태기록" as IED
+  RDA -left- IRD
+  IRD -[hidden]left- TD
+  TD -left- ITX
+  ITX -[hidden]left- SD
+  SD -left- ISD
+  ISD -[hidden]left- ED
+  ED -left- IED
 }
 
-' Two-row layout: rental/monitoring above, follow-up/query below.
-PX -[hidden]right- P1
-P1 -[hidden]right- MQ
-MQ -[hidden]right- P2
-P1 -[hidden]down- P3
-P2 -[hidden]down- P4
-P3 -[hidden]right- P4
-P2 -[hidden]right- PD
-P4 -[hidden]right- PD
+' Layout as in the draw.io figure (left to right = columns):
+' column 1 judge hand-off, column 2 devices / rental / follow-up stacked,
+' column 3 monitoring above data access, column 4 query.
+MQ -[hidden]- RT
+MQ -[hidden]- DM
+PX -[hidden]- P3
+P1 -[hidden]- PD
+P2 -[hidden]- PD
+PD -[hidden]- P4
+P3 -[hidden]- P4
 
 ' External device interactions.
-RDR -[norank]right- RT : I반납통보
-RT -[norank]right- LK : I잠금제어
-RT -[norank]right- KS : I표시
-DM -[norank]right- CM : I촬영
-HC -[norank]right- LK : I장치상태
+RDR -[norank]- RT : I반납통보
+RT -[norank]- LK : I잠금제어
+RT -[norank]- KS : I표시
+DM -[norank]- CM : I촬영
+HC -[norank]- LK : I장치상태
 
 ' Asynchronous hand-off from return confirmation to damage inspection.
-RT -[norank]right-> MQ : I판정작업등록
-MQ -[norank]right-> DM : I판정실행
+RT -[norank]-> MQ : I판정작업등록
+MQ -[norank]-> DM : I판정실행
 
 ' Application-to-data-access dependencies.
 RT -[norank]-( ITX
