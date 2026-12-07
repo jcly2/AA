@@ -72,9 +72,99 @@ QA-01은 종단 간 P95 2.5초·최대 4초를 요구한다. 잠금 장치(1초)
 두 DA 모두 다음은 같게 둔다. 반납 처리 시작은 [대여 정보]를 저장한 DB(DA #1은 거래 DB, DA #2는 원본 DB)에서 반납 처리 상태를 조건부로 갱신해(없음 → "반납 처리 중") 같은 자전거의 반납을 하나만 진행한다(가정 29). 반납 확정 기록은 같은 DB에 동기로 커밋한 뒤 키오스크 표시를 요청한다(가정 19). 이 커밋에 [판정 작업] 행 1개를 함께 기록한다. 파손 판정과 앱 푸시는 확정 커밋 이후 비동기로 진행한다(가정 22).
 
 ## Design Approach #1 Description: 처리 유형별 전용 자원 분리
-**핵심 기법**: 총 애플리케이션 노드 수는 DA #2와 같은 13대지만, 노드를 처리 유형별 그룹으로 나누어 반납 처리에 전용으로 배정하고 다른 처리와 공유하지 않는다. 자원을 실제로 더하는 곳은 DB다. DA #2가 원본 DB 1개를 함께 쓰는 것과 달리, 거래·장비 상태·정산 DB 인스턴스를 따로 둔다(Increase Resources). 조회 읽기는 거래 DB의 복제본으로 보낸다(Maintain Multiple Copies of Data). 그룹 사이에는 비동기 전달만 두어, 다른 처리의 부하가 몰려도 반납 처리의 대기 시간이 늘지 않는다. 반납 처리는 다른 처리와 CPU·네트워크를 공유하지 않는다. 저장소도 데이터별로 나누어, 반납이 쓰는 거래 DB 인스턴스에는 장비 상태·정산·영상 쓰기와 조회 읽기가 들어오지 않게 한다.
+**핵심 기법**: 반납 처리가 쓰는 자원을 다른 처리와 나눈다. 경합 지점별로 다음을 적용한다.
+- **① CPU**: 노드 13대를 처리 유형별 그룹 4개로 나누고, 반납·대여·예약은 대여·반납 그룹에만 둔다. 총 노드 수는 DA #2와 같지만, 반납 처리에는 다른 처리가 쓸 수 없는 전용 노드가 생긴다(Increase Resources: 처리 유형별 전용 노드 배정).
+- **② 네트워크·연결**: 장치에 요청을 보내는 컴포넌트를 그 응답을 받을 그룹에 둔다(메시지 경로 분리). 영상과 상태 응답은 대여·반납 노드에 들어오지 않는다.
+- **③ DB**: 거래·장비 상태·정산 DB 인스턴스를 따로 두고(Increase Resources), 조회 읽기는 거래 DB의 복제본으로 보낸다(Maintain Multiple Copies of Data). 반납이 쓰는 거래 DB에는 장비 상태·정산·영상 쓰기와 조회 읽기가 들어오지 않는다.
 
-**그림 4-1. QA-01 DA #1 Deployment View**
+그룹 사이에는 비동기 전달만 두어, 다른 처리의 부하가 몰려도 반납 처리의 대기 시간이 늘지 않는다.
+
+**그림 4-1. QA-01 DA #1 Structure View (UML Component Type)**
+```plantuml
+@startuml
+skinparam componentStyle uml2
+skinparam defaultFontName "Malgun Gothic"
+skinparam shadowing false
+skinparam linetype polyline
+skinparam nodesep 50
+skinparam ranksep 70
+
+package "대여소 장치" as PX {
+  component "인식리더기" as RDR <<external>>
+  component "잠금장치" as LK <<external>>
+  component "키오스크" as KS <<external>>
+  component "거치대카메라" as CM <<external>>
+}
+
+package "대여·반납 (노드 1대분)" as P1 {
+  component "반납처리" as RT {
+    portin "p통보" as RT_IN
+    portout "p장치" as RT_OUT
+  }
+  component "대여처리" as RN
+}
+package "후속 처리 (노드 5대)" as P2 {
+  component "파손판정" as DM {
+    portout "p장치" as DM_OUT
+  }
+  component "정산결제" as ST
+}
+package "장비 감시 (노드 5대)" as P3 {
+  component "장비상태조회" as HC {
+    portout "p장치" as HC_OUT
+  }
+}
+package "조회 (노드 2대)" as P4 {
+  component "대여소조회" as SQ
+}
+
+component "판정작업전달\n(QA-05에서 결정)" as MQ
+
+package "데이터 접근" as PD {
+  component "거래데이터관리" as TD
+  component "현황조회\n(거래 DB 복제본)" as RDA
+  component "정산데이터관리" as SD
+  component "장비상태데이터관리" as ED
+}
+() "I거래기록" as ITX
+() "I현황조회" as IRD
+() "I정산기록" as ISD
+() "I장비상태기록" as IED
+ITX -- TD
+IRD -- RDA
+ISD -- SD
+IED -- ED
+
+RDR -(0- RT_IN : I반납통보
+RT_OUT -(0- LK : I잠금제어
+RT_OUT -(0- KS : I표시
+DM_OUT -(0- CM : I촬영
+HC_OUT -(0- LK : I장치상태
+RT -(0- MQ : I판정작업등록
+MQ -(0- DM : I판정실행
+
+RT --( ITX
+RN --( ITX
+DM --( ITX
+HC --( ITX
+SQ --( IRD
+ST --( IRD
+ST --( ISD
+HC --( IED
+
+P1 -[hidden]right- P2
+P2 -[hidden]right- P3
+P3 -[hidden]right- P4
+@enduml
+```
+범례: «package» 묶음 = 노드 그룹(괄호 안은 노드 수), 컴포넌트 아이콘 사각형 = Component, «external» = 외부 장치, 경계의 작은 사각형 = Port, 원(ball) = 제공 인터페이스, 반원(socket) = 요구 인터페이스(맞물림 = assembly). 원본: `../diagrams/puml/qa01_da1_structure.puml`, PNG: `../diagrams/puml/png/qa01_da1_structure.png`
+
+- **① CPU**: 반납처리는 «package» 대여·반납에만 있고, 다른 그룹과는 인터페이스로만 이어진다.
+- **② 네트워크·연결**: 그룹마다 자기 `p장치` Port로 장치에 요청하고 응답을 받는다. I촬영은 후속 처리, I장치상태는 장비 감시의 Port로만 오가므로 영상과 상태 응답이 대여·반납 노드에 들어오지 않는다(메시지 경로 분리).
+- **③ DB**: 데이터 접근 컴포넌트를 저장소별로 나눈다. 대여소조회와 정산결제의 읽기는 I거래기록이 아니라 I현황조회(복제본)를 요구한다.
+- **그룹 사이 비동기**: 반납처리와 파손판정은 판정작업전달(I판정작업등록 → I판정실행)을 거쳐서만 이어진다. 결제·예약처럼 QA-01과 관계없는 연결은 생략했다.
+
+**그림 4-2. QA-01 DA #1 Deployment View**
 ```mermaid
 flowchart LR
   subgraph DEV[대여소 장치 · 전용 사설망]
@@ -161,7 +251,17 @@ flowchart LR
 - **영상 저장소 용량**: 원본 영상은 30일 보관한다(가정 13). 하루 반납을 피크 1시간(36만 건)의 약 8배인 약 290만 건(가정값)으로 잡으면, 하루 약 1.5TB, 30일 약 44TB, 3중 복제로 약 130TB다. 노드 구성 종합 표의 "1식"은 이 용량의 분산 저장소를 뜻한다.
 - **저장소 세부 규칙**: 지역 통신 단절로 장치 2만 대가 한꺼번에 응답하지 않으면, 장비 감시 그룹은 거치대 서비스를 대여소 단위로 한꺼번에 중지한다(대여소 500곳, 쓰기 500건). 그래서 거래 DB에 순간적으로 쓰기 2만 건이 몰리지 않는다. 복제는 비동기이며 지연 목표는 1초 이내(가정값)다. 대여 요청은 거래 DB에서 자전거 상태를 다시 확인하므로 복제 지연으로 이중 대여가 생기지 않는다. 피크 혼합 부하 시험에서 거래 DB 커밋 시간 P95 50ms 이내(가정값)를 확인한다.
 
-**그림 4-2. QA-01 DA #1 Behavior View (반납, UC-01 단계 1~7과 판정 요청)**
+**반납 서버 처리 시간 추정 (P95)**: 대여·반납 그룹은 1대분(16 vCPU)에서 약 2 core만 쓰므로 CPU 대기는 거의 없다. 다른 그룹의 부하는 이 노드와 거래 DB에 들어오지 않으므로, 피크가 겹쳐도 아래 값이 그대로 유지된다.
+
+| 구간 | 시간 | 근거 |
+| --- | --- | --- |
+| 처리 CPU | 약 10ms | 건당 10ms(가정값, Design Goal 부하 표) |
+| 반납 처리 상태 조건부 갱신 커밋 | 약 50ms | 거래 DB 커밋 P95 50ms(가정값) |
+| 반납 확정 커밋 | 약 50ms | 거래 DB 커밋 P95 50ms(가정값) |
+| 장치와의 메시지 전달 | 약 80ms | 사설망 편도 약 20ms(가정값) × 4회(태그 인식 통보, 잠금 명령, 잠금 결과, 표시 요청) |
+| **합계** | **약 0.2초** | P95 예산 약 1초의 약 20%. 나머지는 재시도와 DB 장애 조치(QA-02)의 여유로 남는다 |
+
+**그림 4-3. QA-01 DA #1 Behavior View (피크에 판정·상태 조회와 반납 통보가 겹칠 때, UC-01 단계 1~7과 판정 요청)**
 ```mermaid
 sequenceDiagram
   participant RD as 인식 리더기
@@ -171,6 +271,8 @@ sequenceDiagram
   participant KS as 키오스크
   participant MQ as 판정 작업 전달<br>(QA-05에서 결정)
   participant DM as 파손 판정<br>(후속 처리 그룹)
+  Note over MQ,DM: 같은 시각 후속 처리 그룹은 판정 실행 중,<br>장비 감시 그룹은 상태 조회 초당 약 2.5만 건 실행 중
+  Note over RT,TDB: 대여·반납 노드의 CPU·연결과 거래 DB는<br>이 부하를 받지 않음
   RD->>RT: 태그 인식 통보(거치대 ID, 자전거 ID, 인식 시각, 통보 일련번호)
   RT->>TDB: 반납 처리 상태 조건부 갱신(없음 → 반납 처리 중)
   RT->>LK: 잠금 명령(거치대 ID)
@@ -178,6 +280,7 @@ sequenceDiagram
   RT->>TDB: 반납 확정 커밋(대여 정보·자전거 상태·대여소 현황·판정 작업)
   RT->>KS: 표시 요청(거치대 ID, 반납 확정)
   KS-->>RT: 표시 결과(완료)
+  Note over RD,KS: 서버 처리 시간 약 0.2초(P95 예산 약 1초)
   RT-)MQ: 판정 요청(대여 ID, 자전거 ID, 거치대 ID)
   MQ-)DM: 판정 작업 전달
 ```
@@ -186,7 +289,7 @@ sequenceDiagram
 ## Design Approach #2 Description: 공유 자원의 우선순위 스케줄링
 **핵심 기법**: 모든 컴포넌트를 같은 노드 풀의 각 노드에 함께 배치하고, 노드마다 작업 스케줄러가 들어온 작업을 우선순위 큐로 나누어 실행한다(Schedule Resources, Prioritize Events). 낮은 우선순위 작업에는 동시 실행 수로 처리율 상한을 둔다(Limit Event Response). 노드는 DA #1과 같은 16 vCPU, 사용률 70% 상한(가정값)을 적용한다. 노드당 쓸 수 있는 11.2 core(16 × 70%)에서 P1 전용 2 core를 빼면 나머지 작업은 노드당 9.2 core까지 쓴다. P2~P4 수요 약 116 core ÷ 9.2 = 12.6이므로 노드는 DA #1과 같은 13대이고, P2~P4가 함께 쓸 수 있는 core는 13대 합계 119.6개(13 × 9.2)다.
 
-**그림 4-3. QA-01 DA #2 Deployment View**
+**그림 4-4. QA-01 DA #2 Deployment View**
 ```mermaid
 flowchart LR
   subgraph DEV[대여소 장치 · 전용 사설망]
@@ -217,7 +320,7 @@ flowchart LR
 ```
 범례: 사각형 = 컴포넌트·외부 장치, 원통 = 저장소, 묶음 상자 = 노드 그룹·장치 영역(배포 단위), 실선 화살표 = 요청·데이터 흐름(화살표 위 글은 내용·양)
 
-**그림 4-4. QA-01 DA #2 Structure View (노드 1대의 구성)**
+**그림 4-5. QA-01 DA #2 Structure View (노드 1대의 구성)**
 ```mermaid
 flowchart LR
   IN[장치·앱 메시지 수신]
@@ -259,7 +362,7 @@ flowchart LR
 - **네트워크**: 영상 수신 트래픽에 낮은 QoS 등급을 붙이고 노드당 수신 대역폭 상한을 둔다.
 - **DB**: 원본 DB 하나를 모든 작업이 함께 쓴다. 연결 풀의 20%를 P1에 예약하고, 대여소 조회는 짧은 시간 결과 캐시로 읽기 횟수를 줄인다.
 
-**그림 4-5. QA-01 DA #2 Behavior View (피크에 판정 작업과 반납 통보가 겹칠 때)**
+**그림 4-6. QA-01 DA #2 Behavior View (피크에 판정 작업과 반납 통보가 겹칠 때)**
 ```mermaid
 sequenceDiagram
   participant RD as 인식 리더기
@@ -334,7 +437,7 @@ QA-02는 대여·반납 처리나 그 데이터를 맡은 서버 노드 1대가 
 ## Design Approach #1 Description: Active-Active 무상태 노드와 DB lease 복구
 **핵심 기법**: 대여·반납 노드 3대가 부하 분산기 뒤에서 모두 처리에 참여한다(Active Redundancy). 노드는 처리 상태를 메모리에 남기지 않고 거래 DB에만 기록하므로, 어느 노드든 다른 노드의 요청을 이어받을 수 있다. 처리 행에 lease(유효 시간)를 두어, 소유 노드가 멈추면 lease가 끝난 것으로 장애를 알아채고(Timeout), 살아 있는 노드가 그 행을 넘겨받아 상태 조회 뒤 처리를 이어간다(Retry).
 
-**그림 4-6. QA-02 DA #1 Deployment View**
+**그림 4-7. QA-02 DA #1 Deployment View**
 ```mermaid
 flowchart LR
   subgraph DEV[대여소 장치 · 전용 사설망]
@@ -402,7 +505,7 @@ flowchart LR
 | 거래 DB 원본 | 3초 (감시자 다수결, 원본 lease 10초 안에서 함께 진행) | 원본 lease 만료 최대 10초(탐지 포함) + 승격 약 5초 + 노드 재연결 약 5초 = 20초, 그 뒤 처리 중 요청 정리(앱 lease는 이미 만료) 스캔 2초 + 상태 조회 2초 | 약 24초 |
 | 부하 분산기 | 1초 × 3회 | 대기 부하 분산기가 가상 IP 인계 약 3초 + 인식 리더기 재연결·재전송 | 약 5초 |
 
-**그림 4-7. QA-02 DA #1 Behavior View (반납 처리 중 노드 1이 멈춤)**
+**그림 4-8. QA-02 DA #1 Behavior View (반납 처리 중 노드 1이 멈춤)**
 ```mermaid
 sequenceDiagram
   participant RD as 인식 리더기
@@ -429,7 +532,7 @@ sequenceDiagram
 ## Design Approach #2 Description: Active-Passive 쌍과 처리 상태 체크포인트
 **핵심 기법**: 대여·반납 처리 노드마다 대기 노드를 1대씩 짝지어 둔다(Passive Redundancy, warm spare). 처리 노드는 요청의 단계가 바뀔 때마다(처리 시작 → 잠금 명령 보냄 → 결과 받음) 처리 상태를 대기 노드에 동기로 복제한다(State Resynchronization). 쌍 사이 heartbeat가 끊기면 대기 노드가 처리 노드의 주소(가상 IP)를 넘겨받고 체크포인트에서 처리를 이어간다.
 
-**그림 4-8. QA-02 DA #2 Deployment View**
+**그림 4-9. QA-02 DA #2 Deployment View**
 ```mermaid
 flowchart LR
   subgraph DEV[대여소 장치 · 전용 사설망]
@@ -477,7 +580,7 @@ flowchart LR
 - **split-brain 대비**: 쌍 사이 네트워크만 끊기면 두 노드가 모두 처리 노드로 동작할 수 있다. 대기 노드는 인계할 때 처리 행의 버전을 올려 공통 펜싱으로 기존 처리 노드의 커밋을 막는다.
 - **소요 시간**: 대여·반납 노드 장애는 탐지 3초 + 가상 IP 인계 2초 + 상태 조회 최대 2초로 약 7초다. 거래 DB 원본 장애는 DA #1과 같이 약 24초다.
 
-**그림 4-9. QA-02 DA #2 Behavior View (반납 처리 중 처리 노드 A가 멈춤)**
+**그림 4-10. QA-02 DA #2 Behavior View (반납 처리 중 처리 노드 A가 멈춤)**
 ```mermaid
 sequenceDiagram
   participant RD as 인식 리더기
@@ -568,7 +671,7 @@ QA-03은 결제 대행 시스템이 피크 10분 동안 승인 요청의 5%에 1
 ## Design Approach #1 Description: 정산 노드들이 대상을 나누어 가져감
 **핵심 기법**: 후속 처리 그룹의 노드들이 Timer 주기마다 정산 DB에서 대상을 100건씩 조건부 갱신으로 가져간다(Repository Style, Maintain Multiple Copies of Computations). 가져간 행에는 처리 노드 ID와 lease를 기록한다(Timeout). 노드가 멈추면 lease가 끝난 행을 다른 노드가 넘겨받는다. QA-02 Design Decision의 lease 규칙을 정산에도 그대로 쓴다.
 
-**그림 4-10. QA-03 DA #1 Deployment View**
+**그림 4-11. QA-03 DA #1 Deployment View**
 ```mermaid
 flowchart LR
   TM[결제처리 Timer<br>1분 주기]
@@ -609,7 +712,7 @@ flowchart LR
 | ④ 결제 확인 중 → 확정 | 결과 불명 건은 결제 대행 시스템이 10분 뒤 회복되면 다음 주기 조회로 확정(약 11분). "거래 없음"이면 유예 30분 뒤 실패로 확정(약 31분) | 99.9% 1시간 이내 |
 | ② 승인 거래 수 | 결과가 불명이거나 노드가 멈춘 건도 같은 거래 고유번호로 조회만 함 | 1건 이하 |
 
-**그림 4-11. QA-03 DA #1 Behavior View (승인 요청 뒤 노드 1이 멈춤)**
+**그림 4-12. QA-03 DA #1 Behavior View (승인 요청 뒤 노드 1이 멈춤)**
 ```mermaid
 sequenceDiagram
   participant TM as 결제처리 Timer
@@ -634,7 +737,7 @@ sequenceDiagram
 ## Design Approach #2 Description: 정산 마스터가 대상을 나누어 줌
 **핵심 기법**: 정산 마스터가 Timer 주기마다 대상을 찾아 결제 작업자 노드에 나누어 주고, 처리 중인 건을 메모리에서 추적한다(Master-Slave). 결제 대행 시스템에 보내는 요청 속도와 처리 순서를 마스터 한 곳에서 정한다. 마스터는 처리 노드와 대기 노드를 둔다(Passive Redundancy).
 
-**그림 4-12. QA-03 DA #2 Deployment View**
+**그림 4-13. QA-03 DA #2 Deployment View**
 ```mermaid
 flowchart LR
   TM[결제처리 Timer<br>1분 주기]
@@ -672,7 +775,7 @@ flowchart LR
 - **작업자 장애**: 작업자가 heartbeat에 3회 응답하지 않으면 마스터는 그 작업자에게 배정한 건을 다른 작업자에게 다시 배정한다. "승인 요청" 기록이 있는 건은 결과 조회로만 배정한다.
 - **마스터 장애**: 대기 노드가 heartbeat 3회 누락(3초) 뒤 마스터를 넘겨받는다. 메모리의 배정 목록은 사라지므로, 정산 DB에서 "승인 요청"·"정산 처리 중" 건을 다시 읽어 결과 조회 대상으로 재구성한다(약 10~20초). 그동안 새 주기 처리는 멈춘다.
 
-**그림 4-13. QA-03 DA #2 Behavior View (승인 요청 뒤 작업자 1이 멈춤)**
+**그림 4-14. QA-03 DA #2 Behavior View (승인 요청 뒤 작업자 1이 멈춤)**
 ```mermaid
 sequenceDiagram
   participant TM as 결제처리 Timer
@@ -747,7 +850,7 @@ QA-04는 확대 규모 장치 400만 대에서 다음을 요구한다. ① 개�
 ## Design Approach #1 Description: 고정 주기 전수 조회
 **핵심 기법**: 모든 장치를 80초마다 한 번씩 조회한다(Ping/Echo). 노드 안의 주기 스케줄러가 맡은 구간의 장치를 80초에 고르게 나누어 조회 순서를 정한다. 3회 무응답은 이어지는 세 주기에서 확인한다.
 
-**그림 4-14. QA-04 DA #1 Structure View (장비 감시 노드 1대의 구성)**
+**그림 4-15. QA-04 DA #1 Structure View (장비 감시 노드 1대의 구성)**
 ```mermaid
 flowchart LR
   TM[장비점검 Timer]
@@ -779,7 +882,7 @@ flowchart LR
 | 단절로 판정되는 순단 | 첫 무응답부터 세 번째 무응답까지 약 160초 이상 이어진 순단 |
 | 지역 단절 때 추가 대기 | 2만 대 ÷ 80초 × 2초 = 동시 대기 약 500건 증가 |
 
-**그림 4-15. QA-04 DA #1 Behavior View (지역 통신 단절, 장치 1대 기준)**
+**그림 4-16. QA-04 DA #1 Behavior View (지역 통신 단절, 장치 1대 기준)**
 ```mermaid
 sequenceDiagram
   participant SC as 주기 스케줄러
@@ -802,7 +905,7 @@ sequenceDiagram
 ## Design Approach #2 Description: 적응형 조회 주기
 **핵심 기법**: 평소에는 모든 장치를 200초마다 조회한다. 조회에 한 번 응답하지 않은 장치는 "의심" 상태로 두고 재조회 큐에 넣어 30초 간격으로 두 번 더 조회한다(Manage Sampling Rate). 세 번 모두 응답이 없으면 통신 단절로 판정한다. 통신 단절·고장 상태의 장치가 정상을 응답하면 같은 30초 간격으로 두 번 더 조회해 연속 3회 정상(UC-03 A3)을 빨리 확인한다.
 
-**그림 4-16. QA-04 DA #2 Structure View (장비 감시 노드 1대의 구성)**
+**그림 4-17. QA-04 DA #2 Structure View (장비 감시 노드 1대의 구성)**
 ```mermaid
 flowchart LR
   TM[장비점검 Timer]
@@ -842,7 +945,7 @@ flowchart LR
 - **재조회 큐**: 노드마다 메모리에 두며, 무응답 횟수는 장비 상태 DB에도 기록한다. 노드가 멈춰 구간을 넘겨받은 노드는 DB의 무응답 횟수가 1~2인 장치를 재조회 큐에 다시 넣는다.
 - **설정값**: 기본 주기(200초)와 재조회 간격(30초)은 설정으로 바꿀 수 있다. 탐지 최대치 = 기본 주기 + 재조회 간격 × 2 + 대기·처리 시간이 5분을 넘지 않는 범위에서만 바꾼다.
 
-**그림 4-17. QA-04 DA #2 Behavior View (지역 통신 단절, 장치 1대 기준)**
+**그림 4-18. QA-04 DA #2 Behavior View (지역 통신 단절, 장치 1대 기준)**
 ```mermaid
 sequenceDiagram
   participant SC as 주기 스케줄러
@@ -924,7 +1027,7 @@ QA-01 Design Decision에서는 반납 처리와 판정을 비동기로 나누고
 ## Design Approach #1 Description: 복제된 메시지 큐와 판정 작업자 풀
 **핵심 기법**: 후속 작업 큐를 브로커 3대에 영구 저장·복제하고, 판정 작업자들이 큐에서 작업을 하나씩 받아 동시에 처리한다(Point-to-Point Messaging). 작업자는 판정 결과를 커밋한 뒤에야 큐에 처리 완료(ack)를 보내므로, 작업자가 도중에 멈추면 큐가 그 작업을 다른 작업자에게 다시 전달한다(message acknowledgement, Timeout).
 
-**그림 4-18. QA-05 DA #1 Deployment View**
+**그림 4-19. QA-05 DA #1 Deployment View**
 ```mermaid
 flowchart LR
   subgraph TX[대여·반납 노드 그룹]
@@ -978,7 +1081,7 @@ flowchart LR
 | 큐 전체 장애 시 ① | 장애 55초 이하: 1분 초과 0건. 복구 목표 60초: 1분 초과 약 1,100건(피크 1시간 36만 건의 약 0.3%). 약 70초 초과: 1분 초과가 3,600건(1%)을 넘음 | 복구 목표 60초 안이면 99% 1분 이내 |
 | ④ 판정 불가 알림 | 결과 커밋 직후 같은 작업자가 요청, 약 1~2초 | 99% 10초 이내 |
 
-**그림 4-19. QA-05 DA #1 Behavior View (판정 중 작업자 1이 멈춤)**
+**그림 4-20. QA-05 DA #1 Behavior View (판정 중 작업자 1이 멈춤)**
 ```mermaid
 sequenceDiagram
   participant MQ as 후속 작업 큐
@@ -1003,7 +1106,7 @@ sequenceDiagram
 ## Design Approach #2 Description: 거래 DB 직접 폴링
 **핵심 기법**: 큐를 두지 않고, 판정 작업자가 1초마다 거래 DB의 "대기" [판정 작업]을 20건씩 조건부 갱신으로 가져간다(Repository Style, lease 30초로 장애 탐지하는 Timeout). 작업자가 멈추면 lease가 끝난 작업을 다른 작업자가 넘겨받는다. QA-02·QA-03 Design Decision과 같은 lease 규칙이다.
 
-**그림 4-20. QA-05 DA #2 Deployment View**
+**그림 4-21. QA-05 DA #2 Deployment View**
 ```mermaid
 flowchart LR
   subgraph TX[대여·반납 노드 그룹]
@@ -1034,7 +1137,7 @@ flowchart LR
 - **거래 DB 부하**: 가져가기 쓰기 초당 약 100건과 폴링 조회(작업자 수 × 초당 1회)가 판정 결과 쓰기에 더해진다. 거래 DB 쓰기는 초당 약 500건에서 약 600건(+20%)이 되고, 최신 [판정 작업] 행에 반납 확정 커밋(행 삽입)과 가져가기(행 갱신)가 겹친다.
 - **시간**: 폴링 간격 때문에 판정 시작이 평균 0.5초 늦어진다. 작업자 장애 시에는 lease 만료까지 최대 30초 늦어진다. 둘 다 1분 목표 안이다.
 
-**그림 4-21. QA-05 DA #2 Behavior View (판정 중 작업자 1이 멈춤)**
+**그림 4-22. QA-05 DA #2 Behavior View (판정 중 작업자 1이 멈춤)**
 ```mermaid
 sequenceDiagram
   participant W1 as 판정 작업자 1

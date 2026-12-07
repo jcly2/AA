@@ -1,0 +1,75 @@
+@startuml
+skinparam componentStyle uml2
+skinparam defaultFontName "Malgun Gothic"
+skinparam shadowing false
+skinparam linetype polyline
+skinparam nodesep 50
+skinparam ranksep 70
+
+package "대여소 장치" as PX {
+  component "인식리더기" as RDR <<external>>
+  component "잠금장치" as LK <<external>>
+  component "키오스크" as KS <<external>>
+  component "거치대카메라" as CM <<external>>
+}
+
+package "대여·반납 (노드 1대분)" as P1 {
+  component "반납처리" as RT {
+    portin "p통보" as RT_IN
+    portout "p장치" as RT_OUT
+  }
+  component "대여처리" as RN
+}
+package "후속 처리 (노드 5대)" as P2 {
+  component "파손판정" as DM {
+    portout "p장치" as DM_OUT
+  }
+  component "정산결제" as ST
+}
+package "장비 감시 (노드 5대)" as P3 {
+  component "장비상태조회" as HC {
+    portout "p장치" as HC_OUT
+  }
+}
+package "조회 (노드 2대)" as P4 {
+  component "대여소조회" as SQ
+}
+
+component "판정작업전달\n(QA-05에서 결정)" as MQ
+
+package "데이터 접근" as PD {
+  component "거래데이터관리" as TD
+  component "현황조회\n(거래 DB 복제본)" as RDA
+  component "정산데이터관리" as SD
+  component "장비상태데이터관리" as ED
+}
+() "I거래기록" as ITX
+() "I현황조회" as IRD
+() "I정산기록" as ISD
+() "I장비상태기록" as IED
+ITX -- TD
+IRD -- RDA
+ISD -- SD
+IED -- ED
+
+RDR -(0- RT_IN : I반납통보
+RT_OUT -(0- LK : I잠금제어
+RT_OUT -(0- KS : I표시
+DM_OUT -(0- CM : I촬영
+HC_OUT -(0- LK : I장치상태
+RT -(0- MQ : I판정작업등록
+MQ -(0- DM : I판정실행
+
+RT --( ITX
+RN --( ITX
+DM --( ITX
+HC --( ITX
+SQ --( IRD
+ST --( IRD
+ST --( ISD
+HC --( IED
+
+P1 -[hidden]right- P2
+P2 -[hidden]right- P3
+P3 -[hidden]right- P4
+@enduml

@@ -139,6 +139,8 @@ node tools/render_drawio_png.js example/out example/out/png drawio/src/main/weba
 | `example/sample.mmd` | 예제(4.2 CQRS 그림을 줄인 것) |
 | `example/out/` | 예제 결과(`sample.drawio`, `png/sample.png`) |
 | `draw_io/` | 이 저장소에서 생성한 `.drawio`와 `png/`의 기본 저장 위치 |
+| `tools/puml2drawio.py` | PlantUML 컴포넌트 다이어그램 → draw.io (3.6절) |
+| `puml/` | Structure View PlantUML 원본과 `png/` |
 
 ### 3.4 코드에서 볼 곳
 - **머메이드 SVG에서 좌표 읽기** (`extract_layout.js`)
@@ -169,6 +171,31 @@ node tools/render_drawio_png.js example/out example/out/png drawio/src/main/weba
   - 이런 곳은 draw.io에서 꺾임점을 끌어 옮기면 됩니다.
   - 자동으로 없애려면 4절의 `route_drawio.py`처럼 선마다 통로를 따로 배정해야 합니다.
 - 글꼴은 `Malgun Gothic`(Windows 기본)으로 지정했습니다. 다른 환경에서는 `FONT` 상수를 바꿉니다.
+
+### 3.6 PlantUML 컴포넌트 다이어그램 → draw.io (`tools/puml2drawio.py`)
+Structure View는 UML Component Type으로 그려야 하므로(Final 리포트 작성안내 p15) PlantUML로 쓰고, 이 스크립트로 편집 가능한 draw.io 파일을 만듭니다.
+
+- **준비**: Java, Graphviz, `plantuml.jar`. jar는 기본으로 VS Code PlantUML 확장(`~/.vscode/extensions/jebbs.plantuml-2.18.1/plantuml.jar`)의 것을 씁니다. 다르면 `--jar` 또는 환경 변수 `PLANTUML_JAR`로 줍니다. java가 PATH에 없으면 `--java` 또는 `JAVA`로 줍니다.
+- **원본 위치**: `puml/<이름>.puml`, PNG는 `puml/png/<이름>.png`
+
+```bash
+python tools/puml2drawio.py puml/qa01_da1_structure.puml draw_io/qa01_da1_structure.drawio
+```
+
+```bash
+java -jar plantuml.jar -charset UTF-8 -tpng -o png puml/qa01_da1_structure.puml
+```
+
+- **동작**: PlantUML로 SVG를 렌더해 좌표를 읽고, puml 원본으로 요소 종류와 포함 관계를 정합니다.
+  - SVG의 `<!--cluster X-->`(패키지, Port를 가진 컴포넌트), `<!--entity X-->`(컴포넌트, 인터페이스), `<!--link A to B-->`(선) 주석으로 puml 별칭과 도형을 잇습니다.
+  - Port는 SVG에 id가 없어서, 그 Port를 쓰는 선의 끝점에 가장 가까운 12×12 사각형으로 정합니다.
+- **변환 결과**
+  - package → folder 도형. 안의 요소는 자식이라 함께 움직입니다.
+  - component → 사각형 + 오른쪽 위 컴포넌트 아이콘(module). `«stereotype»`은 이름 위에 기울여 씁니다. Port는 컴포넌트의 자식입니다.
+  - `() "I…" as X` → ball(원). `A --( X`는 A 쪽 선 끝을 socket(`endArrow=halfCircle`)으로 그립니다.
+  - `A -(0- B : I…` → B에서 ball까지 실선(제공) + A에서 ball까지 socket 선(요구). 인터페이스 이름은 ball 옆에 붙입니다.
+  - 선은 PlantUML 경로의 꺾이는 점을 waypoint로 옮깁니다. `[hidden]` 연결은 옮기지 않습니다.
+- **한계**: 위치는 PlantUML 배치를 그대로 쓰고 40 격자로 맞추지 않습니다. socket과 ball이 맞물리는 모양은 draw.io에서 열어 확인하고, 어긋나면 선 끝점을 끌어 맞춥니다.
 
 ## 4. 보고서에서 쓴 전체 생성기 (참고)
 
