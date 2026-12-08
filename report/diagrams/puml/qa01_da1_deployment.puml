@@ -3,7 +3,7 @@ skinparam defaultFontName "Malgun Gothic"
 skinparam shadowing false
 skinparam linetype polyline
 skinparam nodesep 70
-skinparam ranksep 110
+skinparam ranksep 160
 left to right direction
 
 node "대여소 장치망" as DEVNET <<device>> {
@@ -20,16 +20,25 @@ node "대여·반납 노드 [1]" as N_TX <<executionEnvironment>> {
   artifact "반납처리" as A_RT
   artifact "대여처리" as A_RN
   artifact "예약처리" as A_RV
+  artifact "거래데이터관리" as A_TX_TD
+  artifact "정산데이터관리" as A_TX_SD
 }
 node "후속 처리 노드 [5]" as N_AF <<executionEnvironment>> {
   artifact "파손판정" as A_DM
   artifact "정산결제" as A_ST
+  artifact "거래데이터관리" as A_AF_TD
+  artifact "정산데이터관리" as A_AF_SD
+  artifact "영상저장관리" as A_AF_VD
+  artifact "현황조회" as A_AF_RDA
 }
 node "장비 감시 노드 [5]" as N_MON <<executionEnvironment>> {
   artifact "장비상태조회" as A_HC
+  artifact "거래데이터관리" as A_MON_TD
+  artifact "장비상태데이터관리" as A_MON_ED
 }
 node "조회 노드 [2]" as N_QR <<executionEnvironment>> {
   artifact "대여소조회" as A_SQ
+  artifact "현황조회" as A_QR_RDA
 }
 
 node "판정작업전달\n(QA-05에서 결정)" as N_MQ <<executionEnvironment>>
@@ -49,6 +58,21 @@ node "정산 DB 서버" as D_SD <<device>> {
 node "영상 저장소" as D_IMG <<device>> {
   database "반납 영상" as IMG
 }
+
+' Inside each node: application artifacts in the left column, data access artifacts
+' (a copy of the same component on every node that uses it) in the right column.
+A_RT -[hidden]> A_RN
+A_RV -[hidden]> A_RT
+A_TX_SD -[hidden]> A_TX_TD
+A_RN -[hidden]- A_TX_TD
+A_ST -[hidden]> A_DM
+A_AF_SD -[hidden]> A_AF_TD
+A_AF_VD -[hidden]> A_AF_SD
+A_AF_RDA -[hidden]> A_AF_VD
+A_DM -[hidden]- A_AF_TD
+A_MON_ED -[hidden]> A_MON_TD
+A_HC -[hidden]- A_MON_TD
+A_SQ -[hidden]- A_QR_RDA
 
 RDR -- N_TX : 태그 인식 통보\n초당 100건
 LK -- N_TX : 잠금 명령·결과

@@ -113,8 +113,8 @@ sequenceDiagram
 | **합계** | **약 0.2초** | P95 예산 약 1초의 약 20%. 나머지는 재시도와 DB 장애 조치(QA-02)의 여유로 남는다 |
 
 **그림 4-3. QA-01 DA #1 Deployment View (UML Deployment)**
-![QA-01 DA #1 Deployment View](../diagrams/puml/png/qa01_da1_deployment.png)
-범례: 입체 상자 = Node(«device» = 하드웨어·외부 장치, «executionEnvironment» = 애플리케이션 노드 그룹, [n] = 노드 수), 문서 아이콘 = Artifact(배치된 컴포넌트), 원통 = DB, 실선 = 통신 경로(글은 내용·양·연결 상한), 점선 화살표 = 비동기 전달·복제. 결제 대행 시스템·앱 푸시 서버 연결은 QA-03에서 다룬다. 원본: `../diagrams/puml/qa01_da1_deployment.puml`, PNG: `../diagrams/puml/png/qa01_da1_deployment.png`
+![QA-01 DA #1 Deployment View](../diagrams/draw_io/png/qa01_da1_deployment.png)
+범례: 입체 상자 = Node(«device» = 하드웨어·외부 장치, «executionEnvironment» = 애플리케이션 노드 그룹, [n] = 노드 수), 문서 아이콘 = Artifact(배치된 컴포넌트. 노드 안 왼쪽 열은 애플리케이션 컴포넌트, 오른쪽 열은 그 노드가 쓰는 데이터 접근 컴포넌트로, 같은 이름은 같은 컴포넌트의 복사본을 각 노드에 둔 것), 원통 = DB, 실선 = 통신 경로(글은 내용·양·연결 상한), 점선 화살표 = 비동기 전달·복제. 결제 대행 시스템·앱 푸시 서버 연결은 QA-03에서 다룬다. 원본: `../diagrams/draw_io/qa01_da1_deployment.drawio`(요소·연결 원본 `../diagrams/puml/qa01_da1_deployment.puml`에서 변환 후 배치를 손으로 정리), PNG: `../diagrams/draw_io/png/qa01_da1_deployment.png`
 
 | 노드 그룹 | 배치 컴포넌트 | 자원 사용 특성 | 용량 기준 (16 vCPU 노드, 사용률 70% 상한, 가정값) | CPU 사용률 | 분리로 막는 간섭 |
 | --- | --- | --- | --- | --- | --- |
