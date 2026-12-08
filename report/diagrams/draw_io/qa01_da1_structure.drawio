@@ -31,7 +31,7 @@
         <mxCell id="CM__icon" parent="CM" style="shape=module;jettyWidth=6;jettyHeight=3;html=1;fillColor=#F1F1F1;strokeColor=#181818;" value="" vertex="1">
           <mxGeometry height="12" width="15" x="102" y="5" as="geometry" />
         </mxCell>
-        <mxCell id="P1" parent="1" style="shape=folder;tabPosition=left;tabWidth=150;tabHeight=24;fontStyle=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=-2;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;fillColor=none;strokeColor=#000000;strokeWidth=1.5;fontFamily=Malgun Gothic;fontSize=12;" value="대여·반납 (노드 1대분)" vertex="1">
+        <mxCell id="P1" parent="1" style="shape=folder;tabPosition=left;tabWidth=150;tabHeight=24;fontStyle=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=-2;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;fillColor=none;strokeColor=#000000;strokeWidth=1.5;fontFamily=Malgun Gothic;fontSize=12;" value="대여·반납 (노드 1대)" vertex="1">
           <mxGeometry height="285" width="160" x="440" y="919" as="geometry" />
         </mxCell>
         <mxCell id="RT" parent="P1" style="rounded=1;arcSize=4;absoluteArcSize=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;fillColor=#F1F1F1;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;" value="반납처리" vertex="1">

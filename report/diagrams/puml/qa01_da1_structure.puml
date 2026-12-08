@@ -14,7 +14,7 @@ package "대여소 장치" as PX {
   component "거치대카메라" as CM <<external>>
 }
 
-package "대여·반납 (노드 1대분)" as P1 {
+package "대여·반납 (노드 1대)" as P1 {
     component "반납처리" as RT {
       portin "p통보" as RT_IN
       portout "p장치" as RT_OUT

@@ -82,7 +82,7 @@ CM -- N_AF : 촬영 요청·영상\n약 400Mbps
 DEVNET -- N_MON : 상태 조회\n초당 약 2.5만 건
 APP -- N_QR : 대여소 조회\n초당 3,000건
 
-N_TX -- TDB : 커밋 초당 약 400건\n연결 풀 100(가정값)
+N_TX -- TDB : 커밋 초당 약 460건\n연결 풀 100(가정값)
 N_TX -- SDB : 예약 수수료 결제 기록
 N_TX .[norank].> N_MQ : 판정 요청(비동기)
 N_MQ .[norank].> N_AF : 판정 작업 전달
@@ -94,4 +94,5 @@ N_MON -- TDB : 대여소 단위 서비스 중지\n연결 상한 10(가정값)
 N_MON -- EDB : 바뀐 상태만
 N_QR -- RDB : 읽기 초당 3,000건
 TDB .[norank].> RDB : 비동기 로그 복제\n지연 1초 이내(가정값)
+note bottom of DEVNET : 장치망 수신 회선 1Gbps(가정값)\n영상 상한 500Mbps\n상태 조회 상한 300Mbps
 @enduml

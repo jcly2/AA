@@ -156,7 +156,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e7" edge="1" parent="1" source="N_TX" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;" target="TDB" value="커밋 초당 약 400건&lt;br&gt;연결 풀 100(가정값)">
+        <mxCell id="e7" edge="1" parent="1" source="N_TX" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;" target="TDB" value="커밋 초당 약 460건&lt;br&gt;연결 풀 100(가정값)">
           <mxGeometry relative="1" x="-0.5036" y="-2" as="geometry">
             <mxPoint as="offset" />
             <Array as="points">
@@ -259,6 +259,7 @@
         <mxCell id="A_MON_TD" parent="N_MON" style="html=1;whiteSpace=wrap;rounded=1;arcSize=6;absoluteArcSize=1;fillColor=#F1F1F1;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;" value="거래데이터관리" vertex="1"><mxGeometry height="41.6" width="140" x="150" y="69" as="geometry" /></mxCell><mxCell id="A_MON_TD__icon" parent="A_MON_TD" style="shape=note;size=5;html=1;fillColor=#F1F1F1;strokeColor=#181818;" value="" vertex="1"><mxGeometry height="14" width="12" x="122" y="5" as="geometry" /></mxCell>
         <mxCell id="A_MON_ED" parent="N_MON" style="html=1;whiteSpace=wrap;rounded=1;arcSize=6;absoluteArcSize=1;fillColor=#F1F1F1;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;" value="장비상태데이터관리" vertex="1"><mxGeometry height="41.6" width="140" x="150" y="125" as="geometry" /></mxCell><mxCell id="A_MON_ED__icon" parent="A_MON_ED" style="shape=note;size=5;html=1;fillColor=#F1F1F1;strokeColor=#181818;" value="" vertex="1"><mxGeometry height="14" width="12" x="122" y="5" as="geometry" /></mxCell>
         <mxCell id="A_QR_RDA" parent="N_QR" style="html=1;whiteSpace=wrap;rounded=1;arcSize=6;absoluteArcSize=1;fillColor=#F1F1F1;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;" value="현황조회" vertex="1"><mxGeometry height="41.6" width="130" x="150" y="69" as="geometry" /></mxCell><mxCell id="A_QR_RDA__icon" parent="A_QR_RDA" style="shape=note;size=5;html=1;fillColor=#F1F1F1;strokeColor=#181818;" value="" vertex="1"><mxGeometry height="14" width="12" x="112" y="5" as="geometry" /></mxCell>
+      <mxCell id="N_CAP" value="장치망 수신 회선 1Gbps(가정값)&lt;br&gt;영상 상한 500Mbps&lt;br&gt;상태 조회 상한 300Mbps" style="shape=note;size=10;whiteSpace=wrap;html=1;align=left;spacingLeft=6;fillColor=#FFFFFF;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=11;" vertex="1" parent="1"><mxGeometry x="-54" y="660" width="210" height="62" as="geometry" /></mxCell><mxCell id="e_cap" edge="1" parent="1" source="N_CAP" target="DEVNET" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;dashed=1;edgeStyle=none;rounded=0;html=1;exitX=0.6;exitY=0;exitDx=0;exitDy=0;entryX=0.3;entryY=1;entryDx=0;entryDy=0;" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
       </root>
     </mxGraphModel>
   </diagram>
