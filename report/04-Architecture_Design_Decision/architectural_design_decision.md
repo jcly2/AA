@@ -80,15 +80,15 @@ QA-01은 종단 간 P95 2.5초·최대 4초를 요구한다. 잠금 장치(1초)
 **그림 4-2. QA-01 DA #1 Behavior View (피크에 판정·상태 조회와 반납 통보가 겹칠 때, UC-01 단계 1~7과 판정 요청)**
 ```mermaid
 sequenceDiagram
-  participant RD as 인식리더기
-  participant RT as 반납처리<br>(대여·반납 그룹)
-  participant TDB as 거래 DB
-  participant LK as 잠금장치
-  participant KS as 키오스크
-  participant MQ as 판정작업전달<br>(QA-05에서 결정)
-  participant DM as 파손판정<br>(후속 처리 그룹)
+  participant RD as :인식리더기
+  participant RT as :반납처리<br>(대여·반납 그룹)
+  participant TDB as :거래데이터관리<br>(대여·반납 그룹)
+  participant LK as :잠금장치
+  participant KS as :키오스크
+  participant MQ as :판정작업전달<br>(QA-05에서 결정)
+  participant DM as :파손판정<br>(후속 처리 그룹)
   Note over MQ,DM: 같은 시각 후속 처리 그룹은 판정 실행 중,<br>장비 감시 그룹은 상태 조회 초당 약 2.5만 건 실행 중
-  Note over RT,TDB: 대여·반납 노드의 CPU·연결은 이 부하를 받지 않음.<br>거래 DB에는 다른 그룹의 쓰기(판정 결과 등)가 연결 상한(합계 30) 안에서만 들어옴
+  Note over RT,TDB: 대여·반납 노드의 CPU·연결은 이 부하를 받지 않음.<br>거래데이터관리를 거쳐 쓰는 거래 DB에는 다른 그룹의 쓰기(판정 결과 등)가<br>연결 상한(합계 30) 안에서만 들어옴
   RD->>RT: 태그 인식 통보(거치대 ID, 자전거 ID, 인식 시각, 통보 일련번호)
   RT->>TDB: 반납 처리 상태 조건부 갱신(없음 → 반납 처리 중)
   RT->>LK: 잠금 명령(거치대 ID)
@@ -100,7 +100,7 @@ sequenceDiagram
   RT-)MQ: 판정 요청(대여 ID, 자전거 ID, 거치대 ID)
   MQ-)DM: 판정 작업 전달
 ```
-범례: 세로선 = 참여 요소, 실선 화살표 = 요청·메시지, 점선 화살표 = 응답, 열린 화살촉 화살표 = 비동기 전달(응답을 기다리지 않음), 노트 = 상태·조건 설명
+범례: 세로선 = 그림 4-1 컴포넌트의 인스턴스(:타입, 괄호 안은 배치된 노드 그룹. 거래 DB는 :거래데이터관리 뒤의 저장소라 따로 그리지 않음), 실선 화살표 = 요청·메시지, 점선 화살표 = 응답, 열린 화살촉 화살표 = 비동기 전달(응답을 기다리지 않음), 노트 = 상태·조건 설명
 
 **반납 서버 처리 시간 추정 (P95)**: 대여·반납 그룹은 1대분(16 vCPU)에서 약 2 core만 쓰므로 CPU 대기는 거의 없다. 다른 그룹의 부하는 이 노드와 거래 DB에 들어오지 않으므로, 피크가 겹쳐도 아래 값이 그대로 유지된다.
 
