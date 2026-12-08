@@ -28,7 +28,7 @@
         <mxCell id="APP__icon" parent="APP" style="shape=note;size=5;html=1;fillColor=#F1F1F1;strokeColor=#181818;" value="" vertex="1">
           <mxGeometry height="14" width="12" x="68" y="5" as="geometry" />
         </mxCell>
-        <mxCell id="N_TX" parent="1" style="shape=cube;size=10;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;fillColor=none;verticalAlign=top;align=left;spacingLeft=6;spacingTop=4;fontStyle=1;" value="&lt;i&gt;«executionEnvironment»&lt;/i&gt;&lt;br&gt;대여·반납 노드 [1]" vertex="1">
+        <mxCell id="N_TX" parent="1" style="shape=cube;size=10;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;fillColor=none;verticalAlign=top;align=left;spacingLeft=6;spacingTop=4;fontStyle=1;" value="&lt;i&gt;«executionEnvironment»&lt;/i&gt;&lt;br&gt;대여·반납 노드 [1] {16 vCPU}" vertex="1">
           <mxGeometry height="301" width="565" x="443" y="-50" as="geometry" />
         </mxCell>
         <mxCell id="A_RT" parent="N_TX" style="html=1;whiteSpace=wrap;rounded=1;arcSize=6;absoluteArcSize=1;fillColor=#F1F1F1;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;" value="반납처리" vertex="1">
@@ -49,7 +49,7 @@
         <mxCell id="A_RV__icon" parent="A_RV" style="shape=note;size=5;html=1;fillColor=#F1F1F1;strokeColor=#181818;" value="" vertex="1">
           <mxGeometry height="14" width="12" x="68" y="5" as="geometry" />
         </mxCell>
-        <mxCell id="N_AF" parent="1" style="shape=cube;size=10;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;fillColor=none;verticalAlign=top;align=left;spacingLeft=6;spacingTop=4;fontStyle=1;" value="&lt;i&gt;«executionEnvironment»&lt;/i&gt;&lt;br&gt;후속 처리 노드 [5]" vertex="1">
+        <mxCell id="N_AF" parent="1" style="shape=cube;size=10;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;fillColor=none;verticalAlign=top;align=left;spacingLeft=6;spacingTop=4;fontStyle=1;" value="&lt;i&gt;«executionEnvironment»&lt;/i&gt;&lt;br&gt;후속 처리 노드 [5] {16 vCPU}" vertex="1">
           <mxGeometry height="301" width="300" x="403" y="380" as="geometry" />
         </mxCell>
         <mxCell id="A_DM" parent="N_AF" style="html=1;whiteSpace=wrap;rounded=1;arcSize=6;absoluteArcSize=1;fillColor=#F1F1F1;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;" value="파손판정" vertex="1">
@@ -64,7 +64,7 @@
         <mxCell id="A_ST__icon" parent="A_ST" style="shape=note;size=5;html=1;fillColor=#F1F1F1;strokeColor=#181818;" value="" vertex="1">
           <mxGeometry height="14" width="12" x="68" y="5" as="geometry" />
         </mxCell>
-        <mxCell id="N_MON" parent="1" style="shape=cube;size=10;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;fillColor=none;verticalAlign=top;align=left;spacingLeft=6;spacingTop=4;fontStyle=1;" value="&lt;i&gt;«executionEnvironment»&lt;/i&gt;&lt;br&gt;장비 감시 노드 [5]" vertex="1">
+        <mxCell id="N_MON" parent="1" style="shape=cube;size=10;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;fillColor=none;verticalAlign=top;align=left;spacingLeft=6;spacingTop=4;fontStyle=1;" value="&lt;i&gt;«executionEnvironment»&lt;/i&gt;&lt;br&gt;장비 감시 노드 [5] {16 vCPU}" vertex="1">
           <mxGeometry height="189" width="310" x="403" y="721" as="geometry" />
         </mxCell>
         <mxCell id="A_HC" parent="N_MON" style="html=1;whiteSpace=wrap;rounded=1;arcSize=6;absoluteArcSize=1;fillColor=#F1F1F1;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;" value="장비상태조회" vertex="1">
@@ -73,7 +73,7 @@
         <mxCell id="A_HC__icon" parent="A_HC" style="shape=note;size=5;html=1;fillColor=#F1F1F1;strokeColor=#181818;" value="" vertex="1">
           <mxGeometry height="14" width="12" x="96" y="5" as="geometry" />
         </mxCell>
-        <mxCell id="N_QR" parent="1" style="shape=cube;size=10;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;fillColor=none;verticalAlign=top;align=left;spacingLeft=6;spacingTop=4;fontStyle=1;" value="&lt;i&gt;«executionEnvironment»&lt;/i&gt;&lt;br&gt;조회 노드 [2]" vertex="1">
+        <mxCell id="N_QR" parent="1" style="shape=cube;size=10;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;fillColor=none;verticalAlign=top;align=left;spacingLeft=6;spacingTop=4;fontStyle=1;" value="&lt;i&gt;«executionEnvironment»&lt;/i&gt;&lt;br&gt;조회 노드 [2] {16 vCPU}" vertex="1">
           <mxGeometry height="189" width="300" x="403" y="950" as="geometry" />
         </mxCell>
         <mxCell id="A_SQ" parent="N_QR" style="html=1;whiteSpace=wrap;rounded=1;arcSize=6;absoluteArcSize=1;fillColor=#F1F1F1;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;" value="대여소조회" vertex="1">
@@ -91,7 +91,7 @@
         <mxCell id="TDB" parent="D_TX" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=8;html=1;whiteSpace=wrap;fillColor=#F1F1F1;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;" value="거래 DB" vertex="1">
           <mxGeometry height="47.6" width="71" x="45" y="61" as="geometry" />
         </mxCell>
-        <mxCell id="D_RP" parent="1" style="shape=cube;size=10;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;fillColor=none;verticalAlign=top;align=left;spacingLeft=6;spacingTop=4;fontStyle=1;" value="&lt;i&gt;«device»&lt;/i&gt;&lt;br&gt;조회용 복제본 서버" vertex="1">
+        <mxCell id="D_RP" parent="1" style="shape=cube;size=10;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;fillColor=none;verticalAlign=top;align=left;spacingLeft=6;spacingTop=4;fontStyle=1;" value="&lt;i&gt;«device»&lt;/i&gt;&lt;br&gt;조회용 복제본 서버 [2]" vertex="1">
           <mxGeometry height="125" width="198" x="971.5" y="860" as="geometry" />
         </mxCell>
         <mxCell id="RDB" parent="D_RP" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=8;html=1;whiteSpace=wrap;fillColor=#F1F1F1;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;" value="거래 DB 복제본" vertex="1">
