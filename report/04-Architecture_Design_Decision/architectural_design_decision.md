@@ -363,7 +363,7 @@ QA-02는 가용성이라 노드 배치와 인계 경로가 비교 대상이므�
 
 **그림 4-7. QA-02 DA #1 Deployment View (UML Deployment)**
 ![QA-02 DA #1 Deployment View](../diagrams/draw_io/png/qa02_da1_deployment.png)
-범례: 입체 상자 = Node(«device» = 하드웨어·외부 장치, «executionEnvironment» = 애플리케이션 노드 그룹, [n] = 노드 수, {…} = 노드 1대 사양·역할), 문서 아이콘 = Artifact(배치된 컴포넌트), 원통 = DB, 실선 = 통신 경로(글은 내용·양·주기), 점선 = 감시·승격·인계 뒤 조건부 흐름(화살촉 = 방향). 부하 분산기 [2]는 Active-Standby 2대, 노드 안 복구스캐너는 lease가 지난 처리 행을 넘겨받는 컴포넌트. 후속 처리·장비 감시·조회 노드와 정산·장비 상태 DB는 두 DA가 같아 생략했다(노드 그룹 표). 원본: `../diagrams/draw_io/qa02_da1_deployment.drawio`(요소·연결 원본 `../diagrams/puml/qa02_da1_deployment.puml`에서 변환), PNG: `../diagrams/draw_io/png/qa02_da1_deployment.png`
+범례: 입체 상자 = Node(«device» = 하드웨어·외부 장치, «executionEnvironment» = 애플리케이션 노드 그룹, [n] = 노드 수, {…} = 노드 1대 사양·역할), 문서 아이콘 = Artifact(배치된 컴포넌트), 원통 = DB, 실선 = 통신 경로(글은 내용·양·주기), 점선 = 감시·승격(화살촉 = 방향). 부하 분산기 [2]는 Active-Standby 2대, 노드 안 복구스캐너는 lease가 지난 처리 행을 넘겨받는 컴포넌트. 후속 처리·장비 감시·조회 노드와 정산·장비 상태 DB, 조회용 복제본 [2]는 두 DA가 같아 생략했다(노드 그룹 표). 정산데이터관리는 예약 수수료 결제 기록을 정산 DB에 쓰며, 그 연결도 함께 생략했다. 원본: `../diagrams/draw_io/qa02_da1_deployment.drawio`(요소·연결 원본 `../diagrams/puml/qa02_da1_deployment.puml`에서 변환), PNG: `../diagrams/draw_io/png/qa02_da1_deployment.png`
 
 | 노드 그룹 | 대수 (가정값) | 1대 장애 시 |
 | --- | --- | --- |
