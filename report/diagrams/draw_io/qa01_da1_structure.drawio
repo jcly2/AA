@@ -1,6 +1,6 @@
 <mxfile host="app.diagrams.net">
   <diagram name="qa01_da1_structure" id="d1">
-    <mxGraphModel dx="1704" dy="936" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+    <mxGraphModel dx="2049" dy="1126" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -32,7 +32,7 @@
           <mxGeometry height="12" width="15" x="102" y="5" as="geometry" />
         </mxCell>
         <mxCell id="P1" parent="1" style="shape=folder;tabPosition=left;tabWidth=150;tabHeight=24;fontStyle=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=-2;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;fillColor=none;strokeColor=#000000;strokeWidth=1.5;fontFamily=Malgun Gothic;fontSize=12;" value="대여·반납 (노드 1대분)" vertex="1">
-          <mxGeometry height="272" width="160" x="440" y="919" as="geometry" />
+          <mxGeometry height="231" width="160" x="440" y="919" as="geometry" />
         </mxCell>
         <mxCell id="RT" parent="P1" style="rounded=1;arcSize=4;absoluteArcSize=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;fillColor=#F1F1F1;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;" value="반납처리" vertex="1">
           <mxGeometry height="48.6" width="96" x="32" y="45.5" as="geometry" />
@@ -41,7 +41,7 @@
           <mxGeometry height="12" width="15" x="74" y="5" as="geometry" />
         </mxCell>
         <mxCell id="RN" parent="P1" style="rounded=1;arcSize=4;absoluteArcSize=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;fillColor=#F1F1F1;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;" value="대여처리" vertex="1">
-          <mxGeometry height="48.6" width="96" x="32" y="154.5" as="geometry" />
+          <mxGeometry height="48.6" width="96" x="32" y="141" as="geometry" />
         </mxCell>
         <mxCell id="RN__icon" parent="RN" style="shape=module;jettyWidth=6;jettyHeight=3;html=1;fillColor=#F1F1F1;strokeColor=#181818;" value="" vertex="1">
           <mxGeometry height="12" width="15" x="74" y="5" as="geometry" />
@@ -56,7 +56,7 @@
           <mxGeometry height="16" width="16" x="512" y="7" as="geometry" />
         </mxCell>
         <mxCell id="P2" parent="1" style="shape=folder;tabPosition=left;tabWidth=137;tabHeight=24;fontStyle=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=-2;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;fillColor=none;strokeColor=#000000;strokeWidth=1.5;fontFamily=Malgun Gothic;fontSize=12;" value="후속 처리 (노드 5대)" vertex="1">
-          <mxGeometry height="272" width="147" x="447" y="1231" as="geometry" />
+          <mxGeometry height="231" width="147" x="447" y="1231" as="geometry" />
         </mxCell>
         <mxCell id="DM" parent="P2" style="rounded=1;arcSize=4;absoluteArcSize=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;fillColor=#F1F1F1;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;" value="파손판정" vertex="1">
           <mxGeometry height="48.6" width="96" x="25" y="45.5" as="geometry" />
@@ -80,7 +80,7 @@
           <mxGeometry height="12" width="15" x="102" y="5" as="geometry" />
         </mxCell>
         <mxCell id="P4" parent="1" style="shape=folder;tabPosition=left;tabWidth=146;tabHeight=24;fontStyle=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=-2;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;fillColor=none;strokeColor=#000000;strokeWidth=1.5;fontFamily=Malgun Gothic;fontSize=12;" value="조회 (노드 2대)" vertex="1">
-          <mxGeometry height="163" width="158" x="1190" y="1050" as="geometry" />
+          <mxGeometry height="130" width="158" x="1190" y="1048.8" as="geometry" />
         </mxCell>
         <mxCell id="SQ" parent="P4" style="rounded=1;arcSize=4;absoluteArcSize=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;fillColor=#F1F1F1;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;" value="대여소조회" vertex="1">
           <mxGeometry height="48.6" width="110" x="24" y="45.5" as="geometry" />
@@ -89,7 +89,7 @@
           <mxGeometry height="12" width="15" x="88" y="5" as="geometry" />
         </mxCell>
         <mxCell id="PD" parent="1" style="shape=folder;tabPosition=left;tabWidth=94;tabHeight=24;fontStyle=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=-2;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;fillColor=none;strokeColor=#000000;strokeWidth=1.5;fontFamily=Malgun Gothic;fontSize=12;" value="데이터 접근" vertex="1">
-          <mxGeometry height="823" width="214" x="858" y="650" as="geometry" />
+          <mxGeometry height="812" width="214" x="858" y="650" as="geometry" />
         </mxCell>
         <mxCell id="RDA" parent="PD" style="rounded=1;arcSize=4;absoluteArcSize=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;fillColor=#F1F1F1;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;" value="현황조회&lt;br&gt;(거래 DB 복제본)" vertex="1">
           <mxGeometry height="67.2" width="146" x="34" y="45.5" as="geometry" />
