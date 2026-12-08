@@ -69,8 +69,8 @@ QA-01은 종단 간 P95 2.5초·최대 4초를 요구한다. 잠금 장치(1초)
 그룹 사이에는 비동기 전달만 두어, 다른 처리의 부하가 몰려도 반납 처리의 대기 시간이 늘지 않는다.
 
 **그림 4-1. QA-01 DA #1 Structure View (UML Component Type)**
-![QA-01 DA #1 Structure View](../diagrams/puml/png/qa01_da1_structure.png)
-범례: 폴더 모양 묶음 = package(괄호 안은 그 그룹의 노드 수, "대여소 장치"는 외부 장치, "데이터 접근"은 저장소 접근 컴포넌트를 묶은 것), 컴포넌트 아이콘 사각형 = Component, «external» = 외부 장치, 원(ball)과 반원(socket)의 맞물림 = 저장소 인터페이스의 제공·요구(assembly), 선 위 I○○ = 두 컴포넌트를 잇는 인터페이스 이름, 화살표 = 비동기 작업 전달 방향. 판정작업전달은 전달 방식을 QA-05에서 정하므로 그룹 밖에 둔다. 원본: `../diagrams/puml/qa01_da1_structure.puml`(편집용 draw.io: `../diagrams/draw_io/qa01_da1_structure.drawio`), PNG: `../diagrams/puml/png/qa01_da1_structure.png`
+![QA-01 DA #1 Structure View](../diagrams/draw_io/png/qa01_da1_structure.png)
+범례: 폴더 모양 묶음 = package(괄호 안은 그 그룹의 노드 수, "대여소 장치"는 외부 장치, "데이터 접근"은 저장소 접근 컴포넌트를 묶은 것), 컴포넌트 아이콘 사각형 = Component, «external» = 외부 장치, 원(ball)과 반원(socket)의 맞물림 = 저장소 인터페이스의 제공·요구(assembly), 선 위 I○○ = 두 컴포넌트를 잇는 인터페이스 이름, 화살표 = 비동기 작업 전달 방향. 판정작업전달은 전달 방식을 QA-05에서 정하므로 그룹 밖에 둔다. 원본: `../diagrams/draw_io/qa01_da1_structure.drawio`(요소·연결 원본 `../diagrams/puml/qa01_da1_structure.puml`에서 변환 후 배치를 손으로 정리), PNG: `../diagrams/draw_io/png/qa01_da1_structure.png`
 
 - **① CPU**: 반납처리는 «package» 대여·반납에만 있고, 다른 그룹과는 인터페이스로만 이어진다.
 - **② 네트워크·연결**: 그룹마다 장치 인터페이스를 분리한다. I촬영은 후속 처리, I장치상태는 장비 감시의 Port로만 오가므로 영상과 상태 응답이 대여·반납 노드에 들어오지 않는다(메시지 경로 분리).
