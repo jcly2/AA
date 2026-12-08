@@ -1,0 +1,68 @@
+@startuml
+skinparam defaultFontName "Malgun Gothic"
+skinparam shadowing false
+skinparam linetype polyline
+skinparam nodesep 70
+skinparam ranksep 140
+left to right direction
+
+node "대여소 장치망" as DEVNET <<device>> {
+  node "인식리더기" as RDR <<device>>
+  node "잠금장치" as LK <<device>>
+  node "키오스크" as KS <<device>>
+}
+node "이용자 단말" as APPD <<device>> {
+  artifact "이용자앱" as APP
+}
+
+node "대여·반납 쌍 [2] {대여소 절반씩}" as PAIR {
+  node "처리 노드 [1] {16 vCPU, 가상 IP}" as N_A <<executionEnvironment>> {
+    artifact "반납처리" as A_RT
+    artifact "대여처리" as A_RN
+    artifact "예약처리" as A_RV
+    artifact "상태복제" as A_CP
+    artifact "거래데이터관리" as A_TD
+    artifact "정산데이터관리" as A_SD
+  }
+  node "대기 노드 [1] {16 vCPU}" as N_S <<executionEnvironment>> {
+    artifact "반납처리" as S_RT
+    artifact "대여처리" as S_RN
+    artifact "예약처리" as S_RV
+    artifact "상태복제" as S_CP
+    artifact "거래데이터관리" as S_TD
+    artifact "정산데이터관리" as S_SD
+  }
+}
+
+node "DB 감시 노드 [3]" as N_DW <<executionEnvironment>> {
+  artifact "DB감시자" as A_DW
+}
+node "거래 DB 원본 서버" as D_TX <<device>> {
+  database "거래 DB" as TDB
+}
+node "거래 DB 동기 대기 서버 [2] {다른 랙}" as D_SB <<device>> {
+  database "거래 DB 대기본" as SBY
+}
+
+A_RT -[hidden]> A_RN
+A_RV -[hidden]> A_RT
+A_SD -[hidden]> A_TD
+A_CP -[hidden]> A_SD
+A_RN -[hidden]- A_TD
+S_RT -[hidden]> S_RN
+S_RV -[hidden]> S_RT
+S_SD -[hidden]> S_TD
+S_CP -[hidden]> S_SD
+S_RN -[hidden]- S_TD
+
+RDR -- N_A : 태그 인식 통보(가상 IP)\n쌍당 초당 50건
+APP -- N_A : 대여·예약 요청
+LK -- N_A : 잠금 명령·상태 조회
+KS -- N_A : 표시 요청
+N_A -- N_S : 체크포인트 건당 3회\nheartbeat 1초
+N_A -- TDB : 처리 행(버전)\n확정 커밋
+N_S ..> TDB : 인계 뒤 조건부 갱신(버전 +1)
+TDB -- SBY : 동기 복제\n1대 이상 확인 뒤 커밋
+N_DW .. TDB : 1초 확인·lease 10초
+N_DW ..> SBY : 승격(세대 번호 +1)
+@enduml
