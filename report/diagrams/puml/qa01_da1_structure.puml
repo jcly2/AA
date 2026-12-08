@@ -4,7 +4,7 @@ skinparam defaultFontName "Malgun Gothic"
 skinparam shadowing false
 skinparam linetype ortho
 skinparam nodesep 60
-skinparam ranksep 60
+skinparam ranksep 300
 left to right direction
 
 package "대여소 장치" as PX {
@@ -20,6 +20,7 @@ package "대여·반납 (노드 1대분)" as P1 {
 }
 
 component "판정작업전달\n(QA-05에서 결정)" as MQ
+() "I촬영" as ICM
 
 package "후속 처리 (노드 5대)" as P2 {
     component "파손판정" as DM
@@ -67,7 +68,8 @@ P3 -[hidden]- P4
 RDR -[norank]- RT : I반납통보
 RT -[norank]- LK : I잠금제어
 RT -[norank]- KS : I표시
-DM -[norank]- CM : I촬영
+ICM - CM
+DM -[norank]-( ICM
 HC -[norank]- LK : I장치상태
 
 ' Asynchronous hand-off from return confirmation to damage inspection.
@@ -77,10 +79,10 @@ MQ -[norank]-> DM : I판정실행
 ' Application-to-data-access dependencies.
 RT -[norank]-( ITX
 RN -[norank]-( ITX
-DM -[norank]-( ITX
+ITX )-[norank]- DM
 HC -[norank]-( ITX
 SQ -[norank]-( IRD
-ST -[norank]-( IRD
-ST -[norank]-( ISD
+IRD )-[norank]- ST
+ISD )-[norank]- ST
 HC -[norank]-( IED
 @enduml

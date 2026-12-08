@@ -170,22 +170,29 @@ def path_points(d):
     return pts
 
 
-def parse_svg(svg):
+def split_link_id(lid, ids):
+    """link_<A>_<B>의 A_B를 알려진 요소 id로 나눈다(id에 _가 있어도 된다)."""
+    for a in sorted(ids, key=len, reverse=True):
+        if lid.startswith(a + '_') and lid[len(a) + 1:] in ids:
+            return a, lid[len(a) + 1:]
+    return None
+
+
+def parse_svg(svg, ids):
+    """요소·선은 <g id="cluster_X"> / <g id="elem_X"> / <g id="link_A_B">로 찾는다.
+    (뒤집은 연결 `I )- A`에는 <!--link--> 주석이 없으므로 주석에 기대지 않는다)"""
     geo = {}       # id -> (x, y, w, h) 또는 ('ball', cx, cy)
-    link_geo = {}  # (a, b) -> [ {points, balls:[(cx,cy)], label_xy} ... ]
-    parts = re.split(r'<!--(cluster|entity|link) ([^>]*?)-->', svg)
-    for k in range(1, len(parts) - 2, 3):
-        kind, name, seg = parts[k], parts[k + 1].strip(), parts[k + 2]
-        seg_main = seg.split('</g>', 1)[0]
+    link_geo = {}  # (a, b) -> [ {points, balls:[(cx,cy)]} ... ]  (SVG id 순서의 a, b)
+    for kind, name, seg_main in re.findall(r'<g id="(cluster|elem|link)_(\w+)">(.*?)</g>', svg, re.S):
         if kind == 'cluster':
-            pm = re.search(r'<path d="([^"]+)"', seg_main)
+            pm = re.search(r'<path[^>]*? d="([^"]+)"', seg_main)
             if pm and not re.search(r'<rect', seg_main.split(pm.group(0))[0]):
                 geo[name] = bbox_of_numbers(pm.group(1))
             else:
                 r = first_rect(seg_main)
                 if r:
                     geo[name] = r
-        elif kind == 'entity':
+        elif kind == 'elem':
             em = re.search(r'<ellipse cx="(' + NUM + r')" cy="(' + NUM + r')"', seg_main)
             r = first_rect(seg_main)
             if em and not r:
@@ -193,11 +200,14 @@ def parse_svg(svg):
             elif r:
                 geo[name] = r
         else:
-            a, b = [t.strip() for t in name.split(' to ')]
-            pm = re.search(r'<path d="([^"]+)"', seg_main)
+            ab = split_link_id(name, ids)
+            if not ab:
+                print('경고: 선 id를 나누지 못함:', name, file=sys.stderr)
+                continue
+            pm = re.search(r'<path[^>]*? d="([^"]+)"', seg_main)
             balls = [(float(x), float(y)) for x, y in re.findall(
                 r'<ellipse cx="(' + NUM + r')" cy="(' + NUM + r')" fill="#FFFFFF"', seg_main)]
-            link_geo.setdefault((a, b), []).append(dict(points=path_points(pm.group(1)) if pm else [], balls=balls))
+            link_geo.setdefault(ab, []).append(dict(points=path_points(pm.group(1)) if pm else [], balls=balls))
     ports = [tuple(map(float, m)) for m in re.findall(
         r'<rect fill="[^"]*" height="12" style="stroke:#181818;stroke-width:1.5;" width="12" x="(' + NUM + r')" y="(' + NUM + r')"/>', svg)]
     return geo, link_geo, ports
@@ -222,8 +232,9 @@ def build(elems, order, links, geo, link_geo, ports):
     for (a, b), lst in link_geo.items():
         for lg in lst:
             if lg['points']:
-                ends.setdefault(a, []).append(lg['points'][0])
-                ends.setdefault(b, []).append(lg['points'][-1])
+                # 경로 방향이 a→b가 아닐 수 있으므로(뒤집은 연결) 양 끝을 모두 후보로 둔다
+                for e in (a, b):
+                    ends.setdefault(e, []).extend([lg['points'][0], lg['points'][-1]])
     for pid in [i for i in order if elems[i]['kind'] == 'port']:
         cand = ends.get(pid)
         if not free:
@@ -309,11 +320,17 @@ def build(elems, order, links, geo, link_geo, ports):
     socket = 'endArrow=halfCircle;endFill=0;endSize=10;'
     for n, ln in enumerate(links):
         a, b = ln['a'], ln['b']
-        lst = link_geo.get((a, b))
-        k = used.get((a, b), 0)
-        used[(a, b)] = k + 1
+        lst = link_geo.get((a, b)) or link_geo.get((b, a))
+        key = (a, b) if (a, b) in link_geo else (b, a)
+        k = used.get(key, 0)
+        used[key] = k + 1
         lg = lst[k] if lst and k < len(lst) else dict(points=[], balls=[])
-        pts = lg['points']
+        pts = list(lg['points'])
+        # 경로를 a → b 방향으로 맞춘다(SVG 경로는 뒤집은 연결에서 b → a일 수 있다)
+        if len(pts) >= 2 and a in geo and b in geo:
+            ca, cb = center(geo[a]), center(geo[b])
+            if dist(pts[0], ca) + dist(pts[-1], cb) > dist(pts[0], cb) + dist(pts[-1], ca):
+                pts.reverse()
         mid = pts[1:-1]
         kind, info = classify(ln['op'])
         lab = ln['label'] or ''
@@ -383,7 +400,7 @@ def main():
         src = f.read()
     svg = render_svg(args.puml, args.java, args.jar)
     elems, order, links = parse_puml(src)
-    geo, link_geo, ports = parse_svg(svg)
+    geo, link_geo, ports = parse_svg(svg, set(elems))
     cells = build(elems, order, links, geo, link_geo, ports)
     title = args.title or os.path.splitext(os.path.basename(args.puml))[0]
     xml = ('<mxfile host="puml2drawio"><diagram name="%s" id="d1"><mxGraphModel dx="1200" dy="800" grid="1" '
