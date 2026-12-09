@@ -6,14 +6,12 @@ skinparam nodesep 70
 skinparam ranksep 140
 left to right direction
 
-node "대여소 장치망" as DEVNET <<device>> {
-  node "인식리더기" as RDR <<device>>
-  node "잠금장치" as LK <<device>>
-  node "키오스크" as KS <<device>>
+node "대여소 장치망" as DEVNET <<external device>> {
+  node "인식리더기" as RDR <<external device>>
+  node "잠금장치" as LK <<external device>>
+  node "키오스크" as KS <<external device>>
 }
-node "이용자 단말" as APPD <<device>> {
-  artifact "이용자앱" as APP <<artifact>>
-}
+node "이용자 단말\n(이용자 앱)" as APPD <<external device>>
 
 node "대여·반납 조 [1] {처리 1대 + 대기 2대}" as PAIR {
   node "처리 노드 [1] {16 vCPU, 가상 IP}" as N_A <<device>> {
@@ -66,7 +64,7 @@ S_CP -[hidden]> S_SD
 S_RN -[hidden]- S_TD
 
 RDR -- N_A : 태그 인식 통보(가상 IP)\n초당 100건
-APP -- N_A : 대여·예약 요청\n대여 초당 100건·예약 30건
+APPD -- N_A : 대여·예약 요청\n대여 초당 100건·예약 30건
 LK -- N_A : 잠금 명령·상태 조회
 KS -- N_A : 표시 요청
 N_A -- N_S : 체크포인트 건당 3회\nheartbeat 1초
