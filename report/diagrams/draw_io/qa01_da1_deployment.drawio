@@ -10,7 +10,7 @@
         <mxCell id="e1" edge="1" parent="1" source="LK" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.66;entryDx=0;entryDy=0;" target="N_TX" value="잠금 명령·결과">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e2" edge="1" parent="1" source="KS" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.93;entryDx=0;entryDy=0;" target="N_TX" value="표시 요청·결과&lt;br&gt;(잠금과 합계 초당 약 200건 왕복)">
+        <mxCell id="e2" edge="1" parent="1" source="KS" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.93;entryDx=0;entryDy=0;" target="N_TX" value="표시 요청·결과&lt;br&gt;(잠금·해제와 합계 초당 약 400건 왕복)">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="e3" edge="1" parent="1" source="APPD" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=0.25;exitY=0;exitDx=0;exitDy=0;entryX=0.1;entryY=0;entryDx=0;entryDy=0;" target="N_TX" value="대여·예약 요청&lt;br&gt;초당 약 130건">
