@@ -1,0 +1,47 @@
+@startuml
+skinparam defaultFontName "Malgun Gothic"
+skinparam shadowing false
+skinparam dpi 150
+skinparam maxMessageSize 320
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+skinparam participantBackgroundColor #F1F1F1
+skinparam participantBorderColor #181818
+skinparam sequenceLifeLineBorderColor #181818
+skinparam sequenceGroupBorderColor #181818
+skinparam noteBackgroundColor #FFFFFF
+skinparam noteBorderColor #181818
+hide footbox
+
+participant ":장비점검Timer" as TM
+participant ":주기스케줄러\n(감시 노드 k)" as SC
+participant ":재조회큐\n(감시 노드 k)" as RQ
+participant ":조회송신\n(감시 노드 k)" as PQ
+participant ":잠금장치\n(단절 지역)" as DEV
+participant ":판정\n(감시 노드 k)" as JD
+participant ":장비상태데이터관리\n(감시 노드 k)" as ED
+participant ":거래데이터관리\n(감시 노드 k)" as TD
+participant ":앱푸시서버" as PUSH
+note over DEV
+t=0 통신 단절
+end note
+TM -> SC : 점검 주기 도래(200초 간격)
+SC -> PQ : 조회 요청(장치 ID, 최대 200초 뒤)
+PQ -> DEV : 상태 조회
+PQ -> PQ : 대기 제한 2초 초과
+PQ -> JD : 시간 초과
+JD -> ED : 무응답 1회 기록
+JD -> RQ : 의심 장치 등록
+loop 재조회 2회 (30초 간격)
+RQ -> PQ : 조회 요청(장치 ID)
+PQ -> DEV : 상태 조회
+PQ -> PQ : 대기 제한 2초 초과
+PQ -> JD : 시간 초과
+JD -> ED : 무응답 횟수 1 증가(3회째면 "통신 단절" 기록)
+end
+JD -> TD : 대여소 단위 서비스 중지
+JD -> PUSH : 알림 발송 요청(관제 관리자, 통신 단절)
+note over TM, PUSH
+탐지 약 4.5분
+end note
+@enduml

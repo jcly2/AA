@@ -1,0 +1,51 @@
+@startuml
+skinparam defaultFontName "Malgun Gothic"
+skinparam shadowing false
+skinparam dpi 150
+skinparam maxMessageSize 320
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+skinparam participantBackgroundColor #F1F1F1
+skinparam participantBorderColor #181818
+skinparam sequenceLifeLineBorderColor #181818
+skinparam sequenceGroupBorderColor #181818
+skinparam noteBackgroundColor #FFFFFF
+skinparam noteBorderColor #181818
+hide footbox
+
+participant ":인식리더기" as RD
+participant ":부하분산기" as LB
+participant ":반납처리\n(노드 1)" as N1
+participant ":복구스캐너\n(노드 2)" as SC
+participant ":반납처리\n(노드 2)" as N2
+participant ":거래데이터관리\n(각 노드)" as TDB
+participant ":잠금장치" as LK
+RD -> LB : 태그 인식 통보
+LB -> N1 : 전달
+N1 -> TDB : 처리 행 기록(반납 처리 중, 소유 노드 1, 버전 1, lease 10초)
+N1 -> LK : 잠금 명령
+note over N1
+노드 1 중단
+end note
+LB -> N1 : health check(1초 간격) 3회, 응답 없음
+LB -> LB : 노드 1을 경로에서 제외(3초)
+RD -> LB : 재연결 후 미확인 통보 재전송
+LB -> N2 : 전달
+N2 -> TDB : 처리 행 조회(반납 처리 중, lease 남음)
+note over N2
+진행 중인 처리의 결과를 기다림(가정 29)
+end note
+note over SC
+lease 만료(최대 10초) 뒤 2초 주기 스캔
+end note
+SC -> TDB : 조건부 갱신(소유 노드 1·버전 1 → 소유 노드 2·버전 2)
+SC -> LK : 상태 조회
+LK --> SC : 잠김(상태 응답 시각)
+SC -> TDB : 반납 확정 커밋(버전 2 일치 확인)
+N2 -> TDB : 처리 행 재조회(확정됨)
+N2 --> LB : 확정 결과
+LB --> RD : 확정 결과(수신 확인)
+note over N1, TDB
+노드 1이 되살아나 버전 1로 커밋하면 거부됨
+end note
+@enduml

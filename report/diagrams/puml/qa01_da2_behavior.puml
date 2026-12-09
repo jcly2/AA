@@ -1,0 +1,44 @@
+@startuml
+skinparam defaultFontName "Malgun Gothic"
+skinparam shadowing false
+skinparam dpi 150
+skinparam maxMessageSize 320
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+skinparam participantBackgroundColor #F1F1F1
+skinparam participantBorderColor #181818
+skinparam sequenceLifeLineBorderColor #181818
+skinparam sequenceGroupBorderColor #181818
+skinparam noteBackgroundColor #FFFFFF
+skinparam noteBorderColor #181818
+hide footbox
+
+participant ":인식리더기" as RD
+participant ":메시지수신" as IN
+participant ":작업스케줄러" as SC
+participant ":공유작업자풀\n(반납 처리 실행)" as WP
+participant ":원본데이터관리" as OD
+participant ":잠금장치" as LK
+participant ":키오스크" as KS
+note over SC, WP
+같은 노드에서 작업자 대부분이 P3·P4 실행 중(비선점)
+end note
+RD -> IN : 태그 인식 통보
+IN -> SC : 작업 등록
+SC -> SC : P1 큐에 넣음(가장 높은 우선순위)
+SC -> WP : P1 전용 core의 작업자에 배정
+WP -> OD : 반납 처리 상태 조건부 갱신(P1 예약 연결)
+WP -> LK : 잠금 명령(거치대 ID)
+LK --> WP : 잠금 결과(성공)
+WP -> OD : 반납 확정 커밋(판정 작업 포함, P1 예약 연결)
+note over OD
+원본 DB는 판정·정산·장비 상태 쓰기와 함께 씀
+end note
+WP -> KS : 표시 요청(거치대 ID, 반납 확정)
+KS --> WP : 표시 결과(완료)
+note over RD, KS
+서버 처리 시간 P95 약 0.3초, 최대 약 2.0초
+(지역 단절로 장비 상태 쓰기가 몰리면 2.5초 초과 가능)
+end note
+WP -> SC : 판정 요청을 P4 큐에 넣음
+@enduml

@@ -1,0 +1,37 @@
+@startuml
+skinparam defaultFontName "Malgun Gothic"
+skinparam shadowing false
+skinparam dpi 150
+skinparam maxMessageSize 320
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+skinparam participantBackgroundColor #F1F1F1
+skinparam participantBorderColor #181818
+skinparam sequenceLifeLineBorderColor #181818
+skinparam sequenceGroupBorderColor #181818
+skinparam noteBackgroundColor #FFFFFF
+skinparam noteBorderColor #181818
+hide footbox
+
+participant ":결제처리Timer" as TM
+participant ":정산마스터\n(정산 마스터)" as M
+participant ":정산결제\n(노드 1)" as W1
+participant ":정산결제\n(노드 2)" as W2
+participant ":정산데이터관리\n(각 노드)" as SDB
+participant ":결제대행시스템" as PG
+TM -> M : 주기 도래
+M -> SDB : 대상 조회(오래된 순)
+M -> W1 : 50건 배정(배정 목록에 기록)
+W1 -> SDB : 결제 기록 생성(승인 요청, 거래 고유번호 T1)
+W1 -> PG : 결제 승인 요청(빌링키, 금액, T1)
+note over W1
+작업자 1 중단
+end note
+M -> W1 : heartbeat(1초) 3회, 응답 없음
+M -> M : 작업자 1 배정분 회수
+M -> W2 : T1 결과 조회 배정
+W2 -> PG : 거래 결과 조회(T1)
+PG --> W2 : 승인
+W2 -> SDB : 결제 기록 "승인", 정산 상태 "정산 완료"
+W2 -> M : 처리 완료 보고(T1, 배정 목록에서 삭제)
+@enduml

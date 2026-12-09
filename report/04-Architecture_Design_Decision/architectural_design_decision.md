@@ -161,31 +161,8 @@ QA-01은 종단 간 P95 2.5초·최대 4초를 요구한다. 잠금 장치(1초)
 그림에서 DA #1과 달리 모든 처리가 한 노드의 공유작업자풀에 있고, 장치와는 p장치 Port 하나로(I잠금제어·I표시·I촬영·I장치상태 모두), 저장소와는 원본데이터관리 하나로 이어지는 것을 확인할 수 있다. 반납 처리를 지키는 것은 작업스케줄러와 우선순위큐(P1 우선, P1 전용 core)와 원본데이터관리의 P1 예약 연결이다.
 
 **그림 4-5. QA-01 DA #2 Behavior View (피크에 판정 작업과 반납 통보가 겹칠 때)**
-```mermaid
-sequenceDiagram
-  participant RD as :인식리더기
-  participant IN as :메시지수신
-  participant SC as :작업스케줄러
-  participant WP as :공유작업자풀<br>(반납 처리 실행)
-  participant OD as :원본데이터관리
-  participant LK as :잠금장치
-  participant KS as :키오스크
-  Note over SC,WP: 같은 노드에서 작업자 대부분이 P3·P4 실행 중(비선점)
-  RD->>IN: 태그 인식 통보
-  IN->>SC: 작업 등록
-  SC->>SC: P1 큐에 넣음(가장 높은 우선순위)
-  SC->>WP: P1 전용 core의 작업자에 배정
-  WP->>OD: 반납 처리 상태 조건부 갱신(P1 예약 연결)
-  WP->>LK: 잠금 명령(거치대 ID)
-  LK-->>WP: 잠금 결과(성공)
-  WP->>OD: 반납 확정 커밋(판정 작업 포함, P1 예약 연결)
-  Note over OD: 원본 DB는 판정·정산·장비 상태 쓰기와 함께 씀
-  WP->>KS: 표시 요청(거치대 ID, 반납 확정)
-  KS-->>WP: 표시 결과(완료)
-  Note over RD,KS: 서버 처리 시간 P95 약 0.3초, 최대 약 2.0초<br>(지역 단절로 장비 상태 쓰기가 몰리면 2.5초 초과 가능)
-  WP->>SC: 판정 요청을 P4 큐에 넣음
-```
-범례: 세로선 = 그림 4-4 컴포넌트의 인스턴스(:타입. 원본 DB는 :원본데이터관리 뒤의 저장소라 따로 그리지 않음), 실선 화살표 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, 노트 = 상태·조건 설명
+![QA-01 DA #2 Behavior View](../diagrams/puml/png/qa01_da2_behavior.png)
+범례: 세로선 = 그림 4-4 컴포넌트의 인스턴스(:타입. 원본 DB는 :원본데이터관리 뒤의 저장소라 따로 그리지 않음), 실선·채워진 화살촉 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, 노트 = 상태·조건 설명.<!-- 원본: `../diagrams/puml/qa01_da2_behavior.puml`, PNG: `../diagrams/puml/png/qa01_da2_behavior.png` -->
 
 **그림 4-6. QA-01 DA #2 Deployment View (UML Deployment)**
 ![QA-01 DA #2 Deployment View](../diagrams/draw_io/png/qa01_da2_deployment.png)
@@ -393,37 +370,8 @@ QA-02는 가용성이라 노드 배치와 인계 경로가 비교 대상이므�
 \* 시간은 모두 노드(또는 원본)가 멈춘 시점부터 잰다. 처리 행 lease는 처리 시작 때, 원본 lease는 감시자가 1초마다 갱신할 때(가정값) 새로 10초가 되므로, 멈춘 시점에 남은 lease는 최대 10초다. 감시자의 3초 판정은 이 10초 안에서 함께 진행되므로 따로 더하지 않는다.
 
 **그림 4-8. QA-02 DA #1 Behavior View (반납 처리 중 노드 1이 멈춤)**
-```mermaid
-sequenceDiagram
-  participant RD as :인식리더기
-  participant LB as :부하분산기
-  participant N1 as :반납처리<br>(노드 1)
-  participant SC as :복구스캐너<br>(노드 2)
-  participant N2 as :반납처리<br>(노드 2)
-  participant TDB as :거래데이터관리<br>(각 노드)
-  participant LK as :잠금장치
-  RD->>LB: 태그 인식 통보
-  LB->>N1: 전달
-  N1->>TDB: 처리 행 기록(반납 처리 중, 소유 노드 1, 버전 1, lease 10초)
-  N1->>LK: 잠금 명령
-  Note over N1: 노드 1 중단
-  LB->>N1: health check(1초 간격) 3회, 응답 없음
-  LB->>LB: 노드 1을 경로에서 제외(3초)
-  RD->>LB: 재연결 후 미확인 통보 재전송
-  LB->>N2: 전달
-  N2->>TDB: 처리 행 조회(반납 처리 중, lease 남음)
-  Note over N2: 진행 중인 처리의 결과를 기다림(가정 29)
-  Note over SC: lease 만료(최대 10초) 뒤 2초 주기 스캔
-  SC->>TDB: 조건부 갱신(소유 노드 1·버전 1 → 소유 노드 2·버전 2)
-  SC->>LK: 상태 조회
-  LK-->>SC: 잠김(상태 응답 시각)
-  SC->>TDB: 반납 확정 커밋(버전 2 일치 확인)
-  N2->>TDB: 처리 행 재조회(확정됨)
-  N2-->>LB: 확정 결과
-  LB-->>RD: 확정 결과(수신 확인)
-  Note over N1,TDB: 노드 1이 되살아나 버전 1로 커밋하면 거부됨
-```
-범례: 세로선 = 그림 4-7에 배치된 요소의 인스턴스(:타입, 괄호 안은 배치된 노드. 거래 DB는 :거래데이터관리 뒤의 저장소라 따로 그리지 않고, 각 노드에 있는 :거래데이터관리 복사본을 한 세로선으로 묶음), 실선 화살표 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, 노트 = 상태·조건 설명
+![QA-02 DA #1 Behavior View](../diagrams/puml/png/qa02_da1_behavior.png)
+범례: 세로선 = 그림 4-7에 배치된 요소의 인스턴스(:타입, 괄호 안은 배치된 노드. 거래 DB는 :거래데이터관리 뒤의 저장소라 따로 그리지 않고, 각 노드에 있는 :거래데이터관리 복사본을 한 세로선으로 묶음), 실선·채워진 화살촉 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, 노트 = 상태·조건 설명.<!-- 원본: `../diagrams/puml/qa02_da1_behavior.puml`, PNG: `../diagrams/puml/png/qa02_da1_behavior.png` -->
 
 ## Design Approach #2 Description: Active-Passive 구성과 처리 상태 체크포인트
 **핵심 기법**: 대여·반납 처리 노드 1대에 대기 노드 2대를 둔다(Passive Redundancy, warm spare). 처리 노드는 요청의 단계가 바뀔 때마다(처리 시작 → 잠금 명령 보냄 → 결과 받음) 처리 상태를 대기 노드에 동기로 복제한다(State Resynchronization). 처리 노드와 대기 노드 사이 heartbeat가 끊기면 대기 노드 1대가 처리 노드의 주소(가상 IP)를 넘겨받고 체크포인트에서 처리를 이어간다.
@@ -444,34 +392,8 @@ sequenceDiagram
 - **소요 시간**: 대여·반납 노드 장애는 새 요청이 탐지 3초 + 가상 IP 인계 2초로 약 5초 만에 회복되고, 처리 중 요청 정리는 상태 조회 최대 2초와 확정 커밋 약 0.5초를 더해 약 7.5초다. 거래 DB 원본 장애는 원본 lease 10초 + 승격 5초 + 재연결 5초 + 상태 조회 2초 + 확정 커밋 약 0.5초로 약 22.5초다(복구스캐너가 없어 DA #1보다 스캔 2초가 짧다).
 
 **그림 4-10. QA-02 DA #2 Behavior View (반납 처리 중 처리 노드가 멈춤)**
-```mermaid
-sequenceDiagram
-  participant RD as :인식리더기
-  participant A as :반납처리<br>(처리 노드)
-  participant CP as :상태복제<br>(대기 노드 1)
-  participant S as :반납처리<br>(대기 노드 1)
-  participant TDB as :거래데이터관리<br>(각 노드)
-  participant LK as :잠금장치
-  RD->>A: 태그 인식 통보
-  A->>TDB: 처리 행 기록(반납 처리 중, 버전 1)
-  A->>CP: 체크포인트(처리 시작)
-  Note over CP: 대기 노드 2에도 동시에 보내고 둘 다의 확인을 기다림
-  CP-->>A: 수신 확인
-  A->>LK: 잠금 명령
-  A->>CP: 체크포인트(잠금 명령 보냄)
-  CP-->>A: 수신 확인
-  Note over A: 처리 노드 중단
-  CP->>CP: heartbeat 3회 누락(3초), 가상 IP 인계(약 2초)
-  CP->>S: 체크포인트의 처리 중 요청 넘김
-  RD->>S: 재연결 후 미확인 통보 재전송
-  Note over S: 넘겨받은 처리와 같은 요청이라 그 결과를 기다림(가정 29)
-  S->>TDB: 조건부 갱신(버전 1 → 2)
-  S->>LK: 상태 조회
-  LK-->>S: 잠김(상태 응답 시각)
-  S->>TDB: 반납 확정 커밋(버전 2 일치 확인)
-  S-->>RD: 확정 결과(수신 확인)
-```
-범례: 세로선 = 그림 4-9에 배치된 요소의 인스턴스(:타입, 괄호 안은 배치된 노드. 거래 DB는 :거래데이터관리 뒤의 저장소라 따로 그리지 않고, 각 노드에 있는 :거래데이터관리 복사본을 한 세로선으로 묶음), 실선 화살표 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, 노트 = 상태·조건 설명
+![QA-02 DA #2 Behavior View](../diagrams/puml/png/qa02_da2_behavior.png)
+범례: 세로선 = 그림 4-9에 배치된 요소의 인스턴스(:타입, 괄호 안은 배치된 노드. 거래 DB는 :거래데이터관리 뒤의 저장소라 따로 그리지 않고, 각 노드에 있는 :거래데이터관리 복사본을 한 세로선으로 묶음), 실선·채워진 화살촉 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, 노트 = 상태·조건 설명.<!-- 원본: `../diagrams/puml/qa02_da2_behavior.puml`, PNG: `../diagrams/puml/png/qa02_da2_behavior.png` -->
 
 ## Decision (1페이지 이내)
 **QA-02 서버 노드 장애 시 대여·반납 재개**: DA #1 다중 처리 노드와 DB lease 재배정 vs DA #2 Active-Passive 구성과 처리 상태 체크포인트
@@ -601,27 +523,8 @@ QA-03은 결제 대행 시스템이 피크 10분 동안 승인 요청의 5%에 1
 | ② 승인 거래 수 | 결과가 불명이거나 노드가 멈춘 건도 같은 거래 고유번호로 조회만 함 | 1건 이하 |
 
 **그림 4-12. QA-03 DA #1 Behavior View (승인 요청 뒤 노드 1이 멈춤)**
-```mermaid
-sequenceDiagram
-  participant TM as :결제처리Timer
-  participant S1 as :정산결제<br>(노드 1)
-  participant S2 as :정산결제<br>(노드 2)
-  participant SDB as :정산데이터관리<br>(각 노드)
-  participant PG as :결제대행시스템
-  TM->>S1: 주기 도래
-  S1->>SDB: 대상 100건 가져감(소유 S1, lease 30초)
-  S1->>SDB: 결제 기록 생성(승인 요청, 거래 고유번호 T1)
-  S1->>PG: 결제 승인 요청(빌링키, 금액, T1)
-  Note over S1: 노드 1 중단
-  TM->>S2: 다음 주기 도래
-  Note over S2: lease 30초 만료 뒤 다음 주기에 lease 지난 행부터 가져감
-  S2->>SDB: lease 지난 행 넘겨받음(소유 S2, 버전 증가)
-  S2->>PG: 거래 결과 조회(T1)
-  PG-->>S2: 승인
-  S2->>SDB: 결제 기록 "승인", 정산 상태 "정산 완료"
-  Note over S2,PG: 새 거래 고유번호로 다시 승인 요청하지 않음
-```
-범례: 세로선 = 그림 4-11에 배치된 요소의 인스턴스(:타입, 괄호 안은 배치된 노드. :결제처리Timer는 UC-05의 Timer Actor. 정산 DB는 :정산데이터관리 뒤의 저장소라 따로 그리지 않고, 각 노드에 있는 :정산데이터관리 복사본을 한 세로선으로 묶음), 실선 화살표 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, 노트 = 상태·조건 설명
+![QA-03 DA #1 Behavior View](../diagrams/puml/png/qa03_da1_behavior.png)
+범례: 세로선 = 그림 4-11에 배치된 요소의 인스턴스(:타입, 괄호 안은 배치된 노드. :결제처리Timer는 UC-05의 Timer Actor. 정산 DB는 :정산데이터관리 뒤의 저장소라 따로 그리지 않고, 각 노드에 있는 :정산데이터관리 복사본을 한 세로선으로 묶음), 실선·채워진 화살촉 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, 노트 = 상태·조건 설명.<!-- 원본: `../diagrams/puml/qa03_da1_behavior.puml`, PNG: `../diagrams/puml/png/qa03_da1_behavior.png` -->
 
 ## Design Approach #2 Description: 정산 마스터가 대상을 나누어 줌
 **핵심 기법**: 정산 마스터가 Timer 주기마다 대상을 찾아 결제 작업자 노드에 나누어 주고, 처리 중인 건을 메모리에서 추적한다(Master-Slave). 결제 대행 시스템에 보내는 요청 속도와 처리 순서를 마스터 한 곳에서 정한다. 마스터는 처리 노드와 대기 노드를 둔다(Passive Redundancy).
@@ -646,29 +549,8 @@ sequenceDiagram
 - **마스터 장애**: 대기 노드가 heartbeat 3회 누락(3초) 뒤 마스터를 넘겨받는다. 메모리의 배정 목록은 사라지므로, 정산 DB에서 "승인 요청"·"정산 처리 중" 건을 다시 읽어 결과 조회 대상으로 재구성한다(약 10~20초). 그동안 새 주기 처리는 멈춘다.
 
 **그림 4-14. QA-03 DA #2 Behavior View (승인 요청 뒤 작업자 1이 멈춤)**
-```mermaid
-sequenceDiagram
-  participant TM as :결제처리Timer
-  participant M as :정산마스터<br>(정산 마스터)
-  participant W1 as :정산결제<br>(노드 1)
-  participant W2 as :정산결제<br>(노드 2)
-  participant SDB as :정산데이터관리<br>(각 노드)
-  participant PG as :결제대행시스템
-  TM->>M: 주기 도래
-  M->>SDB: 대상 조회(오래된 순)
-  M->>W1: 50건 배정(배정 목록에 기록)
-  W1->>SDB: 결제 기록 생성(승인 요청, 거래 고유번호 T1)
-  W1->>PG: 결제 승인 요청(빌링키, 금액, T1)
-  Note over W1: 작업자 1 중단
-  M->>W1: heartbeat(1초) 3회, 응답 없음
-  M->>M: 작업자 1 배정분 회수
-  M->>W2: T1 결과 조회 배정
-  W2->>PG: 거래 결과 조회(T1)
-  PG-->>W2: 승인
-  W2->>SDB: 결제 기록 "승인", 정산 상태 "정산 완료"
-  W2->>M: 처리 완료 보고(T1, 배정 목록에서 삭제)
-```
-범례: 세로선 = 그림 4-13에 배치된 요소의 인스턴스(:타입, 괄호 안은 배치된 노드. :결제처리Timer는 UC-05의 Timer Actor. 정산 DB는 :정산데이터관리 뒤의 저장소라 따로 그리지 않고, 각 노드에 있는 :정산데이터관리 복사본을 한 세로선으로 묶음), 실선 화살표 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, 노트 = 상태·조건 설명
+![QA-03 DA #2 Behavior View](../diagrams/puml/png/qa03_da2_behavior.png)
+범례: 세로선 = 그림 4-13에 배치된 요소의 인스턴스(:타입, 괄호 안은 배치된 노드. :결제처리Timer는 UC-05의 Timer Actor. 정산 DB는 :정산데이터관리 뒤의 저장소라 따로 그리지 않고, 각 노드에 있는 :정산데이터관리 복사본을 한 세로선으로 묶음), 실선·채워진 화살촉 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, 노트 = 상태·조건 설명.<!-- 원본: `../diagrams/puml/qa03_da2_behavior.puml`, PNG: `../diagrams/puml/png/qa03_da2_behavior.png` -->
 
 ## Decision (1페이지 이내)
 **QA-03 결제 대행 시스템 응답 지연 시 결제 정합성**: DA #1 정산 노드들이 대상을 나누어 가져감 vs DA #2 정산 마스터가 대상을 나누어 줌
@@ -797,30 +679,8 @@ QA-04는 두 DA가 장비상태조회의 내부 구성(재조회큐 유무)과 �
 | ④ 단절 중 점검 완료율 | 조회 수는 그대로이고 단절 장치의 응답 대기만 0.5초에서 2초로 늘어, 단절 장치의 동시 대기는 약 500건(2만 대 ÷ 80초 × 2초)으로 평소 약 2.5만 건의 약 2%다. 비동기 대기라 CPU를 쓰지 않고 다른 장치의 조회 순서를 밀지 않으므로 주기 안 점검 완료율은 평소와 같다. 목표 99% 이상 |
 
 **그림 4-17. QA-04 DA #1 Behavior View (지역 통신 단절, 장치 1대 기준)**
-```mermaid
-sequenceDiagram
-  participant TM as :장비점검Timer
-  participant SC as :주기스케줄러<br>(감시 노드 k)
-  participant PQ as :조회송신<br>(감시 노드 k)
-  participant DEV as :잠금장치<br>(단절 지역)
-  participant JD as :판정<br>(감시 노드 k)
-  participant ED as :장비상태데이터관리<br>(감시 노드 k)
-  participant TD as :거래데이터관리<br>(감시 노드 k)
-  participant PUSH as :앱푸시서버
-  Note over DEV: t=0 통신 단절
-  loop 주기 1~3 (80초 간격, 첫 조회는 최대 80초 뒤)
-    TM->>SC: 점검 주기 도래
-    SC->>PQ: 조회 요청(장치 ID)
-    PQ->>DEV: 상태 조회
-    PQ->>PQ: 대기 제한 2초 초과
-    PQ->>JD: 시간 초과
-    JD->>ED: 무응답 횟수 1 증가(3회째면 "통신 단절" 기록)
-  end
-  JD->>TD: 대여소 단위 서비스 중지
-  JD->>PUSH: 알림 발송 요청(관제 관리자, 통신 단절)
-  Note over TM,PUSH: 탐지 약 4.2분
-```
-범례: 세로선 = 그림 4-15·4-16의 요소 인스턴스(:타입, 괄호 안은 배치된 노드. :장비점검Timer는 UC-03의 Timer Actor. 장비 상태 DB와 거래 DB는 각 데이터관리 컴포넌트 뒤의 저장소라 따로 그리지 않음), 실선 화살표 = 요청·메시지, 자기 화살표 = 내부 처리, loop 상자 = 반복, 노트 = 상태·조건 설명
+![QA-04 DA #1 Behavior View](../diagrams/puml/png/qa04_da1_behavior.png)
+범례: 세로선 = 그림 4-15·4-16의 요소 인스턴스(:타입, 괄호 안은 배치된 노드. :장비점검Timer는 UC-03의 Timer Actor. 장비 상태 DB와 거래 DB는 각 데이터관리 컴포넌트 뒤의 저장소라 따로 그리지 않음), 실선·채워진 화살촉 = 요청·메시지, 자기 화살표 = 내부 처리, loop 상자 = 반복, 노트 = 상태·조건 설명.<!-- 원본: `../diagrams/puml/qa04_da1_behavior.puml`, PNG: `../diagrams/puml/png/qa04_da1_behavior.png` -->
 
 ## Design Approach #2 Description: 적응형 조회 주기
 **핵심 기법**: 평소에는 모든 장치를 200초마다 조회한다. 조회에 한 번 응답하지 않은 장치는 "의심" 상태로 두고 재조회 큐에 넣어 30초 간격으로 두 번 더 조회한다(Manage Sampling Rate). 세 번 모두 응답이 없으면 통신 단절로 판정한다. 통신 단절·고장 상태의 장치는 재조회 큐에서 60초 간격으로 계속 조회하고(복구 감시), 정상을 응답하면 30초 간격으로 두 번 더 조회해 연속 3회 정상(UC-03 A3)을 빨리 확인한다.
@@ -854,37 +714,8 @@ I조회요청·I조회결과는 그림 4-15의 표와 같다.
 - **설정값**: 기본 주기(200초), 재조회 간격(30초), 복구 감시 간격(60초)은 설정으로 바꿀 수 있다. 탐지 최대치 = 기본 주기 + 재조회 간격 × 2 + 대기·처리 시간이 5분을 넘지 않는 범위에서만 바꾼다.
 
 **그림 4-20. QA-04 DA #2 Behavior View (지역 통신 단절, 장치 1대 기준)**
-```mermaid
-sequenceDiagram
-  participant TM as :장비점검Timer
-  participant SC as :주기스케줄러<br>(감시 노드 k)
-  participant RQ as :재조회큐<br>(감시 노드 k)
-  participant PQ as :조회송신<br>(감시 노드 k)
-  participant DEV as :잠금장치<br>(단절 지역)
-  participant JD as :판정<br>(감시 노드 k)
-  participant ED as :장비상태데이터관리<br>(감시 노드 k)
-  participant TD as :거래데이터관리<br>(감시 노드 k)
-  participant PUSH as :앱푸시서버
-  Note over DEV: t=0 통신 단절
-  TM->>SC: 점검 주기 도래(200초 간격)
-  SC->>PQ: 조회 요청(장치 ID, 최대 200초 뒤)
-  PQ->>DEV: 상태 조회
-  PQ->>PQ: 대기 제한 2초 초과
-  PQ->>JD: 시간 초과
-  JD->>ED: 무응답 1회 기록
-  JD->>RQ: 의심 장치 등록
-  loop 재조회 2회 (30초 간격)
-    RQ->>PQ: 조회 요청(장치 ID)
-    PQ->>DEV: 상태 조회
-    PQ->>PQ: 대기 제한 2초 초과
-    PQ->>JD: 시간 초과
-    JD->>ED: 무응답 횟수 1 증가(3회째면 "통신 단절" 기록)
-  end
-  JD->>TD: 대여소 단위 서비스 중지
-  JD->>PUSH: 알림 발송 요청(관제 관리자, 통신 단절)
-  Note over TM,PUSH: 탐지 약 4.5분
-```
-범례: 세로선 = 그림 4-18·4-19의 요소 인스턴스(그 밖에는 그림 4-17과 같음), 실선 화살표 = 요청·메시지, 자기 화살표 = 내부 처리, loop 상자 = 반복, 노트 = 상태·조건 설명
+![QA-04 DA #2 Behavior View](../diagrams/puml/png/qa04_da2_behavior.png)
+범례: 세로선 = 그림 4-18·4-19의 요소 인스턴스(그 밖에는 그림 4-17과 같음), 실선·채워진 화살촉 = 요청·메시지, 자기 화살표 = 내부 처리, loop 상자 = 반복, 노트 = 상태·조건 설명.<!-- 원본: `../diagrams/puml/qa04_da2_behavior.puml`, PNG: `../diagrams/puml/png/qa04_da2_behavior.png` -->
 
 ## Decision (1페이지 이내)
 **QA-04 대규모 장치 고장 탐지**: DA #1 고정 주기 전수 조회 vs DA #2 적응형 조회 주기
@@ -1011,26 +842,8 @@ QA-05의 두 DA는 판정작업전달을 무엇으로 두느냐가 다르다. DA
 | ④ 판정 불가 알림 | 결과 커밋 직후 같은 작업자가 요청, 약 1~2초. 그 사이 작업자가 멈추면 약 30초 뒤 재전달받은 작업자가 알림만 요청(작업자 장애 때만 생겨 1%보다 훨씬 적음) | 99% 10초 이내 |
 
 **그림 4-22. QA-05 DA #1 Behavior View (판정 중 작업자 1이 멈춤)**
-```mermaid
-sequenceDiagram
-  participant MQ as :판정작업전달<br>(브로커)
-  participant W1 as :파손판정<br>(후속 처리 노드 1)
-  participant W2 as :파손판정<br>(후속 처리 노드 2)
-  participant CM as :거치대카메라
-  participant TD as :거래데이터관리<br>(각 노드)
-  MQ->>W1: 판정 작업(대여 ID, 자전거 ID, 거치대 ID)
-  W1->>CM: 촬영 요청(거치대 ID)
-  CM-->>W1: 촬영 영상(JPEG)
-  Note over W1: 작업자 1 중단(ack 없음)
-  MQ->>MQ: 연장 갱신 끊김, 약 30초 뒤 재전달
-  MQ->>W2: 같은 판정 작업
-  W2->>CM: 촬영 요청(거치대 ID)
-  CM-->>W2: 촬영 영상(JPEG)
-  W2->>W2: 판정(이상 없음)
-  W2->>TD: 판정 결과 조건부 갱신(대기 → 완료, 점검 중 → 대여 가능)
-  W2->>MQ: 처리 완료(ack)
-```
-범례: 세로선 = 그림 4-21에 배치된 요소의 인스턴스(:타입, 괄호 안은 배치된 노드. 거래 DB는 :거래데이터관리 뒤의 저장소라 따로 그리지 않고, 각 노드에 있는 :거래데이터관리 복사본을 한 세로선으로 묶음), 실선 화살표 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, 노트 = 상태·조건 설명
+![QA-05 DA #1 Behavior View](../diagrams/puml/png/qa05_da1_behavior.png)
+범례: 세로선 = 그림 4-21에 배치된 요소의 인스턴스(:타입, 괄호 안은 배치된 노드. 거래 DB는 :거래데이터관리 뒤의 저장소라 따로 그리지 않고, 각 노드에 있는 :거래데이터관리 복사본을 한 세로선으로 묶음), 실선·채워진 화살촉 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, 노트 = 상태·조건 설명.<!-- 원본: `../diagrams/puml/qa05_da1_behavior.puml`, PNG: `../diagrams/puml/png/qa05_da1_behavior.png` -->
 
 ## Design Approach #2 Description: 거래 DB 직접 폴링
 **핵심 기법**: 큐를 두지 않고, 판정 작업자가 1초마다 거래 DB의 "대기" [판정 작업]을 20건씩 조건부 갱신으로 가져간다(Repository Style, lease 30초로 장애 탐지하는 Timeout). 작업자가 멈추면 lease가 끝난 작업을 다른 작업자가 넘겨받는다. QA-02·QA-03 Design Decision과 같은 lease 규칙이다.
@@ -1058,22 +871,8 @@ sequenceDiagram
 | ④ 판정 불가 알림 | DA #1과 같음 (약 1~2초) | 99% 10초 이내 |
 
 **그림 4-24. QA-05 DA #2 Behavior View (판정 중 작업자 1이 멈춤)**
-```mermaid
-sequenceDiagram
-  participant W1 as :파손판정<br>(후속 처리 노드 1)
-  participant W2 as :파손판정<br>(후속 처리 노드 2)
-  participant TD as :거래데이터관리<br>(각 노드)
-  participant CM as :거치대카메라
-  W1->>TD: 대기 작업 20건 가져감(소유 W1, lease 30초)
-  W1->>CM: 촬영 요청(거치대 ID)
-  Note over W1: 작업자 1 중단
-  W2->>TD: lease 만료(약 30초) 뒤 1초 폴링에서 그 작업 가져감(소유 W2, 버전 증가)
-  W2->>CM: 촬영 요청(거치대 ID)
-  CM-->>W2: 촬영 영상(JPEG)
-  W2->>W2: 판정(이상 없음)
-  W2->>TD: 판정 결과 조건부 갱신(대기 → 완료, 점검 중 → 대여 가능)
-```
-범례: 세로선 = 그림 4-23에 배치된 요소의 인스턴스(그 밖에는 그림 4-22와 같음), 실선 화살표 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, 노트 = 상태·조건 설명
+![QA-05 DA #2 Behavior View](../diagrams/puml/png/qa05_da2_behavior.png)
+범례: 세로선 = 그림 4-23에 배치된 요소의 인스턴스(그 밖에는 그림 4-22와 같음), 실선·채워진 화살촉 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, 노트 = 상태·조건 설명.<!-- 원본: `../diagrams/puml/qa05_da2_behavior.puml`, PNG: `../diagrams/puml/png/qa05_da2_behavior.png` -->
 
 ## Decision (1페이지 이내)
 **QA-05 피크 반납 시 파손 점검**: DA #1 복제된 메시지 큐와 판정 작업자 풀 vs DA #2 거래 DB 직접 폴링

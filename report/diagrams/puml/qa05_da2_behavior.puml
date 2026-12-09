@@ -1,0 +1,30 @@
+@startuml
+skinparam defaultFontName "Malgun Gothic"
+skinparam shadowing false
+skinparam dpi 150
+skinparam maxMessageSize 320
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+skinparam participantBackgroundColor #F1F1F1
+skinparam participantBorderColor #181818
+skinparam sequenceLifeLineBorderColor #181818
+skinparam sequenceGroupBorderColor #181818
+skinparam noteBackgroundColor #FFFFFF
+skinparam noteBorderColor #181818
+hide footbox
+
+participant ":파손판정\n(후속 처리 노드 1)" as W1
+participant ":파손판정\n(후속 처리 노드 2)" as W2
+participant ":거래데이터관리\n(각 노드)" as TD
+participant ":거치대카메라" as CM
+W1 -> TD : 대기 작업 20건 가져감(소유 W1, lease 30초)
+W1 -> CM : 촬영 요청(거치대 ID)
+note over W1
+작업자 1 중단
+end note
+W2 -> TD : lease 만료(약 30초) 뒤 1초 폴링에서 그 작업 가져감(소유 W2, 버전 증가)
+W2 -> CM : 촬영 요청(거치대 ID)
+CM --> W2 : 촬영 영상(JPEG)
+W2 -> W2 : 판정(이상 없음)
+W2 -> TD : 판정 결과 조건부 갱신(대기 → 완료, 점검 중 → 대여 가능)
+@enduml
