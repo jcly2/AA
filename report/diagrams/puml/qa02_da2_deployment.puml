@@ -12,35 +12,35 @@ node "대여소 장치망" as DEVNET <<device>> {
   node "키오스크" as KS <<device>>
 }
 node "이용자 단말" as APPD <<device>> {
-  artifact "이용자앱" as APP
+  artifact "이용자앱" as APP <<artifact>>
 }
 
 node "대여·반납 조 [1] {처리 1대 + 대기 2대}" as PAIR {
   node "처리 노드 [1] {16 vCPU, 가상 IP}" as N_A <<device>> {
     node "애플리케이션 런타임" as N_A_EE <<executionEnvironment>> {
-      artifact "반납처리" as A_RT
-      artifact "대여처리" as A_RN
-      artifact "예약처리" as A_RV
-      artifact "상태복제" as A_CP
-      artifact "거래데이터관리" as A_TD
-      artifact "정산데이터관리" as A_SD
+      artifact "반납처리" as A_RT <<artifact>>
+      artifact "대여처리" as A_RN <<artifact>>
+      artifact "예약처리" as A_RV <<artifact>>
+      artifact "상태복제" as A_CP <<artifact>>
+      artifact "거래데이터관리" as A_TD <<artifact>>
+      artifact "정산데이터관리" as A_SD <<artifact>>
     }
   }
   node "대기 노드 [2] {16 vCPU}" as N_S <<device>> {
     node "애플리케이션 런타임" as N_S_EE <<executionEnvironment>> {
-      artifact "반납처리" as S_RT
-      artifact "대여처리" as S_RN
-      artifact "예약처리" as S_RV
-      artifact "상태복제" as S_CP
-      artifact "거래데이터관리" as S_TD
-      artifact "정산데이터관리" as S_SD
+      artifact "반납처리" as S_RT <<artifact>>
+      artifact "대여처리" as S_RN <<artifact>>
+      artifact "예약처리" as S_RV <<artifact>>
+      artifact "상태복제" as S_CP <<artifact>>
+      artifact "거래데이터관리" as S_TD <<artifact>>
+      artifact "정산데이터관리" as S_SD <<artifact>>
     }
   }
 }
 
 node "DB 감시 노드 [3]" as N_DW <<device>> {
   node "애플리케이션 런타임" as N_DW_EE <<executionEnvironment>> {
-    artifact "DB감시자" as A_DW
+    artifact "DB감시자" as A_DW <<artifact>>
   }
 }
 node "거래 DB 원본 서버" as D_TX <<device>> {

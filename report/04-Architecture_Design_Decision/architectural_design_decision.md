@@ -113,7 +113,7 @@ sequenceDiagram
 
 **그림 4-3. QA-01 DA #1 Deployment View (UML Deployment)**
 ![QA-01 DA #1 Deployment View](../diagrams/draw_io/png/qa01_da1_deployment.png)
-범례: 입체 상자 = Node(«device» = 서버·장치, «executionEnvironment» = 장비 안의 실행 환경(애플리케이션 런타임, DBMS, 저장소 소프트웨어), [n] = 노드 수, {16 vCPU} = 노드 1대 사양(사용률 70% 상한으로 노드 수를 정함, 노드 그룹 표)), 문서 아이콘 = Artifact(실행 환경에 배치된 컴포넌트. 노드 안 왼쪽 열은 애플리케이션 컴포넌트, 오른쪽 열은 그 노드가 쓰는 데이터 접근 컴포넌트로, 같은 이름은 같은 컴포넌트의 복사본을 각 노드에 둔 것), 원통 = DB, 실선 = 통신 경로(글은 내용·양·상한), 점선 화살표 = 비동기 전달·복제, 접힌 모서리 상자 = 노트(장치망 수신 회선의 대역 상한). 결제 대행 시스템·앱 푸시 서버 연결은 QA-03에서 다룬다. 원본: `../diagrams/draw_io/qa01_da1_deployment.drawio`(요소·연결 원본 `../diagrams/puml/qa01_da1_deployment.puml`에서 변환 후 배치를 손으로 정리), PNG: `../diagrams/draw_io/png/qa01_da1_deployment.png`
+범례: 입체 상자 = Node(«device» = 서버·장치, «executionEnvironment» = 장비 안의 실행 환경(애플리케이션 런타임, DBMS, 저장소 소프트웨어), [n] = 노드 수, {16 vCPU} = 노드 1대 사양(사용률 70% 상한으로 노드 수를 정함, 노드 그룹 표)), «artifact» 상자 = Artifact(실행 환경에 배치된 아티팩트. 이름은 담긴 컴포넌트이며, 컴포넌트 1개를 아티팩트 1개로 배포. 노드 안 왼쪽 열은 애플리케이션 컴포넌트, 오른쪽 열은 그 노드가 쓰는 데이터 접근 컴포넌트로, 같은 이름은 같은 컴포넌트의 복사본을 각 노드에 둔 것), 원통 = DB, 실선 = 통신 경로(글은 내용·양·상한), 점선 화살표 = 비동기 전달·복제, 접힌 모서리 상자 = 노트(장치망 수신 회선의 대역 상한). 결제 대행 시스템·앱 푸시 서버 연결은 QA-03에서 다룬다. 원본: `../diagrams/draw_io/qa01_da1_deployment.drawio`(요소·연결 원본 `../diagrams/puml/qa01_da1_deployment.puml`에서 변환 후 배치를 손으로 정리), PNG: `../diagrams/draw_io/png/qa01_da1_deployment.png`
 
 | 노드 그룹 | 배치 컴포넌트 | 자원 사용 특성 | 용량 기준 (16 vCPU 노드, 사용률 70% 상한, 가정값) | CPU 사용률 | 분리로 막는 간섭 |
 | --- | --- | --- | --- | --- | --- |
@@ -210,7 +210,7 @@ sequenceDiagram
 
 **그림 4-6. QA-01 DA #2 Deployment View (UML Deployment)**
 ![QA-01 DA #2 Deployment View](../diagrams/draw_io/png/qa01_da2_deployment.png)
-범례: 입체 상자 = Node(«device» = 서버·장치, «executionEnvironment» = 장비 안의 실행 환경(애플리케이션 런타임, DBMS, 저장소 소프트웨어), [n] = 노드 수), 문서 아이콘 = Artifact(실행 환경에 배치된 컴포넌트. 왼쪽 열은 스케줄링·데이터 접근 컴포넌트, 오른쪽 열은 처리 컴포넌트이며 13대 모두 같다), 원통 = DB, 실선 = 통신 경로(글은 내용·양·상한). 결제 대행 시스템·앱 푸시 서버 연결은 QA-03에서 다룬다. 원본: `../diagrams/draw_io/qa01_da2_deployment.drawio`, PNG: `../diagrams/draw_io/png/qa01_da2_deployment.png`
+범례: 입체 상자 = Node(«device» = 서버·장치, «executionEnvironment» = 장비 안의 실행 환경(애플리케이션 런타임, DBMS, 저장소 소프트웨어), [n] = 노드 수), «artifact» 상자 = Artifact(실행 환경에 배치된 아티팩트. 이름은 담긴 컴포넌트이며, 컴포넌트 1개를 아티팩트 1개로 배포. 왼쪽 열은 스케줄링·데이터 접근 컴포넌트, 오른쪽 열은 처리 컴포넌트이며 13대 모두 같다), 원통 = DB, 실선 = 통신 경로(글은 내용·양·상한). 결제 대행 시스템·앱 푸시 서버 연결은 QA-03에서 다룬다. 원본: `../diagrams/draw_io/qa01_da2_deployment.drawio`, PNG: `../diagrams/draw_io/png/qa01_da2_deployment.png`
 
 | 우선순위 | 작업 | CPU 수요 | 상한 (가용 119.6 core 기준 = 13대 × 9.2, 가정값) | 상한을 넘을 때 |
 | --- | --- | --- | --- | --- |
@@ -363,7 +363,7 @@ QA-02는 가용성이라 노드 배치와 인계 경로가 비교 대상이므�
 
 **그림 4-7. QA-02 DA #1 Deployment View (UML Deployment)**
 ![QA-02 DA #1 Deployment View](../diagrams/draw_io/png/qa02_da1_deployment.png)
-범례: 입체 상자 = Node(«device» = 서버·장치, «executionEnvironment» = 장비 안의 실행 환경(애플리케이션 런타임, DBMS), [n] = 노드 수, {…} = 노드 1대 사양·역할), 문서 아이콘 = Artifact(실행 환경에 배치된 컴포넌트), 원통 = DB, 실선 = 통신 경로(글은 내용·양·주기), 점선 = 감시·승격(화살촉 = 방향). 부하 분산기 [2]는 Active-Standby 2대, 노드 안 복구스캐너는 lease가 지난 처리 행을 넘겨받는 컴포넌트. 후속 처리·장비 감시·조회 노드와 정산·장비 상태 DB, 조회용 복제본 [2]는 두 DA가 같아 생략했다(노드 그룹 표). 정산데이터관리는 예약 수수료 결제 기록을 정산 DB에 쓰며, 그 연결도 함께 생략했다. 원본: `../diagrams/draw_io/qa02_da1_deployment.drawio`(요소·연결 원본 `../diagrams/puml/qa02_da1_deployment.puml`에서 변환), PNG: `../diagrams/draw_io/png/qa02_da1_deployment.png`
+범례: 입체 상자 = Node(«device» = 서버·장치, «executionEnvironment» = 장비 안의 실행 환경(애플리케이션 런타임, DBMS), [n] = 노드 수, {…} = 노드 1대 사양·역할), «artifact» 상자 = Artifact(실행 환경에 배치된 아티팩트. 이름은 담긴 컴포넌트이며, 컴포넌트 1개를 아티팩트 1개로 배포), 원통 = DB, 실선 = 통신 경로(글은 내용·양·주기), 점선 = 감시·승격(화살촉 = 방향). 부하 분산기 [2]는 Active-Standby 2대, 노드 안 복구스캐너는 lease가 지난 처리 행을 넘겨받는 컴포넌트. 후속 처리·장비 감시·조회 노드와 정산·장비 상태 DB, 조회용 복제본 [2]는 두 DA가 같아 생략했다(노드 그룹 표). 정산데이터관리는 예약 수수료 결제 기록을 정산 DB에 쓰며, 그 연결도 함께 생략했다. 원본: `../diagrams/draw_io/qa02_da1_deployment.drawio`(요소·연결 원본 `../diagrams/puml/qa02_da1_deployment.puml`에서 변환), PNG: `../diagrams/draw_io/png/qa02_da1_deployment.png`
 
 | 노드 그룹 | 대수 (가정값) | 1대 장애 시 |
 | --- | --- | --- |
@@ -421,7 +421,7 @@ sequenceDiagram
   participant N1 as :반납처리<br>(노드 1)
   participant SC as :복구스캐너<br>(노드 2)
   participant N2 as :반납처리<br>(노드 2)
-  participant TDB as :거래DB
+  participant TDB as :거래데이터관리<br>(각 노드)
   participant LK as :잠금장치
   RD->>LB: 태그 인식 통보
   LB->>N1: 전달
@@ -444,14 +444,14 @@ sequenceDiagram
   LB-->>RD: 확정 결과(수신 확인)
   Note over N1,TDB: 노드 1이 되살아나 버전 1로 커밋하면 거부됨
 ```
-범례: 세로선 = 그림 4-7에 배치된 요소의 인스턴스(:타입, 괄호 안은 배치된 노드), 실선 화살표 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, 노트 = 상태·조건 설명
+범례: 세로선 = 그림 4-7에 배치된 요소의 인스턴스(:타입, 괄호 안은 배치된 노드. 거래 DB는 :거래데이터관리 뒤의 저장소라 따로 그리지 않고, 각 노드에 있는 :거래데이터관리 복사본을 한 세로선으로 묶음), 실선 화살표 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, 노트 = 상태·조건 설명
 
 ## Design Approach #2 Description: Active-Passive 구성과 처리 상태 체크포인트
 **핵심 기법**: 대여·반납 처리 노드 1대에 대기 노드 2대를 둔다(Passive Redundancy, warm spare). 처리 노드는 요청의 단계가 바뀔 때마다(처리 시작 → 잠금 명령 보냄 → 결과 받음) 처리 상태를 대기 노드에 동기로 복제한다(State Resynchronization). 처리 노드와 대기 노드 사이 heartbeat가 끊기면 대기 노드 1대가 처리 노드의 주소(가상 IP)를 넘겨받고 체크포인트에서 처리를 이어간다.
 
 **그림 4-9. QA-02 DA #2 Deployment View (UML Deployment)**
 ![QA-02 DA #2 Deployment View](../diagrams/draw_io/png/qa02_da2_deployment.png)
-범례: 입체 상자 = Node(«device» = 서버·장치, «executionEnvironment» = 장비 안의 실행 환경(애플리케이션 런타임, DBMS), [n] = 노드 수, {…} = 노드 1대 사양·역할), 문서 아이콘 = Artifact(실행 환경에 배치된 컴포넌트), 원통 = DB, 실선 = 통신 경로(글은 내용·양·주기), 점선 = 감시·승격·인계 뒤 조건부 흐름(화살촉 = 방향). 대여·반납 조 [1]은 처리 노드 1대와 대기 노드 2대, 상태복제는 처리 단계마다 대기 노드로 체크포인트를 보내는 컴포넌트. 대기 노드는 인계 전에는 요청을 받지 않고, 인계 뒤에는 처리 노드와 같은 연결(장치망, 거래 DB)을 쓴다(그림에서는 생략). 후속 처리·장비 감시·조회 노드와 정산·장비 상태 DB는 두 DA가 같아 생략했다(노드 그룹 표). 원본: `../diagrams/draw_io/qa02_da2_deployment.drawio`(요소·연결 원본 `../diagrams/puml/qa02_da2_deployment.puml`에서 변환), PNG: `../diagrams/draw_io/png/qa02_da2_deployment.png`
+범례: 입체 상자 = Node(«device» = 서버·장치, «executionEnvironment» = 장비 안의 실행 환경(애플리케이션 런타임, DBMS), [n] = 노드 수, {…} = 노드 1대 사양·역할), «artifact» 상자 = Artifact(실행 환경에 배치된 아티팩트. 이름은 담긴 컴포넌트이며, 컴포넌트 1개를 아티팩트 1개로 배포), 원통 = DB, 실선 = 통신 경로(글은 내용·양·주기), 점선 = 감시·승격·인계 뒤 조건부 흐름(화살촉 = 방향). 대여·반납 조 [1]은 처리 노드 1대와 대기 노드 2대, 상태복제는 처리 단계마다 대기 노드로 체크포인트를 보내는 컴포넌트. 대기 노드는 인계 전에는 요청을 받지 않고, 인계 뒤에는 처리 노드와 같은 연결(장치망, 거래 DB)을 쓴다(그림에서는 생략). 후속 처리·장비 감시·조회 노드와 정산·장비 상태 DB는 두 DA가 같아 생략했다(노드 그룹 표). 원본: `../diagrams/draw_io/qa02_da2_deployment.drawio`(요소·연결 원본 `../diagrams/puml/qa02_da2_deployment.puml`에서 변환), PNG: `../diagrams/draw_io/png/qa02_da2_deployment.png`
 
 | 노드 그룹 | 대수 (가정값) | 1대 장애 시 |
 | --- | --- | --- |
@@ -471,7 +471,7 @@ sequenceDiagram
   participant A as :반납처리<br>(처리 노드)
   participant CP as :상태복제<br>(대기 노드 1)
   participant S as :반납처리<br>(대기 노드 1)
-  participant TDB as :거래DB
+  participant TDB as :거래데이터관리<br>(각 노드)
   participant LK as :잠금장치
   RD->>A: 태그 인식 통보
   A->>TDB: 처리 행 기록(반납 처리 중, 버전 1)
@@ -492,7 +492,7 @@ sequenceDiagram
   S->>TDB: 반납 확정 커밋(버전 2 일치 확인)
   S-->>RD: 확정 결과(수신 확인)
 ```
-범례: 세로선 = 그림 4-9에 배치된 요소의 인스턴스(:타입, 괄호 안은 배치된 노드), 실선 화살표 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, 노트 = 상태·조건 설명
+범례: 세로선 = 그림 4-9에 배치된 요소의 인스턴스(:타입, 괄호 안은 배치된 노드. 거래 DB는 :거래데이터관리 뒤의 저장소라 따로 그리지 않고, 각 노드에 있는 :거래데이터관리 복사본을 한 세로선으로 묶음), 실선 화살표 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, 노트 = 상태·조건 설명
 
 ## Decision (1페이지 이내)
 **QA-02 서버 노드 장애 시 대여·반납 재개**: DA #1 다중 처리 노드와 DB lease 재배정 vs DA #2 Active-Passive 구성과 처리 상태 체크포인트
@@ -606,7 +606,7 @@ QA-03은 결제 대행 시스템이 피크 10분 동안 승인 요청의 5%에 1
 
 **그림 4-11. QA-03 DA #1 Deployment View (UML Deployment)**
 ![QA-03 DA #1 Deployment View](../diagrams/draw_io/png/qa03_da1_deployment.png)
-범례: 입체 상자 = Node(«device» = 서버·장치, «executionEnvironment» = 장비 안의 실행 환경(애플리케이션 런타임, DBMS), «external system» = 외부 시스템, [n] = 노드 수, {…} = 노드 1대 사양·역할), 문서 아이콘 = Artifact(실행 환경에 배치된 컴포넌트), 원통 = DB, 실선 = 통신 경로(글은 내용·양·주기). 후속 처리 노드 [6]은 6대 모두 정산을 처리하며(QA-02의 5대 + 예비 1대), 결제처리 Timer가 1분 주기로 각 노드의 정산결제를 시작시킨다. 정산 DB의 동기 대기 DB는 QA-02 Design Decision과 같아 생략했다. 대여·반납 노드의 예약 수수료 결제 경로도 생략했다(정산 DB에 같은 규칙으로 기록). 원본: `../diagrams/draw_io/qa03_da1_deployment.drawio`(요소·연결 원본 `../diagrams/puml/qa03_da1_deployment.puml`에서 변환), PNG: `../diagrams/draw_io/png/qa03_da1_deployment.png`
+범례: 입체 상자 = Node(«device» = 서버·장치, «executionEnvironment» = 장비 안의 실행 환경(애플리케이션 런타임, DBMS), «external system» = 외부 시스템, [n] = 노드 수, {…} = 노드 1대 사양·역할), «artifact» 상자 = Artifact(실행 환경에 배치된 아티팩트. 이름은 담긴 컴포넌트이며, 컴포넌트 1개를 아티팩트 1개로 배포), 원통 = DB, 실선 = 통신 경로(글은 내용·양·주기). 후속 처리 노드 [6]은 6대 모두 정산을 처리하며(QA-02의 5대 + 예비 1대), 결제처리 Timer가 1분 주기로 각 노드의 정산결제를 시작시킨다. 정산 DB의 동기 대기 DB는 QA-02 Design Decision과 같아 생략했다. 대여·반납 노드의 예약 수수료 결제 경로도 생략했다(정산 DB에 같은 규칙으로 기록). 원본: `../diagrams/draw_io/qa03_da1_deployment.drawio`(요소·연결 원본 `../diagrams/puml/qa03_da1_deployment.puml`에서 변환), PNG: `../diagrams/draw_io/png/qa03_da1_deployment.png`
 
 **설계 세부 결정**
 - **대상 가져가기**: 주기가 되면 각 노드는 정산 DB에서 "정산 대기"·"결제 확인 중" [정산]·[결제 기록]과 "환불 대기"·"취소 확인 중" [취소 기록](UC-05) 중 오래된 것부터 100건을 조건부 갱신으로 가져간다(소유 노드 ID, lease 30초). 한 행은 한 노드만 가져간다. 다 처리하면 다음 100건을 가져가며, 주기 안에 남은 대상은 다음 주기에 먼저 처리한다(UC-05 E4).
@@ -627,7 +627,7 @@ sequenceDiagram
   participant TM as :결제처리Timer
   participant S1 as :정산결제<br>(노드 1)
   participant S2 as :정산결제<br>(노드 2)
-  participant SDB as :정산DB
+  participant SDB as :정산데이터관리<br>(각 노드)
   participant PG as :결제대행시스템
   TM->>S1: 주기 도래
   S1->>SDB: 대상 100건 가져감(소유 S1, lease 30초)
@@ -642,14 +642,14 @@ sequenceDiagram
   S2->>SDB: 결제 기록 "승인", 정산 상태 "정산 완료"
   Note over S2,PG: 새 거래 고유번호로 다시 승인 요청하지 않음
 ```
-범례: 세로선 = 그림 4-11에 배치된 요소의 인스턴스(:타입, 괄호 안은 배치된 노드. :결제처리Timer는 UC-05의 Timer Actor), 실선 화살표 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, 노트 = 상태·조건 설명
+범례: 세로선 = 그림 4-11에 배치된 요소의 인스턴스(:타입, 괄호 안은 배치된 노드. :결제처리Timer는 UC-05의 Timer Actor. 정산 DB는 :정산데이터관리 뒤의 저장소라 따로 그리지 않고, 각 노드에 있는 :정산데이터관리 복사본을 한 세로선으로 묶음), 실선 화살표 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, 노트 = 상태·조건 설명
 
 ## Design Approach #2 Description: 정산 마스터가 대상을 나누어 줌
 **핵심 기법**: 정산 마스터가 Timer 주기마다 대상을 찾아 결제 작업자 노드에 나누어 주고, 처리 중인 건을 메모리에서 추적한다(Master-Slave). 결제 대행 시스템에 보내는 요청 속도와 처리 순서를 마스터 한 곳에서 정한다. 마스터는 처리 노드와 대기 노드를 둔다(Passive Redundancy).
 
 **그림 4-13. QA-03 DA #2 Deployment View (UML Deployment)**
 ![QA-03 DA #2 Deployment View](../diagrams/draw_io/png/qa03_da2_deployment.png)
-범례: 입체 상자 = Node(«device» = 서버·장치, «executionEnvironment» = 장비 안의 실행 환경(애플리케이션 런타임, DBMS), «external system» = 외부 시스템, [n] = 노드 수, {…} = 노드 1대 사양·역할), 문서 아이콘 = Artifact(실행 환경에 배치된 컴포넌트), 원통 = DB, 실선 = 통신 경로(글은 내용·양·주기). 정산 마스터 [2]는 처리 노드와 대기 노드 2대이며, 정산마스터는 DA #2에서 더해지는 컴포넌트다(대상 분배·처리 중 추적·요청 속도 제어). 후속 처리 노드 [6]의 정산결제가 결제 작업자다. 정산 DB의 동기 대기 DB와 대여·반납 노드의 예약 수수료 결제 경로는 그림 4-11과 같이 생략했다. 원본: `../diagrams/draw_io/qa03_da2_deployment.drawio`(요소·연결 원본 `../diagrams/puml/qa03_da2_deployment.puml`에서 변환), PNG: `../diagrams/draw_io/png/qa03_da2_deployment.png`
+범례: 입체 상자 = Node(«device» = 서버·장치, «executionEnvironment» = 장비 안의 실행 환경(애플리케이션 런타임, DBMS), «external system» = 외부 시스템, [n] = 노드 수, {…} = 노드 1대 사양·역할), «artifact» 상자 = Artifact(실행 환경에 배치된 아티팩트. 이름은 담긴 컴포넌트이며, 컴포넌트 1개를 아티팩트 1개로 배포), 원통 = DB, 실선 = 통신 경로(글은 내용·양·주기). 정산 마스터 [2]는 처리 노드와 대기 노드 2대이며, 정산마스터는 DA #2에서 더해지는 컴포넌트다(대상 분배·처리 중 추적·요청 속도 제어). 후속 처리 노드 [6]의 정산결제가 결제 작업자다. 정산 DB의 동기 대기 DB와 대여·반납 노드의 예약 수수료 결제 경로는 그림 4-11과 같이 생략했다. 원본: `../diagrams/draw_io/qa03_da2_deployment.drawio`(요소·연결 원본 `../diagrams/puml/qa03_da2_deployment.puml`에서 변환), PNG: `../diagrams/draw_io/png/qa03_da2_deployment.png`
 
 **설계 세부 결정**
 - **분배**: 마스터는 대상을 오래된 순서로 작업자에게 50건씩 배정하고, 배정 목록(작업자, 결제 대상 ID, 배정 시각)을 메모리에 둔다. 작업자가 결과를 알리면 목록에서 지운다.
@@ -664,7 +664,7 @@ sequenceDiagram
   participant M as :정산마스터<br>(정산 마스터)
   participant W1 as :정산결제<br>(노드 1)
   participant W2 as :정산결제<br>(노드 2)
-  participant SDB as :정산DB
+  participant SDB as :정산데이터관리<br>(각 노드)
   participant PG as :결제대행시스템
   TM->>M: 주기 도래
   M->>SDB: 대상 조회(오래된 순)
@@ -680,7 +680,7 @@ sequenceDiagram
   W2->>SDB: 결제 기록 "승인", 정산 상태 "정산 완료"
   W2-->>M: 처리 완료(배정 목록에서 삭제)
 ```
-범례: 세로선 = 그림 4-13에 배치된 요소의 인스턴스(:타입, 괄호 안은 배치된 노드. :결제처리Timer는 UC-05의 Timer Actor), 실선 화살표 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, 노트 = 상태·조건 설명
+범례: 세로선 = 그림 4-13에 배치된 요소의 인스턴스(:타입, 괄호 안은 배치된 노드. :결제처리Timer는 UC-05의 Timer Actor. 정산 DB는 :정산데이터관리 뒤의 저장소라 따로 그리지 않고, 각 노드에 있는 :정산데이터관리 복사본을 한 세로선으로 묶음), 실선 화살표 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, 노트 = 상태·조건 설명
 
 ## Decision (1페이지 이내)
 **QA-03 결제 대행 시스템 응답 지연 시 결제 정합성**: DA #1 정산 노드들이 대상을 나누어 가져감 vs DA #2 정산 마스터가 대상을 나누어 줌

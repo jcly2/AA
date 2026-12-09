@@ -12,25 +12,25 @@ node "대여소 장치망" as DEVNET <<device>> {
   node "키오스크" as KS <<device>>
 }
 node "이용자 단말" as APPD <<device>> {
-  artifact "이용자앱" as APP
+  artifact "이용자앱" as APP <<artifact>>
 }
 
 node "부하 분산기 [2] {Active-Standby}" as LB <<device>>
 
 node "대여·반납 노드 [3] {16 vCPU}" as N_TX <<device>> {
   node "애플리케이션 런타임" as N_TX_EE <<executionEnvironment>> {
-    artifact "반납처리" as A_RT
-    artifact "대여처리" as A_RN
-    artifact "예약처리" as A_RV
-    artifact "복구스캐너" as A_RC
-    artifact "거래데이터관리" as A_TD
-    artifact "정산데이터관리" as A_SD
+    artifact "반납처리" as A_RT <<artifact>>
+    artifact "대여처리" as A_RN <<artifact>>
+    artifact "예약처리" as A_RV <<artifact>>
+    artifact "복구스캐너" as A_RC <<artifact>>
+    artifact "거래데이터관리" as A_TD <<artifact>>
+    artifact "정산데이터관리" as A_SD <<artifact>>
   }
 }
 
 node "DB 감시 노드 [3]" as N_DW <<device>> {
   node "애플리케이션 런타임" as N_DW_EE <<executionEnvironment>> {
-    artifact "DB감시자" as A_DW
+    artifact "DB감시자" as A_DW <<artifact>>
   }
 }
 node "거래 DB 원본 서버" as D_TX <<device>> {

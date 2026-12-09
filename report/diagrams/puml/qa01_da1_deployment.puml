@@ -13,39 +13,39 @@ node "대여소 장치망" as DEVNET <<device>> {
   node "거치대카메라" as CM <<device>>
 }
 node "이용자 단말" as APPD <<device>> {
-  artifact "이용자앱" as APP
+  artifact "이용자앱" as APP <<artifact>>
 }
 
 node "대여·반납 노드 [1] {16 vCPU}" as N_TX <<device>> {
   node "애플리케이션 런타임" as N_TX_EE <<executionEnvironment>> {
-    artifact "반납처리" as A_RT
-    artifact "대여처리" as A_RN
-    artifact "예약처리" as A_RV
-    artifact "거래데이터관리" as A_TX_TD
-    artifact "정산데이터관리" as A_TX_SD
+    artifact "반납처리" as A_RT <<artifact>>
+    artifact "대여처리" as A_RN <<artifact>>
+    artifact "예약처리" as A_RV <<artifact>>
+    artifact "거래데이터관리" as A_TX_TD <<artifact>>
+    artifact "정산데이터관리" as A_TX_SD <<artifact>>
   }
 }
 node "후속 처리 노드 [5] {16 vCPU}" as N_AF <<device>> {
   node "애플리케이션 런타임" as N_AF_EE <<executionEnvironment>> {
-    artifact "파손판정" as A_DM
-    artifact "정산결제" as A_ST
-    artifact "거래데이터관리" as A_AF_TD
-    artifact "정산데이터관리" as A_AF_SD
-    artifact "영상저장관리" as A_AF_VD
-    artifact "현황조회" as A_AF_RDA
+    artifact "파손판정" as A_DM <<artifact>>
+    artifact "정산결제" as A_ST <<artifact>>
+    artifact "거래데이터관리" as A_AF_TD <<artifact>>
+    artifact "정산데이터관리" as A_AF_SD <<artifact>>
+    artifact "영상저장관리" as A_AF_VD <<artifact>>
+    artifact "현황조회" as A_AF_RDA <<artifact>>
   }
 }
 node "장비 감시 노드 [5] {16 vCPU}" as N_MON <<device>> {
   node "애플리케이션 런타임" as N_MON_EE <<executionEnvironment>> {
-    artifact "장비상태조회" as A_HC
-    artifact "거래데이터관리" as A_MON_TD
-    artifact "장비상태데이터관리" as A_MON_ED
+    artifact "장비상태조회" as A_HC <<artifact>>
+    artifact "거래데이터관리" as A_MON_TD <<artifact>>
+    artifact "장비상태데이터관리" as A_MON_ED <<artifact>>
   }
 }
 node "조회 노드 [2] {16 vCPU}" as N_QR <<device>> {
   node "애플리케이션 런타임" as N_QR_EE <<executionEnvironment>> {
-    artifact "대여소조회" as A_SQ
-    artifact "현황조회" as A_QR_RDA
+    artifact "대여소조회" as A_SQ <<artifact>>
+    artifact "현황조회" as A_QR_RDA <<artifact>>
   }
 }
 
