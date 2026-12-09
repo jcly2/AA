@@ -53,6 +53,7 @@ IDS -right- KS
 IDS -right- CM
 
 JD -down-( IED
+SC -[norank]-( IED
 JD -down-( ITX
 JD -down-( IPUSH
 IED -down- ED

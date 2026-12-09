@@ -13,7 +13,7 @@ package "장비 감시 (노드 4대 + 예비 1대)" as P3 {
     portout "p장치" as HC_OUT
     label " " as SP
     component "주기스케줄러\n(200초에 구간 장치 배치)" as SC
-    component "재조회큐\n(의심·복구 확인 장치, 30초 간격)" as RQ
+    component "재조회큐\n(의심·복구 확인 30초, 복구 감시 60초)" as RQ
     () "I조회요청" as IPQ
     component "조회송신\n(비동기, 대기 제한 2초)" as PQ
     () "I조회결과" as IJD
@@ -60,6 +60,8 @@ IDS -right- KS
 IDS -right- CM
 
 JD -down-( IED
+SC -[norank]-( IED
+RQ -[norank]-( IED
 JD -down-( ITX
 JD -down-( IPUSH
 IED -down- ED
