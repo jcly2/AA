@@ -7,42 +7,23 @@
         <mxCell id="e0" edge="1" parent="1" source="RDR" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;" target="N_TX" value="태그 인식 통보&lt;br&gt;초당 100건">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e1" edge="1" parent="1" source="LK" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;" target="N_TX" value="잠금 명령·결과">
+        <mxCell id="e1" edge="1" parent="1" source="LK" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.66;entryDx=0;entryDy=0;" target="N_TX" value="잠금 명령·결과">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e2" edge="1" parent="1" source="KS" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;" target="N_TX" value="표시 요청·결과">
+        <mxCell id="e2" edge="1" parent="1" source="KS" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.93;entryDx=0;entryDy=0;" target="N_TX" value="표시 요청·결과&lt;br&gt;(잠금과 합계 초당 약 200건 왕복)">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e3" edge="1" parent="1" source="APP" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;" target="N_TX" value="대여·예약 요청">
-          <mxGeometry relative="1" x="0.0555" as="geometry">
-            <Array as="points">
-              <mxPoint x="110" y="690" />
-              <mxPoint x="150" y="430" />
-              <mxPoint x="330" y="350" />
-            </Array>
-          </mxGeometry>
+        <mxCell id="e3" edge="1" parent="1" source="APPD" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=0.25;exitY=0;exitDx=0;exitDy=0;entryX=0.1;entryY=0;entryDx=0;entryDy=0;" target="N_TX" value="대여·예약 요청&lt;br&gt;초당 약 130건">
+          <mxGeometry relative="1" x="0.3" as="geometry"><Array as="points"><mxPoint x="-183.25" y="-100" /><mxPoint x="499.9" y="-100" /></Array></mxGeometry>
         </mxCell>
-        <mxCell id="e4" edge="1" parent="1" source="CM" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;" target="N_AF" value="촬영 요청·영상&lt;br&gt;약 400Mbps">
-          <mxGeometry relative="1" x="0.3995" as="geometry">
-            <Array as="points">
-              <mxPoint x="170" y="700" />
-              <mxPoint x="350" y="680" />
-            </Array>
-          </mxGeometry>
+        <mxCell id="e4" edge="1" parent="1" source="CM" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.2536;entryDx=0;entryDy=0;" target="N_AF" value="촬영 요청·영상&lt;br&gt;약 400Mbps">
+          <mxGeometry relative="1" x="-0.45" as="geometry"></mxGeometry>
         </mxCell>
-        <mxCell id="e5" edge="1" parent="1" source="DEVNET" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;" target="N_MON" value="상태 조회&lt;br&gt;초당 약 2.5만 건">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="280" y="770" />
-            </Array>
-          </mxGeometry>
+        <mxCell id="e5" edge="1" parent="1" source="DEVNET" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.94;exitDx=0;exitDy=0;entryX=0;entryY=0.36;entryDx=0;entryDy=0;" target="N_MON" value="상태 조회 초당 약 2.5만 건&lt;br&gt;약 200Mbps, 동시 응답 대기 약 1.25만 건">
+          <mxGeometry relative="1" x="-0.55" as="geometry"><Array as="points"><mxPoint x="200" y="538" /><mxPoint x="200" y="800" /></Array></mxGeometry>
         </mxCell>
-        <mxCell id="e6" edge="1" parent="1" source="APP" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;" target="N_QR" value="대여소 조회&lt;br&gt;초당 3,000건">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="400" y="1030" />
-            </Array>
-          </mxGeometry>
+        <mxCell id="e6" edge="1" parent="1" source="APPD" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.85;entryDx=0;entryDy=0;" target="N_QR" value="대여소 조회&lt;br&gt;초당 3,000건">
+          <mxGeometry relative="1" x="0.1" as="geometry"><Array as="points"><mxPoint x="-145" y="1180" /><mxPoint x="380" y="1180" /><mxPoint x="380" y="1110.65" /></Array></mxGeometry>
         </mxCell>
         <mxCell id="e7" edge="1" parent="1" source="N_TX" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;" target="TDB" value="커밋 초당 약 460건&lt;br&gt;연결 풀 100(가정값)">
           <mxGeometry relative="1" x="-0.4801" y="-2" as="geometry">
@@ -60,27 +41,13 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e9" edge="1" parent="1" source="N_TX" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;dashed=1;endArrow=open;endFill=0;" target="N_MQ" value="판정 요청(비동기)">
-          <mxGeometry relative="1" x="-0.0041" as="geometry">
-            <Array as="points">
-              <mxPoint x="370" y="400" />
-              <mxPoint x="340" y="550" />
-              <mxPoint x="266" y="682" />
-              <mxPoint x="220" y="810" />
-              <mxPoint x="170" y="940" />
-              <mxPoint x="150" y="1033" />
-            </Array>
-          </mxGeometry>
+        <mxCell id="e9" edge="1" parent="1" source="N_TX" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;dashed=1;endArrow=open;endFill=0;exitX=0.05;exitY=1;exitDx=0;exitDy=0;entryX=0.67;entryY=0;entryDx=0;entryDy=0;" target="N_MQ" value="판정 요청(비동기)">
+          <mxGeometry relative="1" x="-0.73" as="geometry"><Array as="points"><mxPoint x="471" y="310" /><mxPoint x="300" y="310" /><mxPoint x="300" y="1020" /><mxPoint x="200" y="1020" /></Array></mxGeometry>
         </mxCell>
-        <mxCell id="e10" edge="1" parent="1" source="N_MQ" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;dashed=1;endArrow=open;endFill=0;" target="N_AF" value="판정 작업 전달">
-          <mxGeometry relative="1" x="-0.04" as="geometry">
-            <Array as="points">
-              <mxPoint x="330" y="970" />
-              <mxPoint x="350" y="760" />
-            </Array>
-          </mxGeometry>
+        <mxCell id="e10" edge="1" parent="1" source="N_MQ" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;dashed=1;endArrow=open;endFill=0;exitX=1;exitY=0.3;exitDx=0;exitDy=0;entryX=0;entryY=0.8;entryDx=0;entryDy=0;" target="N_AF" value="판정 작업 전달">
+          <mxGeometry relative="1" x="0.6" as="geometry"><Array as="points"><mxPoint x="340" y="1078.9" /><mxPoint x="340" y="645.3" /></Array></mxGeometry>
         </mxCell>
-        <mxCell id="e11" edge="1" parent="1" source="N_AF" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;" target="TDB" value="판정 결과 초당 100건&lt;br&gt;연결 상한 20(가정값)">
+        <mxCell id="e11" edge="1" parent="1" source="N_AF" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;" target="TDB" value="판정 결과 등 초당 100건&lt;br&gt;(재투입이 겹치면 최대 약 300건)&lt;br&gt;연결 상한 20(가정값)">
           <mxGeometry relative="1" x="0.0049" as="geometry">
             <Array as="points">
               <mxPoint x="710" y="610" />
@@ -118,22 +85,11 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e16" edge="1" parent="1" source="N_MON" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;" target="EDB" value="바뀐 상태만">
-          <mxGeometry relative="1" x="-0.1323" as="geometry">
-            <Array as="points">
-              <mxPoint x="650" y="940" />
-              <mxPoint x="788.2" y="940" />
-            </Array>
-          </mxGeometry>
+        <mxCell id="e16" edge="1" parent="1" source="N_MON" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.6;exitDx=0;exitDy=0;" target="EDB" value="바뀐 상태만">
+          <mxGeometry relative="1" x="0.3" as="geometry"><Array as="points"><mxPoint x="760" y="852.8" /><mxPoint x="760" y="1175" /></Array></mxGeometry>
         </mxCell>
-        <mxCell id="e17" edge="1" parent="1" source="N_QR" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;" target="RDB" value="읽기 초당 3,000건">
-          <mxGeometry relative="1" x="0.2085" as="geometry">
-            <mxPoint as="offset" />
-            <Array as="points">
-              <mxPoint x="812" y="1072" />
-              <mxPoint x="850" y="1010" />
-            </Array>
-          </mxGeometry>
+        <mxCell id="e17" edge="1" parent="1" source="N_QR" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.3;exitDx=0;exitDy=0;" target="RDB" value="읽기 초당 3,000건">
+          <mxGeometry relative="1" x="0.5" as="geometry"><Array as="points"><mxPoint x="1061" y="1006.7" /></Array></mxGeometry>
         </mxCell>
         <mxCell id="e18" edge="1" parent="1" source="TDB" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;dashed=1;endArrow=open;endFill=0;" target="RDB" value="비동기 로그 복제&lt;br&gt;지연 1초 이내(가정값)">
           <mxGeometry relative="1" as="geometry">
@@ -143,30 +99,26 @@
         <mxCell id="e_cap" edge="1" parent="1" source="N_CAP" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;dashed=1;edgeStyle=none;rounded=0;html=1;exitX=0.6;exitY=0;exitDx=0;exitDy=0;entryX=0.3;entryY=1;entryDx=0;entryDy=0;" target="DEVNET" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="DEVNET" parent="1" style="shape=cube;size=10;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;fillColor=none;verticalAlign=top;align=left;spacingLeft=6;spacingTop=4;fontStyle=1;" value="&lt;i&gt;«device»&lt;/i&gt;&lt;br&gt;대여소 장치망" vertex="1">
+        <mxCell id="DEVNET" parent="1" style="shape=cube;size=10;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;fillColor=none;verticalAlign=top;align=left;spacingLeft=6;spacingTop=4;fontStyle=1;" value="&lt;i&gt;«external device»&lt;/i&gt;&lt;br&gt;대여소 장치망" vertex="1">
           <mxGeometry height="626" width="172" x="-140" y="-50" as="geometry" />
         </mxCell>
-        <mxCell id="RDR" parent="DEVNET" style="shape=cube;size=10;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;fillColor=#F1F1F1;" value="&lt;i&gt;«device»&lt;/i&gt;&lt;br&gt;인식리더기" vertex="1">
+        <mxCell id="RDR" parent="DEVNET" style="shape=cube;size=10;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;fillColor=#F1F1F1;" value="&lt;i&gt;«external device»&lt;/i&gt;&lt;br&gt;인식리더기" vertex="1">
           <mxGeometry height="67.2" width="110" x="31" y="69.5" as="geometry" />
         </mxCell>
-        <mxCell id="LK" parent="DEVNET" style="shape=cube;size=10;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;fillColor=#F1F1F1;" value="&lt;i&gt;«device»&lt;/i&gt;&lt;br&gt;잠금장치" vertex="1">
-          <mxGeometry height="67.2" width="96" x="38" y="206.5" as="geometry" />
+        <mxCell id="LK" parent="DEVNET" style="shape=cube;size=10;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;fillColor=#F1F1F1;" value="&lt;i&gt;«external device»&lt;/i&gt;&lt;br&gt;잠금장치" vertex="1">
+          <mxGeometry height="67.2" width="124" x="24" y="206.5" as="geometry" />
         </mxCell>
-        <mxCell id="KS" parent="DEVNET" style="shape=cube;size=10;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;fillColor=#F1F1F1;" value="&lt;i&gt;«device»&lt;/i&gt;&lt;br&gt;키오스크" vertex="1">
-          <mxGeometry height="67.2" width="96" x="38" y="343.5" as="geometry" />
+        <mxCell id="KS" parent="DEVNET" style="shape=cube;size=10;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;fillColor=#F1F1F1;" value="&lt;i&gt;«external device»&lt;/i&gt;&lt;br&gt;키오스크" vertex="1">
+          <mxGeometry height="67.2" width="124" x="24" y="343.5" as="geometry" />
         </mxCell>
-        <mxCell id="CM" parent="DEVNET" style="shape=cube;size=10;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;fillColor=#F1F1F1;" value="&lt;i&gt;«device»&lt;/i&gt;&lt;br&gt;거치대카메라" vertex="1">
+        <mxCell id="CM" parent="DEVNET" style="shape=cube;size=10;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;fillColor=#F1F1F1;" value="&lt;i&gt;«external device»&lt;/i&gt;&lt;br&gt;거치대카메라" vertex="1">
           <mxGeometry height="67.2" width="124" x="24" y="480.5" as="geometry" />
         </mxCell>
-        <mxCell id="APPD" parent="1" style="shape=cube;size=10;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;fillColor=none;verticalAlign=top;align=left;spacingLeft=6;spacingTop=4;fontStyle=1;" value="&lt;i&gt;«device»&lt;/i&gt;&lt;br&gt;이용자 단말" vertex="1">
-          <mxGeometry height="119" width="151" x="-221" y="807.3" as="geometry" />
+        <mxCell id="APPD" parent="1" style="shape=cube;size=10;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;fillColor=none;verticalAlign=top;align=left;spacingLeft=6;spacingTop=4;fontStyle=1;" value="&lt;i&gt;«external device»&lt;/i&gt;&lt;br&gt;이용자 단말&lt;br&gt;(이용자 앱)" vertex="1">
+          <mxGeometry height="64" width="151" x="-221" y="807.3" as="geometry" />
         </mxCell>
-        <mxCell id="APP" parent="APPD" style="html=1;whiteSpace=wrap;rounded=1;arcSize=6;absoluteArcSize=1;fillColor=#F1F1F1;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;" value="&lt;i&gt;«artifact»&lt;/i&gt;&lt;br&gt;이용자앱" vertex="1">
-          <mxGeometry height="41.6" width="102.0" x="32" y="61" as="geometry" />
-        </mxCell>
-        <mxCell id="APP__icon" parent="APP" style="shape=note;size=5;html=1;fillColor=#F1F1F1;strokeColor=#181818;" value="" vertex="1">
-          <mxGeometry height="14" width="12" x="84.0" y="5" as="geometry" />
-        </mxCell>
+        
+        
         <mxCell id="N_TX" parent="1" style="shape=cube;size=10;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;fillColor=none;verticalAlign=top;align=left;spacingLeft=6;spacingTop=4;fontStyle=1;" value="&lt;i&gt;«device»&lt;/i&gt;&lt;br&gt;대여·반납 노드 [1] {16 vCPU}" vertex="1">
           <mxGeometry height="301" width="569" x="443" y="-50" as="geometry" />
         </mxCell>
@@ -336,7 +288,7 @@
           <mxGeometry height="47.6" width="81" x="29" y="52" as="geometry" />
         </mxCell>
         <mxCell id="N_CAP" parent="1" style="shape=note;size=10;whiteSpace=wrap;html=1;align=left;spacingLeft=6;fillColor=#FFFFFF;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=11;" value="장치망 수신 회선 1Gbps(가정값)&lt;br&gt;영상 상한 500Mbps&lt;br&gt;상태 조회 상한 300Mbps" vertex="1">
-          <mxGeometry height="62" width="210" x="-280" y="617" as="geometry" />
+          <mxGeometry height="62" width="210" x="-130" y="600" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
