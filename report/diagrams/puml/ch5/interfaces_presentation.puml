@@ -1,0 +1,77 @@
+@startuml
+skinparam defaultFontName "Malgun Gothic"
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+hide empty members
+skinparam nodesep 30
+skinparam ranksep 30
+title presentation·business logic (대여·반납 노드)
+interface "I리더기통보" as IF0 <<interface>> {
+  .. 제공: 장치통보FC ..
+  +태그인식통보(거치대ID, 자전거ID, 인식시각, 통보일련번호): 수신확인
+}
+interface "I이용자앱요청" as IF1 <<interface>> {
+  .. 제공: 앱요청FC ..
+  +대여요청(이용자ID, 자전거ID, 요청ID): 대여결과
+  +예약요청(이용자ID, 자전거ID, 요청ID): 예약결과
+  +예약취소요청(이용자ID, 예약ID): 처리결과
+  +결제수단등록요청(이용자ID, 카드인증키): 처리결과
+  +미결제결제요청(이용자ID, 요청ID): 결제결과
+}
+interface "I관리자앱조치" as IF2 <<interface>> {
+  .. 제공: 앱요청FC ..
+  +원격잠금요청(관리자ID, 거치대ID, 명령, 재배치지정): 처리결과
+  +확인필요처리요청(관리자ID, 항목ID, 처리내용): 처리결과
+  +기준값설정요청(관리자ID, 대여소ID, 기준값): 처리결과
+  +장비복구확인요청(관리자ID, 장치ID): 처리결과
+  +정비완료요청(정비담당자ID, 자전거ID): 처리결과
+}
+interface "I반납" as IF3 <<interface>> {
+  .. 제공: 반납처리 ..
+  +반납접수(거치대ID, 자전거ID, 인식시각, 통보일련번호): 반납결과
+}
+interface "I대여" as IF4 <<interface>> {
+  .. 제공: 대여처리 ..
+  +대여(이용자ID, 자전거ID, 요청ID): 대여결과
+}
+interface "I예약" as IF5 <<interface>> {
+  .. 제공: 예약처리 ..
+  +예약(이용자ID, 자전거ID, 요청ID): 예약결과
+  +예약취소(이용자ID, 예약ID): 처리결과
+}
+interface "I예약만료" as IF6 <<interface>> {
+  .. 제공: 예약처리 ..
+  +만료예약취소(기준시각): void
+}
+interface "I이용자결제" as IF7 <<interface>> {
+  .. 제공: 이용자결제관리 ..
+  +결제수단등록(이용자ID, 카드인증키): 처리결과
+  +미결제결제(이용자ID, 요청ID): 결제결과
+}
+interface "I관제조치" as IF8 <<interface>> {
+  .. 제공: 운영조치처리 ..
+  +원격잠금제어(관리자ID, 거치대ID, 명령, 재배치지정): 처리결과
+  +확인필요처리(관리자ID, 항목ID, 처리내용): 처리결과
+  +기준값설정(관리자ID, 대여소ID, 기준값): 처리결과
+  +장비복구확인(관리자ID, 장치ID): 처리결과
+}
+interface "I정비조치" as IF9 <<interface>> {
+  .. 제공: 운영조치처리 ..
+  +정비완료(정비담당자ID, 자전거ID): 처리결과
+}
+interface "I요금결제" as IF10 <<interface>> {
+  .. 제공: 요금결제 ..
+  +결제(요청ID, 결제대상ID, 이용자ID, 금액, 유형): 결제결과
+  +결제결과확인(결제기록ID): 결제결과
+  +환불(취소기록ID): 취소결과
+  +환불결과확인(취소기록ID): 취소결과
+}
+IF0 -[hidden]down- IF3
+IF1 -[hidden]down- IF4
+IF2 -[hidden]down- IF5
+IF3 -[hidden]down- IF6
+IF4 -[hidden]down- IF7
+IF5 -[hidden]down- IF8
+IF6 -[hidden]down- IF9
+IF7 -[hidden]down- IF10
+@enduml

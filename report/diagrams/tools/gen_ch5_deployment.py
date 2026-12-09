@@ -1,0 +1,167 @@
+"""5장 Deployment Model(그림 5-18)을 draw.io 파일로 만든다.
+
+사용: python gen_ch5_deployment.py   → ../draw_io/ch5_deployment.drawio
+노드 위치는 40 격자로 직접 정한다(자동 배치는 연결이 많아 읽기 어렵다).
+연결선 라벨은 Comm. Path 번호와 Protocol·Multiplicity만 두고, 내용은 5장 본문의 Comm. Path 표에 적는다.
+"""
+import html
+import os
+
+FONT = 'fontFamily=Malgun Gothic;fontSize=12;'
+FILL = 'fillColor=#F1F1F1;strokeColor=#181818;'
+EDGE = ('strokeColor=#181818;strokeWidth=1;html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;'
+        'endArrow=open;endFill=0;labelBackgroundColor=#FFFFFF;' + FONT)
+CUBE = ('shape=cube;size=10;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;'
+        'recursiveResize=0;strokeColor=#181818;' + FONT)
+
+cells = []
+
+
+def esc(s):
+    return html.escape(s, quote=True)
+
+
+def vertex(cid, value, style, x, y, w, h, parent='1'):
+    cells.append('<mxCell id="%s" value="%s" style="%s" vertex="1" parent="%s"><mxGeometry x="%d" y="%d" '
+                 'width="%d" height="%d" as="geometry"/></mxCell>' % (cid, esc(value), esc(style), parent, x, y, w, h))
+
+
+def node(cid, stereo, name, x, y, w, h, parent='1', filled=False):
+    val = '<i>«%s»</i><br>%s' % (esc(stereo), esc(name))
+    st = CUBE + ('fillColor=#F1F1F1;' if filled else
+                 'fillColor=none;verticalAlign=top;align=left;spacingLeft=6;spacingTop=4;fontStyle=1;')
+    cells.append('<mxCell id="%s" value="%s" style="%s" vertex="1" parent="%s"><mxGeometry x="%d" y="%d" '
+                 'width="%d" height="%d" as="geometry"/></mxCell>' % (cid, esc(val), esc(st), parent, x, y, w, h))
+
+
+def artifact(cid, name, x, y, w, parent):
+    vertex(cid, '<i>«artifact»</i><br>' + esc(name), 'html=1;whiteSpace=wrap;rounded=1;arcSize=6;absoluteArcSize=1;'
+           + FILL + FONT, x, y, w, 40, parent)
+    vertex(cid + '_i', '', 'shape=note;size=5;html=1;' + FILL, w - 18, 5, 12, 14, cid)
+
+
+def database(cid, name, x, y, w, h, parent):
+    vertex(cid, esc(name), 'shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=8;html=1;whiteSpace=wrap;'
+           + FILL + FONT, x, y, w, h, parent)
+
+
+def app_node(cid, name, ee, arts, x, y, w):
+    """애플리케이션 노드: 실행 환경 안에 아티팩트를 2열로 둔다."""
+    rows = (len(arts) + 1) // 2
+    ee_w, ee_h = w - 40, 60 + rows * 60
+    node(cid, 'device', name, x, y, w, ee_h + 80)
+    node(cid + '_ee', 'executionEnvironment', ee, 20, 60, ee_w, ee_h, parent=cid)
+    aw = (ee_w - 60) // 2
+    for k, a in enumerate(arts):
+        artifact('%s_a%d' % (cid, k), a, 20 + (k % 2) * (aw + 20), 60 + (k // 2) * 60, aw, cid + '_ee')
+
+
+def store_node(cid, name, ee, db, x, y, w):
+    node(cid, 'device', name, x, y, w, 200)
+    node(cid + '_ee', 'executionEnvironment', ee, 20, 60, w - 40, 120, parent=cid)
+    database(cid + '_db', db, 40, 50, w - 120, 60, cid + '_ee')
+
+
+n_edge = [0]
+
+
+def edge(src, dst, label, dashed=False, exit_=None, entry=None, pts=None):
+    n_edge[0] += 1
+    st = EDGE + ('dashed=1;' if dashed else '')
+    if exit_:
+        st += 'exitX=%s;exitY=%s;exitDx=0;exitDy=0;' % exit_
+    if entry:
+        st += 'entryX=%s;entryY=%s;entryDx=0;entryDy=0;' % entry
+    cells.append('<mxCell id="c%d" value="%s" style="%s" edge="1" parent="1" source="%s" target="%s">'
+                 '<mxGeometry relative="1" as="geometry">%s</mxGeometry></mxCell>'
+                 % (n_edge[0], esc(label), esc(st), src, dst,
+                    '<Array as="points">%s</Array>' % ''.join('<mxPoint x="%d" y="%d"/>' % q for q in pts)
+                    if pts else ''))
+
+
+# ---- 외부 장치·시스템
+node('UAPP', 'external device', '이용자 단말 [*]\n{이용자 앱, 동시 접속 최대 10만}'.replace('\n', ' '), 0, 0, 320, 80,
+     filled=True)
+node('AAPP', 'external device', '관리자 단말 [1..1,300] {관리자 앱}', 360, 0, 320, 80, filled=True)
+node('DEV', 'external device', '대여소 장치망', 1360, 0, 1120, 200)
+for k, d in enumerate(['인식리더기', '잠금장치', '거치대카메라', '키오스크']):
+    node('DEV%d' % k, 'external device', '%s [50만..100만]' % d, 40 + k * 270, 80, 240, 80, parent='DEV', filled=True)
+node('PG', 'external system', '결제 대행 시스템 [1]', 2560, 0, 320, 80, filled=True)
+node('PUSH', 'external system', '앱 푸시 서버 [1]', 2560, 160, 320, 80, filled=True)
+
+# ---- 부하 분산기
+node('LB', 'device', '부하 분산기 [2] {Active-Standby, 가상 IP}', 160, 160, 560, 140)
+node('LB_ee', 'executionEnvironment', 'L4/L7 부하 분산 소프트웨어', 20, 60, 520, 60, parent='LB')
+
+# ---- 애플리케이션 노드
+app_node('QR', '조회 노드 [3] {16 vCPU, 2대 + 예비 1대}', '웹 애플리케이션 서버 (HTTP 수신)',
+         ['조회요청FC', '대여소조회', '관제현황조회', '이력조회', '현황조회', '장비상태데이터관리', '정산데이터관리'],
+         0, 400, 520)
+app_node('TX', '대여·반납 노드 [3] {16 vCPU, 1대 + 예비 2대, 모두 처리}', '웹 애플리케이션 서버 (HTTP·TCP 수신)',
+         ['앱요청FC', '장치통보FC', '반납처리', '대여처리', '예약처리', '이용자결제관리', '요금결제', '운영조치처리',
+          '복구스캐너', '잠금장치GW', '키오스크GW', '결제GW', '알림GW', '판정작업큐GW',
+          '거래데이터관리', '정산데이터관리', '장비상태데이터관리'],
+         600, 400, 560)
+app_node('AF', '후속 처리 노드 [6] {16 vCPU, 5대 + 예비 1대, 모두 처리}', '애플리케이션 런타임',
+         ['판정작업큐FC', '파손판정', '판정재확인', '정산결제', '요금결제', '재배치추천', '카메라GW', '키오스크GW',
+          '판정작업큐GW', '결제GW', '알림GW', '거래데이터관리', '정산데이터관리', '영상저장관리', '현황조회',
+          '장비상태데이터관리'],
+         1240, 400, 560)
+app_node('MON', '장비 감시 노드 [3] {16 vCPU, 2대 + 예비 1대, 구간 lease}', '애플리케이션 런타임',
+         ['장비상태조회', '장치상태GW', '알림GW', '장비상태데이터관리', '거래데이터관리'],
+         1880, 400, 560)
+
+# ---- 저장소·브로커·감시 (아래 줄)
+Y = 1200
+store_node('RP', '조회용 복제본 서버 [2] {비동기 복제}', 'DBMS', '거래 DB 복제본', 0, Y, 400)
+store_node('TDB', '거래 DB 서버 [3] {원본 1, 동기 대기 2}', 'DBMS', '거래 DB', 480, Y, 400)
+store_node('MQ', '브로커 노드 [3] {3대 중 2대 기록}', '메시지 브로커', '후속 작업 큐 (일반·재투입)', 960, Y, 400)
+store_node('SDB', '정산 DB 서버 [3] {원본 1, 동기 대기 2}', 'DBMS', '정산 DB', 1440, Y, 400)
+store_node('IMG', '영상 저장소 [1식] {3중 복제, 약 130TB}', '저장소 소프트웨어', '반납 영상 (30일)', 1920, Y, 400)
+store_node('EDB', '장비 상태 DB 서버 [2] {원본 1, 비동기 대기 1}', 'DBMS', '장비 상태 DB', 2400, Y, 480)
+node('DW', 'device', 'DB 감시 노드 [3] {다수결}', 960, 1520, 400, 200)
+node('DW_ee', 'executionEnvironment', '애플리케이션 런타임', 20, 60, 360, 120, parent='DW')
+artifact('DW_a0', 'DB감시자', 100, 60, 160, 'DW_ee')
+
+# ---- Comm. Path (번호는 본문 표와 같다)
+edge('UAPP', 'LB', 'C1 «HTTPS» * → 1', exit_=('0.5', '1'), entry=('0.2', '0'))
+edge('AAPP', 'LB', 'C2 «HTTPS» * → 1', exit_=('0.5', '1'), entry=('0.7', '0'))
+edge('DEV0', 'LB', 'C3 «TCP» * → 1', exit_=('0.5', '0'), entry=('1', '0.4'))
+edge('LB', 'QR', 'C4 «HTTP» 1 → 3', exit_=('0.2', '1'), entry=('0.5', '0'))
+edge('LB', 'TX', 'C5 «HTTP»·«TCP» 1 → 3', exit_=('0.8', '1'), entry=('0.5', '0'))
+edge('TX', 'DEV', 'C6 «TCP» 3 → *', exit_=('0.8', '0'), entry=('0.25', '1'))
+edge('AF', 'DEV', 'C7 «TCP» 6 → *', exit_=('0.5', '0'), entry=('0.5', '1'))
+edge('MON', 'DEV', 'C8 «TCP» 3 → *', exit_=('0.5', '0'), entry=('0.8', '1'))
+edge('TX', 'PG', 'C9 «HTTPS» 3 → 1', exit_=('0.96', '0'), entry=('0.2', '1'), pts=[(1137, 340), (2624, 340)])
+edge('AF', 'PG', 'C9 «HTTPS» 6 → 1', exit_=('0.9', '0'), entry=('0.4', '1'), pts=[(1744, 340), (2688, 340)])
+edge('TX', 'PUSH', 'C10 «HTTPS» 3 → 1', exit_=('0.99', '0'), entry=('0.3', '1'), pts=[(1154, 360), (2656, 360)])
+edge('AF', 'PUSH', 'C10 «HTTPS» 6 → 1', exit_=('0.95', '0'), entry=('0.55', '1'), pts=[(1772, 360), (2736, 360)])
+edge('MON', 'PUSH', 'C10 «HTTPS» 3 → 1', exit_=('0.9', '0'), entry=('0.8', '1'), pts=[(2384, 360), (2816, 360)])
+edge('TX', 'MQ', 'C11 «AMQP» 3 → 3', exit_=('0.8', '1'), entry=('0.2', '0'))
+edge('AF', 'MQ', 'C11 «AMQP» 6 → 3', exit_=('0.1', '1'), entry=('0.8', '0'))
+edge('TX', 'TDB', 'C12 «SQL» 3 → 1', exit_=('0.2', '1'), entry=('0.5', '0'))
+edge('AF', 'TDB', 'C12 «SQL» 6 → 1', exit_=('0.3', '1'), entry=('0.8', '0'))
+edge('MON', 'TDB', 'C12 «SQL» 3 → 1', exit_=('0.1', '1'), entry=('0.75', '0'), pts=[(1936, 1160), (780, 1160)])
+edge('TX', 'SDB', 'C13 «SQL» 3 → 1', exit_=('0.6', '1'), entry=('0.2', '0'))
+edge('AF', 'SDB', 'C13 «SQL» 6 → 1', exit_=('0.5', '1'), entry=('0.5', '0'))
+edge('QR', 'SDB', 'C13 «SQL» 3 → 1', exit_=('0.9', '1'), entry=('0.1', '0'), pts=[(468, 1100), (1480, 1100)])
+edge('TX', 'EDB', 'C14 «SQL» 3 → 1', exit_=('0.4', '1'), entry=('0.1', '0'))
+edge('AF', 'EDB', 'C14 «SQL» 6 → 1', exit_=('0.9', '1'), entry=('0.3', '0'))
+edge('MON', 'EDB', 'C14 «SQL» 3 → 1', exit_=('0.8', '1'), entry=('0.6', '0'))
+edge('QR', 'EDB', 'C14 «SQL» 3 → 1', exit_=('0.7', '1'), entry=('0.9', '0'), pts=[(364, 1120), (2832, 1120)])
+edge('QR', 'RP', 'C15 «SQL» 3 → 2', exit_=('0.3', '1'), entry=('0.5', '0'))
+edge('AF', 'RP', 'C15 «SQL» 6 → 2', exit_=('0.2', '1'), entry=('0.8', '0'))
+edge('AF', 'IMG', 'C16 «HTTPS» 6 → 1', exit_=('0.7', '1'), entry=('0.5', '0'))
+edge('TDB', 'RP', 'C17 비동기 복제', dashed=True, exit_=('0', '0.6'), entry=('1', '0.6'))
+edge('DW', 'TDB', 'C18 «TCP» 3 → 3', dashed=True, exit_=('0', '0.5'), entry=('0.5', '1'))
+edge('DW', 'SDB', 'C18 «TCP» 3 → 3', dashed=True, exit_=('1', '0.5'), entry=('0.5', '1'))
+
+if __name__ == '__main__':
+    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'draw_io', 'ch5_deployment.drawio')
+    xml = ('<mxfile host="gen_ch5_deployment"><diagram name="ch5_deployment" id="d1"><mxGraphModel dx="1200" dy="800" '
+           'grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" '
+           'math="0" shadow="0"><root><mxCell id="0"/><mxCell id="1" parent="0"/>%s</root></mxGraphModel>'
+           '</diagram></mxfile>\n' % ''.join(cells))
+    with open(out, 'w', encoding='utf-8') as f:
+        f.write(xml)
+    print('saved', os.path.normpath(out), len(cells))

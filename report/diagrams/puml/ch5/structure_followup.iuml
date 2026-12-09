@@ -1,0 +1,224 @@
+' 후속 처리 노드 Structure View 본문. $STRICT = 1이면 Port와 통신 stereotype을 그린다.
+skinparam componentStyle uml2
+skinparam defaultFontName "Malgun Gothic"
+skinparam shadowing false
+skinparam linetype ortho
+skinparam nodesep 30
+skinparam ranksep 70
+skinparam packageStyle rectangle
+
+component "후속 작업 큐\n(브로커 노드)" as EXT_MQIN <<external>>
+component "결제처리Timer" as TM_ST <<timer>>
+component "재배치추천Timer" as TM_RB <<timer>>
+
+package "presentation" as L1 {
+!if ($STRICT == 1)
+  component "판정작업큐FC" as FC_MQ {
+    portin "pQueue «AMQP»" as FC_MQ_P
+  }
+!else
+  component "판정작업큐FC" as FC_MQ
+!endif
+}
+
+package "business logic" as L2 {
+  component "파손판정" as BL_DM
+  component "판정재확인" as BL_RQ
+  component "정산결제" as BL_ST
+  component "요금결제" as BL_PAY
+  component "재배치추천" as BL_RB
+  () "I판정실행" as I_DM
+  () "I정산주기" as I_ST
+  () "I요금결제" as I_PAY
+  () "I추천주기" as I_RB
+}
+
+package "system access" as L3 {
+!if ($STRICT == 1)
+  component "카메라GW" as GW_CM {
+    portin " " as GW_CM_I
+    portout "pCamera «TCP»" as GW_CM_P
+  }
+  component "키오스크GW" as GW_KS {
+    portin " " as GW_KS_I
+    portout "pKiosk «TCP»" as GW_KS_P
+  }
+  component "판정작업큐GW" as GW_MQ {
+    portin " " as GW_MQ_I
+    portout "pQueue «AMQP»" as GW_MQ_P
+  }
+  component "알림GW" as GW_PUSH {
+    portin " " as GW_PUSH_I
+    portout "pPush «HTTPS»" as GW_PUSH_P
+  }
+  component "결제GW" as GW_PG {
+    portin " " as GW_PG_I
+    portout "pPG «HTTPS»" as GW_PG_P
+  }
+!else
+  component "카메라GW" as GW_CM
+  component "키오스크GW" as GW_KS
+  component "판정작업큐GW" as GW_MQ
+  component "알림GW" as GW_PUSH
+  component "결제GW" as GW_PG
+!endif
+  () "I촬영" as I_CM
+  () "I표시" as I_KS
+  () "I판정작업등록" as I_MQ
+  () "I알림발송" as I_PUSH
+  () "I결제대행" as I_PG
+}
+
+package "data access" as L4 {
+!if ($STRICT == 1)
+  component "영상저장관리" as DA_IMG {
+    portin " " as DA_IMG_I
+    portout "pImage «HTTPS»" as DA_IMG_P
+  }
+  component "거래데이터관리" as DA_TX {
+    portin " " as DA_TX_I
+    portout "pTxDB «SQL»" as DA_TX_P
+  }
+  component "현황조회" as DA_RP {
+    portin " " as DA_RP_I
+    portout "pReplica «SQL»" as DA_RP_P
+  }
+  component "정산데이터관리" as DA_ST {
+    portin " " as DA_ST_I
+    portout "pStDB «SQL»" as DA_ST_P
+  }
+  component "장비상태데이터관리" as DA_EQ {
+    portin " " as DA_EQ_I
+    portout "pEqDB «SQL»" as DA_EQ_P
+  }
+!else
+  component "영상저장관리" as DA_IMG
+  component "거래데이터관리" as DA_TX
+  component "현황조회" as DA_RP
+  component "정산데이터관리" as DA_ST
+  component "장비상태데이터관리" as DA_EQ
+!endif
+  () "I영상기록" as I_IMG
+  () "I판정결과기록" as I_TXJ
+  () "I대여제한기록" as I_TXL
+  () "I정산대상읽기" as I_RPS
+  () "I현황읽기" as I_RPC
+  () "I정산기록" as I_STS
+  () "I결제기록" as I_STP
+  () "I결제토큰" as I_STT
+  () "I재배치추천기록" as I_EQB
+}
+
+component "거치대카메라" as EXT_CM <<external>>
+component "키오스크" as EXT_KS <<external>>
+component "후속 작업 큐\n(브로커 노드) " as EXT_MQ <<external>>
+component "앱 푸시 서버" as EXT_PUSH <<external>>
+component "결제 대행 시스템" as EXT_PG <<external>>
+component "영상 저장소" as EXT_IMG <<external>>
+component "거래 DB" as EXT_TXDB <<external>>
+component "조회용 복제본" as EXT_RPDB <<external>>
+component "정산 DB" as EXT_STDB <<external>>
+component "장비 상태 DB" as EXT_EQDB <<external>>
+
+' ---- presentation
+!if ($STRICT == 1)
+EXT_MQIN -down- FC_MQ_P
+!else
+EXT_MQIN -down- FC_MQ
+!endif
+FC_MQ -down-( I_DM
+TM_ST -down-> I_ST
+TM_RB -down-> I_RB
+
+' ---- business logic 제공·요구
+BL_DM -up- I_DM
+BL_ST -up- I_ST
+BL_PAY -up- I_PAY
+BL_RB -up- I_RB
+BL_ST -down-( I_PAY
+
+' ---- system access
+!if ($STRICT == 1)
+GW_CM_I -up- I_CM
+GW_KS_I -up- I_KS
+GW_MQ_I -up- I_MQ
+GW_PUSH_I -up- I_PUSH
+GW_PG_I -up- I_PG
+!else
+GW_CM -up- I_CM
+GW_KS -up- I_KS
+GW_MQ -up- I_MQ
+GW_PUSH -up- I_PUSH
+GW_PG -up- I_PG
+!endif
+BL_DM -down-( I_CM
+BL_DM -down-( I_KS
+BL_DM -down-( I_PUSH
+BL_RQ -down-( I_MQ
+BL_PAY -down-( I_PG
+BL_PAY -down-( I_PUSH
+BL_RB -down-( I_PUSH
+
+' ---- data access
+!if ($STRICT == 1)
+DA_IMG_I -up- I_IMG
+DA_TX_I -up- I_TXJ
+DA_TX_I -up- I_TXL
+DA_RP_I -up- I_RPS
+DA_RP_I -up- I_RPC
+DA_ST_I -up- I_STS
+DA_ST_I -up- I_STP
+DA_ST_I -up- I_STT
+DA_EQ_I -up- I_EQB
+!else
+DA_IMG -up- I_IMG
+DA_TX -up- I_TXJ
+DA_TX -up- I_TXL
+DA_RP -up- I_RPS
+DA_RP -up- I_RPC
+DA_ST -up- I_STS
+DA_ST -up- I_STP
+DA_ST -up- I_STT
+DA_EQ -up- I_EQB
+!endif
+BL_DM -down-( I_IMG
+BL_DM -down-( I_TXJ
+BL_RQ -down-( I_TXJ
+BL_ST -down-( I_RPS
+BL_ST -down-( I_STS
+BL_ST -down-( I_TXL
+BL_PAY -down-( I_STP
+BL_PAY -down-( I_STT
+BL_RB -down-( I_RPC
+BL_RB -down-( I_EQB
+
+' 배치 순서 힌트
+BL_DM -[hidden]right- BL_RQ
+BL_RQ -[hidden]right- BL_ST
+BL_ST -[hidden]right- BL_RB
+L4 -[hidden]right- L3
+
+' ---- 노드 밖
+!if ($STRICT == 1)
+GW_CM_P -down- EXT_CM
+GW_KS_P -down- EXT_KS
+GW_MQ_P -down- EXT_MQ
+GW_PUSH_P -down- EXT_PUSH
+GW_PG_P -down- EXT_PG
+DA_IMG_P -down- EXT_IMG
+DA_TX_P -down- EXT_TXDB
+DA_RP_P -down- EXT_RPDB
+DA_ST_P -down- EXT_STDB
+DA_EQ_P -down- EXT_EQDB
+!else
+GW_CM -down- EXT_CM
+GW_KS -down- EXT_KS
+GW_MQ -down- EXT_MQ
+GW_PUSH -down- EXT_PUSH
+GW_PG -down- EXT_PG
+DA_IMG -down- EXT_IMG
+DA_TX -down- EXT_TXDB
+DA_RP -down- EXT_RPDB
+DA_ST -down- EXT_STDB
+DA_EQ -down- EXT_EQDB
+!endif

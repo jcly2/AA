@@ -1,0 +1,74 @@
+@startuml
+skinparam defaultFontName "Malgun Gothic"
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+hide empty members
+skinparam nodesep 30
+skinparam ranksep 30
+title presentation·business logic (후속 처리·장비 감시·조회 노드)
+interface "I판정실행" as IF0 <<interface>> {
+  .. 제공: 파손판정 ..
+  +판정실행(판정작업ID, 대여ID, 자전거ID, 거치대ID): 처리결과
+}
+interface "I정산주기" as IF1 <<interface>> {
+  .. 제공: 정산결제 ..
+  +정산주기실행(주기시각): void
+}
+interface "I추천주기" as IF2 <<interface>> {
+  .. 제공: 재배치추천 ..
+  +추천주기실행(주기시각): void
+}
+interface "I점검주기" as IF3 <<interface>> {
+  .. 제공: 장비상태조회 ..
+  +점검주기실행(주기시각): void
+}
+interface "I조회결과" as IF4 <<interface>> {
+  .. 제공: 장비상태조회 ..
+  +상태응답통보(장치ID, 상태응답, 응답시각): void
+  +시간초과통보(장치ID, 조회시각): void
+}
+interface "I재조회등록" as IF5 <<interface>> {
+  .. 제공: 재조회큐 (장비상태조회 내부) ..
+  +재조회등록(장치ID, 간격, 횟수): void
+  +재조회해제(장치ID): void
+}
+interface "I이용자앱조회" as IF6 <<interface>> {
+  .. 제공: 조회요청FC ..
+  +주변대여소조회(위치, 반경): 대여소목록
+  +이용이력조회(이용자ID, 기간): 이용이력
+}
+interface "I관리자앱조회" as IF7 <<interface>> {
+  .. 제공: 조회요청FC ..
+  +대여소현황조회(관리자ID, 범위): 대여소현황
+  +장비고장조회(관리자ID, 범위): 고장목록
+  +재배치추천조회(관리자ID, 범위): 추천목록
+  +확인필요목록조회(관리자ID, 범위): 확인필요목록
+  +정비대상조회(정비담당자ID, 범위): 정비대상목록
+  +이용결제이력조회(상담원ID, 이용자ID, 기간): 이용결제이력
+}
+interface "I대여소조회" as IF8 <<interface>> {
+  .. 제공: 대여소조회 ..
+  +주변대여소조회(위치, 반경): 대여소목록
+}
+interface "I관제현황" as IF9 <<interface>> {
+  .. 제공: 관제현황조회 ..
+  +대여소현황조회(범위): 대여소현황
+  +장비고장조회(범위): 고장목록
+  +재배치추천조회(범위): 추천목록
+  +확인필요목록조회(범위): 확인필요목록
+  +정비대상조회(범위): 정비대상목록
+}
+interface "I이력조회" as IF10 <<interface>> {
+  .. 제공: 이력조회 ..
+  +이용이력조회(이용자ID, 기간): 이용이력
+  +이용결제이력조회(이용자ID, 기간): 이용결제이력
+}
+IF0 -[hidden]down- IF3
+IF1 -[hidden]down- IF4
+IF2 -[hidden]down- IF5
+IF3 -[hidden]down- IF6
+IF4 -[hidden]down- IF7
+IF5 -[hidden]down- IF8
+IF6 -[hidden]down- IF9
+IF7 -[hidden]down- IF10
+@enduml

@@ -1,0 +1,4 @@
+@startuml
+!$STRICT = 1
+!include structure_rental.iuml
+@enduml

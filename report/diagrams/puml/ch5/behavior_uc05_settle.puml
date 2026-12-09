@@ -1,0 +1,96 @@
+@startuml
+skinparam defaultFontName "Malgun Gothic"
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 260
+hide footbox
+title sd UC-05 요금 정산·결제 후속 처리 (기본 흐름, A1~A5, E1~E4)
+
+participant ":결제처리Timer" as TM <<timer>>
+box ":후속 처리 노드" #F7F7F7
+  participant "st: 정산결제" as ST
+  participant "rp: 현황조회" as RP
+  participant "sd: 정산데이터관리" as SD
+  participant "td: 거래데이터관리" as TD
+  participant "py: 요금결제" as PY
+  participant "pg: 결제GW" as PGW
+  participant "ng: 알림GW" as NG
+end box
+participant ":결제대행시스템" as PG <<external>>
+participant ":앱푸시서버" as PUSH <<external>>
+
+TM -> ST : 정산주기실행(주기시각)
+activate ST
+opt 이 노드가 등록 lease를 가짐 (노드 1대)
+  ST -> RP : 확정대여읽기(시작시각, 끝시각)
+  note right of RP : 시작시각 = 직전 읽기 시각 - 10분 (겹쳐 읽기)
+  RP --> ST : 대여목록
+  ST -> SD : 정산대상등록(대여목록)
+  note right of SD : 대여 ID 고유 키로 중복 등록을 막는다
+  ST -> RP : 귀책취소예약읽기(시작시각, 끝시각)
+  RP --> ST : 예약목록 (UC-03 A2로 취소된 예약)
+  ST -> SD : 환불대기등록(예약목록)
+end
+
+loop 가져갈 대상이 남아 있고 주기 안 (E4: 남으면 다음 주기에 먼저)
+  ST -> SD : 대상가져가기(노드ID, 100, 30초)
+  note right of SD : lease가 지난 행을 먼저, 그다음 오래된 순.\n한 행은 한 노드만 가져간다 (소유 노드 ID, 버전)
+  SD --> ST : 처리대상목록
+  loop 대상마다 (노드당 초당 50건 이하)
+    alt "정산 대기" 대여 (기본 흐름)
+      ST -> ST : 이용 요금 계산(요금 정책 버전, 예약 수수료 차감)
+      alt E3: 계산할 수 없음
+        ST -> SD : 정산보류(대여ID, 버전, 사유)
+      else 계산됨
+        ref over ST, PY, PGW, PG : UC-04 요금 결제 (그림 5-17)\nst → py: 결제(요청ID, 대여ID, 이용자ID, 금액, "이용 요금"): 결제결과
+        ST -> SD : 정산결과반영(대여ID, 버전, 결제결과)
+        note right of SD : 승인·0원 → "정산 완료", 실패 → "미결제 전환",\n결과 불명 → "결제 확인 중" (버전 불일치면 거부)
+      end
+    else A1·A2: "결제 확인 중" 결제
+      ST -> PY : 결제결과확인(결제기록ID)
+      activate PY
+      PY -> PGW : 거래결과조회(거래고유번호)
+      PGW -> PG : 거래 결과 조회(거래 고유번호)
+      PG --> PGW : 거래 결과
+      PGW --> PY : 거래결과
+      PY -> SD : 결제결과반영(결제기록ID, 결과)
+      note right of SD : 승인 / 실패(이용 요금은 미결제 등록) /\n"거래 없음"은 유예 30분까지 유지 (A2).\nE1: 24시간이 지나면 "수기 확인 대상"
+      opt 실패로 확정된 이용 요금
+        PY -> NG : 알림발송요청(이용자, "결제 실패", 결제기록ID)
+        NG -> PUSH : 알림 발송 요청(이용자, 결제 실패)
+      end
+      PY --> ST : 결제결과
+      deactivate PY
+      ST -> SD : 정산결과반영(대여ID, 버전, 결제결과)
+    else A4: "환불 대기" 취소 기록
+      ST -> PY : 환불(취소기록ID)
+      activate PY
+      PY -> SD : 취소요청전환(취소기록ID)
+      SD --> PY : 취소기록(취소 거래 ID, "취소 요청")
+      PY -> PGW : 결제취소요청(원거래고유번호, 취소거래ID, 취소금액)
+      PGW -> PG : 결제 취소 요청(원거래 고유번호, 취소 거래 ID, 취소 금액)
+      alt 10초 안에 응답
+        PG --> PGW : 취소 결과(완료)
+        PGW --> PY : 취소결과
+        PY -> SD : 취소결과반영(취소기록ID, "취소 완료")
+        PY -> NG : 알림발송요청(이용자, "환불 완료", 취소기록ID)
+        NG -> PUSH : 알림 발송 요청(이용자, 환불 완료)
+      else E2: 응답 없음
+        PY -> SD : 취소결과반영(취소기록ID, "취소 확인 중")
+      end
+      PY --> ST : 취소결과
+      deactivate PY
+    else A5: "취소 확인 중" 취소 기록
+      ST -> PY : 환불결과확인(취소기록ID)
+      note right of PY : 같은 취소 거래 ID로 거래결과조회만 한다.\n새 취소 거래 ID로 다시 요청하지 않는다
+      PY --> ST : 취소결과
+    end
+    opt 미결제가 생기거나 "결제 확인 중"이 2건 이상·24시간 초과, 또는 그 조건이 풀림
+      ST -> TD : 대여제한갱신(이용자ID, 사유, 설정여부)
+    end
+  end
+end
+deactivate ST
+note over ST, SD : 노드가 멈추면 가져간 행은 lease(30초) 만료 뒤 다른 노드가 넘겨받는다.\n"승인 요청"인 건은 같은 거래 고유번호로 결과 조회만 한다 (QA-03)
+@enduml

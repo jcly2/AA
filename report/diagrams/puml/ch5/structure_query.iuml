@@ -1,0 +1,99 @@
+' 조회 노드 Structure View 본문. $STRICT = 1이면 Port와 통신 stereotype을 그린다.
+skinparam componentStyle uml2
+skinparam defaultFontName "Malgun Gothic"
+skinparam shadowing false
+skinparam linetype ortho
+skinparam nodesep 40
+skinparam ranksep 70
+skinparam packageStyle rectangle
+
+component "이용자 앱" as EXT_UAPP <<external>>
+component "관리자 앱" as EXT_AAPP <<external>>
+
+package "presentation" as L1 {
+!if ($STRICT == 1)
+  component "조회요청FC" as FC_Q {
+    portin "pApp «HTTP»" as FC_Q_P
+  }
+!else
+  component "조회요청FC" as FC_Q
+!endif
+  () "I이용자앱조회" as I_UQ
+  () "I관리자앱조회" as I_AQ
+}
+
+package "business logic" as L2 {
+  component "대여소조회" as BL_SQ
+  component "관제현황조회" as BL_CQ
+  component "이력조회" as BL_HQ
+  () "I대여소조회" as I_SQ
+  () "I관제현황" as I_CQ
+  () "I이력조회" as I_HQ
+}
+
+package "data access" as L4 {
+!if ($STRICT == 1)
+  component "현황조회" as DA_RP {
+    portin " " as DA_RP_I
+    portout "pReplica «SQL»" as DA_RP_P
+  }
+  component "장비상태데이터관리" as DA_EQ {
+    portin " " as DA_EQ_I
+    portout "pEqDB «SQL»" as DA_EQ_P
+  }
+  component "정산데이터관리" as DA_ST {
+    portin " " as DA_ST_I
+    portout "pStDB «SQL»" as DA_ST_P
+  }
+!else
+  component "현황조회" as DA_RP
+  component "장비상태데이터관리" as DA_EQ
+  component "정산데이터관리" as DA_ST
+!endif
+  () "I현황읽기" as I_RPC
+  () "I이력읽기" as I_RPH
+  () "I장비현황읽기" as I_EQV
+  () "I결제이력읽기" as I_STH
+}
+
+component "조회용 복제본" as EXT_RPDB <<external>>
+component "장비 상태 DB" as EXT_EQDB <<external>>
+component "정산 DB" as EXT_STDB <<external>>
+
+!if ($STRICT == 1)
+FC_Q_P -up- I_UQ
+FC_Q_P -up- I_AQ
+DA_RP_I -up- I_RPC
+DA_RP_I -up- I_RPH
+DA_EQ_I -up- I_EQV
+DA_ST_I -up- I_STH
+DA_RP_P -down- EXT_RPDB
+DA_EQ_P -down- EXT_EQDB
+DA_ST_P -down- EXT_STDB
+!else
+FC_Q -up- I_UQ
+FC_Q -up- I_AQ
+DA_RP -up- I_RPC
+DA_RP -up- I_RPH
+DA_EQ -up- I_EQV
+DA_ST -up- I_STH
+DA_RP -down- EXT_RPDB
+DA_EQ -down- EXT_EQDB
+DA_ST -down- EXT_STDB
+!endif
+EXT_UAPP -down-( I_UQ
+EXT_AAPP -down-( I_AQ
+
+BL_SQ -up- I_SQ
+BL_CQ -up- I_CQ
+BL_HQ -up- I_HQ
+FC_Q -down-( I_SQ
+FC_Q -down-( I_CQ
+FC_Q -down-( I_HQ
+
+BL_SQ -down-( I_RPC
+BL_CQ -down-( I_RPC
+BL_CQ -down-( I_EQV
+BL_CQ -down-( I_STH
+BL_HQ -down-( I_RPH
+BL_HQ -down-( I_STH

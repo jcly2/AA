@@ -1,0 +1,126 @@
+' 장비 감시 노드 Structure View 본문. $STRICT = 1이면 Port와 통신 stereotype을 그린다.
+skinparam componentStyle uml2
+skinparam defaultFontName "Malgun Gothic"
+skinparam shadowing false
+skinparam linetype ortho
+skinparam nodesep 40
+skinparam ranksep 60
+skinparam packageStyle rectangle
+
+component "장비점검Timer" as TM <<timer>>
+
+package "business logic" as L2 {
+  component "장비상태조회" as BL_HC {
+!if ($STRICT == 1)
+    portin "pTimer" as BL_HC_T
+    portin "pResult" as BL_HC_R
+    portout "pQuery" as BL_HC_Q
+    portout "pRecord" as BL_HC_D
+!endif
+    component "주기스케줄러\n(200초에 구간 장치 배치,\n구간 lease)" as SC
+    component "재조회큐\n(의심·복구 확인 30초,\n복구 감시 60초)" as RQ
+    component "고장판정\n(고장 응답 / 연속 3회 무응답,\n서비스 조정·알림 마무리)" as JD
+    () "I재조회등록" as I_RQ
+    JD -right-( I_RQ
+    I_RQ -right- RQ
+  }
+  () "I점검주기" as I_HC
+  () "I조회결과" as I_RES
+}
+
+package "system access" as L3 {
+!if ($STRICT == 1)
+  component "장치상태GW" as GW_DS {
+    portin " " as GW_DS_I
+    portout "pDevice «TCP»" as GW_DS_P
+    portout "pCallback" as GW_DS_C
+  }
+  component "알림GW" as GW_PUSH {
+    portin " " as GW_PUSH_I
+    portout "pPush «HTTPS»" as GW_PUSH_P
+  }
+!else
+  component "장치상태GW" as GW_DS
+  component "알림GW" as GW_PUSH
+!endif
+  () "I장치상태" as I_DS
+  () "I알림발송" as I_PUSH
+}
+
+package "data access" as L4 {
+!if ($STRICT == 1)
+  component "장비상태데이터관리" as DA_EQ {
+    portin " " as DA_EQ_I
+    portout "pEqDB «SQL»" as DA_EQ_P
+  }
+  component "거래데이터관리" as DA_TX {
+    portin " " as DA_TX_I
+    portout "pTxDB «SQL»" as DA_TX_P
+  }
+!else
+  component "장비상태데이터관리" as DA_EQ
+  component "거래데이터관리" as DA_TX
+!endif
+  () "I장비상태기록" as I_EQS
+  () "I거치대서비스기록" as I_TXS
+}
+
+component "인식리더기" as EXT_RDR <<external>>
+component "잠금장치" as EXT_LK <<external>>
+component "키오스크" as EXT_KS <<external>>
+component "거치대카메라" as EXT_CM <<external>>
+component "앱 푸시 서버" as EXT_PUSH <<external>>
+component "장비 상태 DB" as EXT_EQDB <<external>>
+component "거래 DB" as EXT_TXDB <<external>>
+
+TM -down-> I_HC
+!if ($STRICT == 1)
+BL_HC_T -up- I_HC
+BL_HC_T -down- SC
+BL_HC_R -up- I_RES
+BL_HC_R -down- JD
+SC -down- BL_HC_Q
+RQ -down- BL_HC_Q
+JD -down- BL_HC_D
+SC -down- BL_HC_D
+RQ -down- BL_HC_D
+BL_HC_Q -down-( I_DS
+BL_HC_D -down-( I_EQS
+BL_HC_D -down-( I_TXS
+BL_HC_D -down-( I_PUSH
+GW_DS_I -up- I_DS
+GW_DS_C -up-( I_RES
+GW_PUSH_I -up- I_PUSH
+DA_EQ_I -up- I_EQS
+DA_TX_I -up- I_TXS
+GW_DS_P -down- EXT_RDR
+GW_DS_P -down- EXT_LK
+GW_DS_P -down- EXT_KS
+GW_DS_P -down- EXT_CM
+GW_PUSH_P -down- EXT_PUSH
+DA_EQ_P -down- EXT_EQDB
+DA_TX_P -down- EXT_TXDB
+!else
+BL_HC -up- I_HC
+BL_HC -up- I_RES
+SC -down-( I_DS
+RQ -down-( I_DS
+JD -down-( I_EQS
+SC -down-( I_EQS
+RQ -down-( I_EQS
+JD -down-( I_TXS
+JD -down-( I_PUSH
+GW_DS -up- I_DS
+GW_DS -up-( I_RES
+GW_PUSH -up- I_PUSH
+DA_EQ -up- I_EQS
+DA_TX -up- I_TXS
+GW_DS -down- EXT_RDR
+GW_DS -down- EXT_LK
+GW_DS -down- EXT_KS
+GW_DS -down- EXT_CM
+GW_PUSH -down- EXT_PUSH
+DA_EQ -down- EXT_EQDB
+DA_TX -down- EXT_TXDB
+!endif
+L3 -[hidden]right- L4

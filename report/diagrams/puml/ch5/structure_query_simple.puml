@@ -1,0 +1,4 @@
+@startuml
+!$STRICT = 0
+!include structure_query.iuml
+@enduml

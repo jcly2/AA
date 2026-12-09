@@ -137,11 +137,14 @@ def bbox_of_numbers(d):
 
 
 def first_rect(seg):
-    m = re.search(r'<rect[^>]*?height="(' + NUM + r')"[^>]*?width="(' + NUM + r')" x="(' + NUM + r')" y="(' + NUM + r')"', seg)
+    # 속성 순서는 PlantUML 버전마다 다르다(height·width·x·y 또는 x·y·width·height)
+    m = re.search(r'<rect\b([^>]*)>', seg)
     if not m:
         return None
-    h, w, x, y = map(float, m.groups())
-    return x, y, w, h
+    attrs = dict(re.findall(r'(\w+)="(' + NUM + r')"', m.group(1)))
+    if not all(k in attrs for k in ('x', 'y', 'width', 'height')):
+        return None
+    return tuple(float(attrs[k]) for k in ('x', 'y', 'width', 'height'))
 
 
 def path_points(d):
