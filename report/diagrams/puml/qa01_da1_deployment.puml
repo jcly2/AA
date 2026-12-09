@@ -16,47 +16,65 @@ node "이용자 단말" as APPD <<device>> {
   artifact "이용자앱" as APP
 }
 
-node "대여·반납 노드 [1] {16 vCPU}" as N_TX <<executionEnvironment>> {
-  artifact "반납처리" as A_RT
-  artifact "대여처리" as A_RN
-  artifact "예약처리" as A_RV
-  artifact "거래데이터관리" as A_TX_TD
-  artifact "정산데이터관리" as A_TX_SD
+node "대여·반납 노드 [1] {16 vCPU}" as N_TX <<device>> {
+  node "애플리케이션 런타임" as N_TX_EE <<executionEnvironment>> {
+    artifact "반납처리" as A_RT
+    artifact "대여처리" as A_RN
+    artifact "예약처리" as A_RV
+    artifact "거래데이터관리" as A_TX_TD
+    artifact "정산데이터관리" as A_TX_SD
+  }
 }
-node "후속 처리 노드 [5] {16 vCPU}" as N_AF <<executionEnvironment>> {
-  artifact "파손판정" as A_DM
-  artifact "정산결제" as A_ST
-  artifact "거래데이터관리" as A_AF_TD
-  artifact "정산데이터관리" as A_AF_SD
-  artifact "영상저장관리" as A_AF_VD
-  artifact "현황조회" as A_AF_RDA
+node "후속 처리 노드 [5] {16 vCPU}" as N_AF <<device>> {
+  node "애플리케이션 런타임" as N_AF_EE <<executionEnvironment>> {
+    artifact "파손판정" as A_DM
+    artifact "정산결제" as A_ST
+    artifact "거래데이터관리" as A_AF_TD
+    artifact "정산데이터관리" as A_AF_SD
+    artifact "영상저장관리" as A_AF_VD
+    artifact "현황조회" as A_AF_RDA
+  }
 }
-node "장비 감시 노드 [5] {16 vCPU}" as N_MON <<executionEnvironment>> {
-  artifact "장비상태조회" as A_HC
-  artifact "거래데이터관리" as A_MON_TD
-  artifact "장비상태데이터관리" as A_MON_ED
+node "장비 감시 노드 [5] {16 vCPU}" as N_MON <<device>> {
+  node "애플리케이션 런타임" as N_MON_EE <<executionEnvironment>> {
+    artifact "장비상태조회" as A_HC
+    artifact "거래데이터관리" as A_MON_TD
+    artifact "장비상태데이터관리" as A_MON_ED
+  }
 }
-node "조회 노드 [2] {16 vCPU}" as N_QR <<executionEnvironment>> {
-  artifact "대여소조회" as A_SQ
-  artifact "현황조회" as A_QR_RDA
+node "조회 노드 [2] {16 vCPU}" as N_QR <<device>> {
+  node "애플리케이션 런타임" as N_QR_EE <<executionEnvironment>> {
+    artifact "대여소조회" as A_SQ
+    artifact "현황조회" as A_QR_RDA
+  }
 }
 
-node "판정작업전달\n(QA-05에서 결정)" as N_MQ <<executionEnvironment>>
+node "판정작업전달\n(QA-05에서 결정)" as N_MQ <<device>>
 
 node "거래 DB 서버" as D_TX <<device>> {
-  database "거래 DB" as TDB
+  node "DBMS" as D_TX_EE <<executionEnvironment>> {
+    database "거래 DB" as TDB
+  }
 }
 node "조회용 복제본 서버 [2]" as D_RP <<device>> {
-  database "거래 DB 복제본" as RDB
+  node "DBMS" as D_RP_EE <<executionEnvironment>> {
+    database "거래 DB 복제본" as RDB
+  }
 }
 node "장비 상태 DB 서버" as D_ED <<device>> {
-  database "장비 상태 DB" as EDB
+  node "DBMS" as D_ED_EE <<executionEnvironment>> {
+    database "장비 상태 DB" as EDB
+  }
 }
 node "정산 DB 서버" as D_SD <<device>> {
-  database "정산 DB" as SDB
+  node "DBMS" as D_SD_EE <<executionEnvironment>> {
+    database "정산 DB" as SDB
+  }
 }
 node "영상 저장소" as D_IMG <<device>> {
-  database "반납 영상" as IMG
+  node "저장소 소프트웨어" as D_IMG_EE <<executionEnvironment>> {
+    database "반납 영상" as IMG
+  }
 }
 
 ' Inside each node: application artifacts in the left column, data access artifacts
