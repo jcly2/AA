@@ -550,10 +550,49 @@ QA-03은 결제 대행 시스템이 피크 10분 동안 승인 요청의 5%에 1
 **Design Goal**: 결제 대행 시스템의 응답 지연과 정산 노드 장애가 겹쳐도 대여 1건에 승인 거래가 1건 이하로 남고, 확정된 모든 대여가 정산 대상에 빠짐없이 한 번 등록되며, 피크 주기 처리량(1분에 약 6,000건)을 유지해 반납 확정 뒤 5분 안에 승인을 요청한다. 이때 반납 확정 경로(QA-01)와 거래 DB에는 영향을 주지 않는다.
 
 ## Design Approach List (각 Approach 별 2 페이지 이내)
+**대안 도출 1단계: 가용성 전술을 Design Goal로 거르기** (QA-03 품질 속성: Reliability – Fault Tolerance. ①②③은 위 걸림돌: ① 노드 장애 중 결제, ② 저장소 사이 정합, ③ 지연의 전파)
+
+| 분류 | 전술 | 판단 | 이유 |
+| --- | --- | --- | --- |
+| Fault Detection | Ping/Echo | 제외 | 정산 노드의 생존은 Heartbeat나 lease 만료로 알 수 있다. 결제 대행 시스템에 확인 요청을 보내면 허용량(초당 500건)을 쓴다 |
+| | Heartbeat | **채택** | 등록 lease를 3초마다 갱신한다(공통). 마스터와 작업자, 마스터와 대기 노드 사이 생존 신호(DA #2)(①) |
+| | Time stamp | **채택** (공통) | 처리 행 버전으로, lease를 넘긴 노드의 늦은 결과 반영을 거부한다(①) |
+| | Condition monitoring | 보조 | 시간 초과 비율과 1시간 넘게 남은 결과 불명 건수를 경보로만 쓴다(위험 표) |
+| | Exception detection | **채택** | Timeout: 승인 응답 10초 시간 초과로 결과 불명을 판정한다(공통). 처리 행 lease 30초가 끝나면 소유 노드가 멈춘 것으로 본다(DA #1)(①③) |
+| | Self-test | 제외 | 멈춘 노드는 시험 결과를 보내지 못하고, 결제 대행 시스템은 외부라 시험할 수 없다 |
+| | Sanity checking | 제외 | Stimulus는 응답 지연·무응답이지, 잘못된 결과 값이 아니다 |
+| | Voting | 제외 | 결제 대행 시스템이 하나라 결과를 비교할 출처가 없다 |
+| Recovery: Preparation and Repair | Active Redundancy | 제외 | 여러 노드가 같은 결제를 함께 처리하면 승인 요청이 중복되어 ② 승인 1건 이하와 충돌한다 |
+| | Passive Redundancy | **채택** | 마스터 대기 노드(DA #2). 정산 DB 동기 대기는 QA-02 공통 규칙이다 |
+| | Spare (cold) | 제외 | 후속 처리 그룹은 N+1 노드가 평소에도 처리에 참여하므로 따로 둘 필요가 없다 |
+| | Exception handling | **채택** (공통) | 시간 초과·조회 무응답 건은 "결제 확인 중"으로 두고, 24시간 뒤 수기 확인 대상으로 넘긴다(가정 21)(①) |
+| | Rollback | **채택** (공통) | write-ahead로 커밋한 "승인 요청" 기록을 checkpoint로 삼아, 끊긴 결제를 그 지점에서 결과 조회로 잇는다. "거래 없음"이면 유예 30분 뒤 실패로 되돌린다(①) |
+| | Software upgrade | 제외 | Stimulus는 결제 대행 지연과 노드 장애이며, 계획 정비는 대상이 아니다 |
+| | Retry | **채택** (공통) | 결과 조회를 주기마다 다시 한다. 승인 요청은 다시 보내지 않고 같은 거래 고유번호로 조회만 한다(①) |
+| | Ignore faulty behavior | 제외 | 늦은 결과 반영은 Time stamp로 거부하므로, 따로 무시할 출처가 없다 |
+| | Degradation | **채택** (보조) | 결제 대행 시스템이 처리량 초과를 응답하면 정산 요청 속도를 낮춘다. 결제는 늦어지지만 대여·반납과 정합성은 지킨다(③) |
+| | Reconfiguration | **채택** | 멈춘 노드의 몫을 남은 노드가 넘겨받는다(DA #1은 lease 만료 뒤, DA #2는 마스터가 다시 배정)(①) |
+| Recovery: Reintroduction | Shadow operation | 제외 | 고친 노드를 다시 넣는 운영 절차라 목표와 관계없다 |
+| | State Resynchronization | **채택** | 새 마스터가 정산 DB에서 배정 목록을 재구성한다(DA #2)(①) |
+| | Escalating Restart | 제외 | 재시작은 결제 정합과 관계없는 재투입 절차다 |
+| Fault Prevention | Removal from service, Predictive model | 제외 | 결제 대행 지연과 노드 crash는 예고 없이 일어나 미리 빼거나 예측할 대상이 없다 |
+| | Exception prevention | 제외 | 코드 수준 기법이라 아키텍처 설계 범위가 아니다 |
+| | Increase competence set | **채택** (공통) | 결과 조회의 "거래 없음"·"처리 중" 응답과, 겹쳐 읽어 다시 나온 대여를 오류가 아닌 정상 경로로 처리한다(②) |
+| (Safety) Containment › Barrier | Interlock | **채택** (공통) | 부분 고유 제약으로 같은 대상에 진행 중인 결제 기록이 둘 생기지 않게 막는다(①②) |
+
+**대안 도출 2단계: 남은 전술을 "처리 중 결제를 누가 추적하고 넘겨받는가"로 묶기**
+
+| 전략 | 묶인 전술 | DA |
+| --- | --- | --- |
+| **상태를 정산 DB에만 두고 노드가 스스로 가져간다**: 멈춘 노드의 몫은 lease가 끝난 뒤 남은 노드가 DB에서 넘겨받는다 | Exception detection(Timeout: 처리 행 lease) + Reconfiguration + Time stamp(버전) | DA #1 정산 노드들이 대상을 나누어 가져감 |
+| **마스터가 메모리로 추적하고 나누어 준다**: 작업자가 멈추면 마스터가 다시 배정하고, 마스터는 대기 노드가 넘겨받는다 | Heartbeat + Reconfiguration(재배정) + Passive Redundancy + State Resynchronization | DA #2 정산 마스터가 대상을 나누어 줌 |
+
+두 DA에 공통인 전술(승인 응답 Timeout, Exception handling, Rollback(write-ahead), Retry(결과 조회), Interlock, Increase competence set, Degradation)은 아래 "두 DA 모두 다음은 같게 둔다"에 모았다. 요청 속도 상한(Limit Event Response, DA #1)과 중앙 속도 제어(Schedule Resources, DA #2)는 ⑤ 5분 목표를 위한 보조 성능 전술이다.
+
 | DA | Title | 적용 Tactic·Pattern | 핵심 차이 |
 | --- | --- | --- | --- |
-| #1 | 정산 노드들이 대상을 나누어 가져감 | Repository Style(정산 DB 공유), Maintain Multiple Copies of Computations(노드들이 대상을 나누어 처리), Timeout(lease), Limit Event Response(노드별 요청 상한) | 노드들이 대등하게 DB에서 대상을 **스스로 가져가고**, 처리 중 상태는 DB에만 둔다 |
-| #2 | 정산 마스터가 대상을 나누어 줌 | Master-Slave, Passive Redundancy(마스터 대기 노드), Schedule Resources(중앙 요청 속도 제어) | 마스터 한 곳이 대상을 **나누어 주고** 처리 중 상태를 메모리에서 추적한다 |
+| #1 | 정산 노드들이 대상을 나누어 가져감 | Repository Style(정산 DB 공유), Exception detection(Timeout: 처리 행 lease 30초), Reconfiguration(lease 만료 행 넘겨받기), Time stamp(처리 행 버전). 보조: Limit Event Response(노드당 초당 50건) | 노드들이 대등하게 DB에서 대상을 **스스로 가져가고**, 처리 중 상태는 DB에만 둔다 |
+| #2 | 정산 마스터가 대상을 나누어 줌 | Master-Slave, Heartbeat(마스터–작업자·대기 노드), Reconfiguration(마스터 재배정), Passive Redundancy(마스터 대기 노드), State Resynchronization(배정 목록 재구성). 보조: Schedule Resources(중앙 토큰 초당 300건) | 마스터 한 곳이 대상을 **나누어 주고** 처리 중 상태를 메모리에서 추적한다 |
 
 두 DA 모두 다음은 같게 둔다.
 - **정산 상태는 확정 뒤 정산 DB에서 이어간다**: 반납 확정 때 "정산 대기"는 지금처럼 거래 DB의 [대여 정보]에 기록한다(UC-01 단계 5, 사후 조건). 그 뒤의 정산 상태(정산 완료, 미결제 전환, 결제 확인 중)는 정산 DB의 [정산] 행에 두고 대여 ID를 고유 키로 한다. 논리 [대여 정보]의 정산 상태는 [정산] 행이 있으면 그 상태, 없으면 거래 DB의 "정산 대기"다. 정산 DB의 등록 lease(10초, 3초마다 갱신, 가정값)를 가진 노드 1대만 조회용 복제본에서 "정산 대기"인 대여를 읽어 [정산] 행을 만든다. 읽는 범위는 직전 읽기 시각보다 10분 앞부터로 겹쳐 두고(복제본 읽기 초당 약 1,100행 증가), 다시 읽힌 대여는 고유 키가 중복 등록을 막는다. 매시간 대사로 확정된 대여 중 [정산] 행이 없는 건을 찾아 등록한다(③ 누락 0, BG-10). 매시간 대사도 이 노드가 한다. 이 노드가 멈추면 lease 만료(Timeout) 뒤 다른 노드가 등록을 맡고, 이어받은 노드는 마지막 읽기 시각 10분 앞부터 다시 읽으므로 빠지는 대여가 없다(다시 읽힌 대여는 고유 키가 중복 등록을 막는다).
@@ -563,36 +602,11 @@ QA-03은 결제 대행 시스템이 피크 10분 동안 승인 요청의 5%에 1
 - **응답 대기는 비동기 I/O로 처리한다**: 응답을 기다리는 동안 작업자를 붙잡지 않으므로, 시간 초과 건(10초)이 늘어도 주기 처리량은 줄지 않는다.
 
 ## Design Approach #1 Description: 정산 노드들이 대상을 나누어 가져감
-**핵심 기법**: 후속 처리 그룹의 노드들이 Timer 주기마다 정산 DB에서 대상을 100건씩 조건부 갱신으로 가져간다(Repository Style, Maintain Multiple Copies of Computations). 가져간 행에는 처리 노드 ID와 lease를 기록한다(Timeout). 노드가 멈추면 lease가 끝난 행을 다른 노드가 넘겨받는다. QA-02 Design Decision의 lease 규칙을 정산에도 그대로 쓴다.
+**핵심 기법**: 후속 처리 그룹의 노드들이 Timer 주기마다 정산 DB에서 대상을 100건씩 조건부 갱신으로 가져간다(Repository Style, Reconfiguration). 가져간 행에는 처리 노드 ID와 lease를 기록한다(Timeout). 노드가 멈추면 lease가 끝난 행을 다른 노드가 넘겨받는다. QA-02 Design Decision의 lease 규칙을 정산에도 그대로 쓴다.
 
-**그림 4-11. QA-03 DA #1 Deployment View**
-```mermaid
-flowchart LR
-  TM[결제처리 Timer<br>1분 주기]
-  subgraph AF[후속 처리 노드 그룹 · 6대 모두 처리]
-    S1[노드 1<br>정산 처리]
-    S2[노드 2<br>정산 처리]
-    S3[노드 …<br>정산 처리]
-  end
-  RDB[(조회용 복제본<br>확정된 대여)]
-  SDB[(정산 DB<br>정산 · 결제 기록 · 취소 기록)]
-  TDB[(거래 DB<br>대여 제한 표시)]
-  PG[결제 대행 시스템<br>초당 500건]
-  PUSH[앱 푸시 서버]
-  TM -- 주기 도래 --> S1
-  TM --> S2
-  TM --> S3
-  S1 -- 확정된 대여 읽기<br>등록 lease 보유 노드만 --> RDB
-  S1 -- 대상 100건 가져감 · lease 30초 --> SDB
-  S2 --> SDB
-  S3 --> SDB
-  S1 -- 승인 요청 · 결과 조회<br>노드당 초당 50건 상한 --> PG
-  S2 --> PG
-  S3 --> PG
-  S1 -- 결제 결과 알림 --> PUSH
-  S1 -. 실패 · 해소 때만 .-> TDB
-```
-범례: 사각형 = 컴포넌트·외부 장치, 원통 = 저장소, 묶음 상자 = 노드 그룹·장치 영역(배포 단위), 실선 화살표 = 요청·데이터 흐름(화살표 위 글은 내용·양), 점선 화살표 = 감시·복제·조건부 흐름
+**그림 4-11. QA-03 DA #1 Deployment View (UML Deployment)**
+![QA-03 DA #1 Deployment View](../diagrams/draw_io/png/qa03_da1_deployment.png)
+범례: 입체 상자 = Node(«device» = 하드웨어·외부 장치·외부 시스템, «executionEnvironment» = 애플리케이션 노드 그룹, [n] = 노드 수, {…} = 노드 1대 사양·역할), 문서 아이콘 = Artifact(배치된 컴포넌트), 원통 = DB, 실선 = 통신 경로(글은 내용·양·주기). 후속 처리 노드 [6]은 6대 모두 정산을 처리하며(QA-02의 5대 + 예비 1대), 결제처리 Timer가 1분 주기로 각 노드의 정산결제를 시작시킨다. 정산 DB의 동기 대기 DB는 QA-02 Design Decision과 같아 생략했다. 대여·반납 노드의 예약 수수료 결제 경로도 생략했다(정산 DB에 같은 규칙으로 기록). 원본: `../diagrams/draw_io/qa03_da1_deployment.drawio`(요소·연결 원본 `../diagrams/puml/qa03_da1_deployment.puml`에서 변환), PNG: `../diagrams/draw_io/png/qa03_da1_deployment.png`
 
 **설계 세부 결정**
 - **대상 가져가기**: 주기가 되면 각 노드는 정산 DB에서 "정산 대기"·"결제 확인 중" [정산]·[결제 기록]과 "환불 대기"·"취소 확인 중" [취소 기록](UC-05) 중 오래된 것부터 100건을 조건부 갱신으로 가져간다(소유 노드 ID, lease 30초). 한 행은 한 노드만 가져간다. 다 처리하면 다음 100건을 가져가며, 주기 안에 남은 대상은 다음 주기에 먼저 처리한다(UC-05 E4).
@@ -631,37 +645,9 @@ sequenceDiagram
 ## Design Approach #2 Description: 정산 마스터가 대상을 나누어 줌
 **핵심 기법**: 정산 마스터가 Timer 주기마다 대상을 찾아 결제 작업자 노드에 나누어 주고, 처리 중인 건을 메모리에서 추적한다(Master-Slave). 결제 대행 시스템에 보내는 요청 속도와 처리 순서를 마스터 한 곳에서 정한다. 마스터는 처리 노드와 대기 노드를 둔다(Passive Redundancy).
 
-**그림 4-13. QA-03 DA #2 Deployment View**
-```mermaid
-flowchart LR
-  TM[결제처리 Timer<br>1분 주기]
-  subgraph MS[정산 마스터 쌍]
-    M[마스터<br>대상 분배 · 처리 중 추적 · 요청 속도 제어]
-    MB[마스터 대기 노드]
-  end
-  subgraph AF[후속 처리 노드 그룹 · 결제 작업자]
-    W1[작업자 1]
-    W2[작업자 2]
-    W3[작업자 …]
-  end
-  RDB[(조회용 복제본<br>확정된 대여)]
-  SDB[(정산 DB<br>정산 · 결제 기록 · 취소 기록)]
-  TDB[(거래 DB<br>대여 제한 표시)]
-  PG[결제 대행 시스템<br>초당 500건]
-  TM -- 주기 도래 --> M
-  M -- heartbeat --> MB
-  M -- 확정된 대여 읽기 --> RDB
-  M -- 대상 조회 · 등록 --> SDB
-  M -- 대상 배정 --> W1
-  M --> W2
-  M --> W3
-  W1 -- 승인 요청 · 결과 조회 --> PG
-  W2 --> PG
-  W3 --> PG
-  W1 -- 결과 기록 --> SDB
-  W1 -. 실패 · 해소 때만 .-> TDB
-```
-범례: 사각형 = 컴포넌트·외부 장치, 원통 = 저장소, 묶음 상자 = 노드 그룹·장치 영역(배포 단위), 실선 화살표 = 요청·데이터 흐름(화살표 위 글은 내용·양), 점선 화살표 = 감시·복제·조건부 흐름
+**그림 4-13. QA-03 DA #2 Deployment View (UML Deployment)**
+![QA-03 DA #2 Deployment View](../diagrams/draw_io/png/qa03_da2_deployment.png)
+범례: 입체 상자 = Node(«device» = 하드웨어·외부 장치·외부 시스템, «executionEnvironment» = 애플리케이션 노드 그룹, [n] = 노드 수, {…} = 노드 1대 사양·역할), 문서 아이콘 = Artifact(배치된 컴포넌트), 원통 = DB, 실선 = 통신 경로(글은 내용·양·주기). 정산 마스터 [2]는 처리 노드와 대기 노드 2대이며, 정산마스터는 DA #2에서 더해지는 컴포넌트다(대상 분배·처리 중 추적·요청 속도 제어). 후속 처리 노드 [6]의 정산결제가 결제 작업자다. 정산 DB의 동기 대기 DB와 대여·반납 노드의 예약 수수료 결제 경로는 그림 4-11과 같이 생략했다. 원본: `../diagrams/draw_io/qa03_da2_deployment.drawio`(요소·연결 원본 `../diagrams/puml/qa03_da2_deployment.puml`에서 변환), PNG: `../diagrams/draw_io/png/qa03_da2_deployment.png`
 
 **설계 세부 결정**
 - **분배**: 마스터는 대상을 오래된 순서로 작업자에게 50건씩 배정하고, 배정 목록(작업자, 결제 대상 ID, 배정 시각)을 메모리에 둔다. 작업자가 결과를 알리면 목록에서 지운다.

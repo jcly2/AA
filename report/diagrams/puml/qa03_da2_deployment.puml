@@ -1,0 +1,51 @@
+@startuml
+skinparam defaultFontName "Malgun Gothic"
+skinparam shadowing false
+skinparam linetype polyline
+skinparam nodesep 70
+skinparam ranksep 140
+left to right direction
+
+node "정산 마스터 [2] {Active-Passive, heartbeat 3회 누락 시 대기 노드가 넘겨받음}" as N_MS <<executionEnvironment>> {
+  artifact "정산마스터" as A_MS
+  artifact "정산데이터관리" as A_MSD
+  artifact "현황조회" as A_MRDA
+}
+
+node "후속 처리 노드 [6] {16 vCPU}" as N_AF <<executionEnvironment>> {
+  artifact "정산결제" as A_ST
+  artifact "파손판정" as A_DM
+  artifact "영상저장관리" as A_VD
+  artifact "정산데이터관리" as A_SD
+  artifact "거래데이터관리" as A_TD
+  artifact "현황조회" as A_RDA
+}
+
+node "조회용 복제본 서버 [2]" as D_RP <<device>> {
+  database "거래 DB 복제본" as RDB
+}
+node "정산 DB 원본 서버" as D_ST <<device>> {
+  database "정산 DB" as SDB
+}
+node "거래 DB 원본 서버" as D_TX <<device>> {
+  database "거래 DB" as TDB
+}
+node "결제 대행 시스템 {외부, 초당 500건}" as PG <<device>>
+node "앱 푸시 서버 {외부}" as PUSH <<device>>
+
+A_MS -[hidden]> A_MSD
+A_MSD -[hidden]> A_MRDA
+A_ST -[hidden]> A_DM
+A_DM -[hidden]> A_VD
+A_SD -[hidden]> A_TD
+A_TD -[hidden]> A_RDA
+A_ST -[hidden]- A_SD
+
+N_MS -- RDB : 확정 대여 읽기
+N_MS -- SDB : 대상 조회·등록
+N_MS -- N_AF : 대상 50건 배정·토큰 초당 300건\nheartbeat 1초
+N_AF -- PG : 승인 요청·결과 조회\n토큰 안에서
+N_AF -- SDB : 결제 기록 먼저 기록\n결과 기록
+N_AF -- TDB : 대여 제한 표시\n실패·해소 때만, 초당 수 건
+N_AF -- PUSH : 결제 결과 알림
+@enduml
