@@ -956,10 +956,40 @@ QA-01 Design Decision에서는 반납 처리와 판정을 비동기로 나누고
 **Design Goal**: 피크 판정 작업(초당 100건)을 반납 확정 뒤 1분 안에 판정하거나 판정 불가로 처리하고, 판정 작업자·전달 경로 장애나 카메라 무응답이 생겨도 판정 작업이 하나도 빠지지 않게 한다. 이때 거래 DB에는 판정 결과 쓰기 외의 부하를 더하지 않는다.
 
 ## Design Approach List (각 Approach 별 2 페이지 이내)
+**대안 도출 1단계: 성능 전술을 Design Goal로 거르기** (QA-05 품질 속성: Performance Efficiency – Time Behavior. ①~④는 Response Measure. ③ 미처리 0 때문에 관련된 가용성 전술도 함께 거름)
+
+| 분류 | 전술 | 판단 | 이유 |
+| --- | --- | --- | --- |
+| Control Resource Demand | Manage Sampling Rate | 제외 | 반납마다 판정이 필요해(③ 0대) 표본을 줄일 수 없다 |
+| | Limit Event Response | 보조 | 반납 유입은 제한할 수 없다. 작업자마다 미리 받아 두는 작업 수에만 상한(core 수 × 2)을 둔다(DA #1) |
+| | Prioritize Events | 제외 | 판정 작업끼리는 우선순위가 없다. 반납보다 판정을 뒤로 미루는 것은 QA-01 Design Decision의 격리로 이미 정했다 |
+| | Reduce Overhead | **채택** | 브로커를 거치는 전달 단계를 없애고 작업자가 거래 DB에서 바로 가져간다(DA #2) |
+| | Bound Execution Times | **채택** (공통) | 촬영 대기 3초, 재요청 1회, 재촬영 1회로 작업 1건의 처리 시간을 약 15초 안으로 묶는다(①) |
+| | Increase Resource Efficiency | 제외 | 판정 알고리즘 개선은 아키텍처 설계 범위가 아니다 |
+| Manage Resources | Increase Resources | **채택** (공통) | 후속 처리 6대로 판정 처리량을 유입의 약 1.3배로 둔다(①) |
+| | Introduce Concurrency | **채택** (공통) | 작업자가 여러 작업을 동시에 처리하고, 카메라 응답은 비동기로 기다린다 |
+| | Maintain Multiple Copies of Computations | **채택** (공통) | 판정 작업자 풀을 여러 노드에 두어, 작업자 1대가 멈춰도 판정을 이어 간다 |
+| | Maintain Multiple Copies of Data | **채택** | 판정 작업 메시지를 브로커 3대 중 2대 이상에 기록한다(DA #1)(③) |
+| | Bound Queue Sizes | 제외 | 큐가 차면 작업을 버리게 되어 ③ 0대와 충돌한다 |
+| | Schedule Resources | **채택** | 작업을 작업자에게 나누는 방식이다. DA #1은 큐가 하나씩 나누어 주고, DA #2는 작업자가 오래된 순으로 가져간다 |
+| Availability (③) | Exception detection | **채택** | Timeout: 작업자가 멈추면 DA #1은 재전달 대기 30초(10초마다 연장), DA #2는 lease 30초로 알아챈다 |
+| | Retry | **채택** | 카메라 재요청·재촬영(공통). 큐 적재에 실패한 작업은 미완료 작업 재확인으로 다시 넣는다(DA #1) |
+| | Exception handling | **채택** (공통) | 영상이 없거나 판정할 수 없으면 "판정 불가(확인 요청)"로 처리하고 알린다(UC-01 A3) |
+| | Increase competence set | **채택** (공통) | 이미 "완료"인 작업이 다시 전달되면 오류로 보지 않고 촬영 없이 끝낸다 |
+
+**대안 도출 2단계: 남은 전술을 "판정 작업을 어디에 두고 어떻게 나누는가"로 묶기**
+
+| 전략 | 묶인 전술 | DA |
+| --- | --- | --- |
+| **작업을 별도의 복제된 큐로 전달한다**: 반납 처리가 큐에 넣고, 큐가 작업자에게 나누어 주며 다시 전달도 맡는다 | Point-to-Point Messaging + Maintain Multiple Copies of Data(브로커 3대) + Schedule Resources(큐 분배) + Exception detection(Timeout: 재전달) + Retry(미완료 작업 재확인) | DA #1 복제된 메시지 큐와 판정 작업자 풀 |
+| **작업을 거래 DB에 두고 작업자가 직접 가져간다**: 중간 전달 단계 없이 [판정 작업] 행을 lease로 가져간다 | Repository Style + Reduce Overhead + Schedule Resources(오래된 순 가져가기) + Exception detection(Timeout: lease) | DA #2 거래 DB 직접 폴링 |
+
+두 DA에 공통인 전술(Bound Execution Times, Increase Resources, Introduce Concurrency, Maintain Multiple Copies of Computations, Exception handling, 카메라 Retry, Increase competence set)은 아래 "두 DA 모두 다음은 같게 둔다"에 모았다.
+
 | DA | Title | 적용 Tactic·Pattern | 핵심 차이 |
 | --- | --- | --- | --- |
-| #1 | 복제된 메시지 큐와 판정 작업자 풀 | Point-to-Point Messaging(메시지 큐, 작업자 동시 처리), Maintain Multiple Copies of Data(브로커 복제), message acknowledgement·Timeout(재전달), Retry(미완료 작업 재확인) | 판정 작업을 **별도의 복제된 큐**로 전달한다. 거래 DB에는 결과만 쓴다 |
-| #2 | 거래 DB 직접 폴링 | Repository Style(거래 DB 공유), Maintain Multiple Copies of Computations(작업자 풀), Timeout(lease) | 큐 없이 작업자가 **거래 DB의 [판정 작업]을 직접** 가져간다 |
+| #1 | 복제된 메시지 큐와 판정 작업자 풀 | Point-to-Point Messaging(Buffered Message-Based Style), Maintain Multiple Copies of Data(브로커 3대 복제), Schedule Resources(큐 분배), Exception detection(Timeout: 재전달 30초), Retry(미완료 작업 재확인) | 판정 작업을 **별도의 복제된 큐**로 전달한다. 거래 DB에는 결과만 쓴다 |
+| #2 | 거래 DB 직접 폴링 | Repository Style(거래 DB 공유), Reduce Overhead(중간 전달 단계 없음), Schedule Resources(오래된 순 가져가기), Exception detection(Timeout: lease 30초) | 큐 없이 작업자가 **거래 DB의 [판정 작업]을 직접** 가져간다 |
 
 두 DA 모두 다음은 같게 둔다.
 - **작업 기록과 결과 반영**: [판정 작업]은 반납 확정 커밋에 함께 기록된다. 판정 결과는 [판정 작업]이 "대기"이고 자전거가 "점검 중"일 때만 반영하는 조건부 갱신으로 쓰므로, 같은 작업이 두 번 전달되어도 결과는 한 번만 반영된다.
@@ -967,46 +997,22 @@ QA-01 Design Decision에서는 반납 처리와 판정을 비동기로 나누고
 - **판정 불가 알림**: 정비 필요·판정 불가로 처리한 작업자가 결과 커밋 직후 키오스크 표시와 정비 담당자 알림 발송을 바로 요청한다(④ 약 1~2초).
 - **작업자 구성**: 판정 작업자는 후속 처리 그룹(5대 + 예비 1대, QA-01·QA-02 Design Decision)에 두고, 카메라 응답 대기는 비동기 I/O로 처리한다. 영상은 영상 저장소에 30일 보관한다(가정 13). 하루 반납을 피크 1시간(36만 건)의 약 8배인 약 290만 건(가정값)으로 잡으면 30일 약 44TB, 3중 복제로 약 130TB이며, 노드 구성 종합 표의 "1식"은 이 용량의 분산 저장소다.
 
+QA-05의 두 DA는 그림 4-1의 컴포넌트 구조를 바꾸지 않고 판정작업전달을 무엇으로 두고 어디에 배치하느냐가 다르므로, QA-02·QA-03처럼 Deployment View와 작업자 장애 Behavior View로 비교한다.
+
 ## Design Approach #1 Description: 복제된 메시지 큐와 판정 작업자 풀
 **핵심 기법**: 후속 작업 큐를 브로커 3대에 영구 저장·복제하고, 판정 작업자들이 큐에서 작업을 하나씩 받아 동시에 처리한다(Point-to-Point Messaging). 작업자는 판정 결과를 커밋한 뒤에야 큐에 처리 완료(ack)를 보내므로, 작업자가 도중에 멈추면 큐가 그 작업을 다른 작업자에게 다시 전달한다(message acknowledgement, Timeout).
 
-**그림 4-21. QA-05 DA #1 Deployment View**
-```mermaid
-flowchart LR
-  subgraph TX[대여·반납 노드 그룹]
-    RT[반납 처리]
-  end
-  subgraph MQ[후속 작업 큐 · 브로커 3대 · 다른 랙]
-    B1[브로커 1]
-    B2[브로커 2]
-    B3[브로커 3]
-  end
-  subgraph AF[후속 처리 노드 그룹 · 5대 + 예비 1대]
-    W1[판정 작업자]
-    W2[판정 작업자]
-    RS[재확인<br>5초 주기]
-  end
-  TDB[(거래 DB<br>판정 작업 · 자전거 상태)]
-  IMG[(영상 저장소)]
-  CM[거치대 카메라]
-  KS[키오스크]
-  PUSH[앱 푸시 서버]
-  RT -- 확정 커밋 + 판정 작업 --> TDB
-  RT -- 판정 요청 --> B1
-  B1 -- 복제 2대 이상 확인 --> B2
-  B1 --> B3
-  B1 -- 작업 전달 --> W1
-  B1 --> W2
-  W1 -- 촬영 요청 · 영상 --> CM
-  W1 -- 영상 --> IMG
-  W1 -- 판정 결과 조건부 갱신 --> TDB
-  W1 -- 처리 완료 ack --> B1
-  W1 -- 정비 필요 · 판정 불가 --> KS
-  W1 --> PUSH
-  RS -- 30초 넘은 대기 작업 --> TDB
-  RS -- 다시 넣기 --> B1
-```
-범례: 사각형 = 컴포넌트·외부 장치, 원통 = 저장소, 묶음 상자 = 노드 그룹·장치 영역(배포 단위), 실선 화살표 = 요청·데이터 흐름(화살표 위 글은 내용·양)
+**그림 4-21. QA-05 DA #1 Deployment View (UML Deployment)**
+![QA-05 DA #1 Deployment View](../diagrams/draw_io/png/qa05_da1_deployment.png)
+범례: 입체 상자 = Node(«device» = 서버·장치, «executionEnvironment» = 장비 안의 실행 환경(애플리케이션 런타임, 메시지 브로커, DBMS, 저장소 소프트웨어), «external system» = 외부 시스템, [n] = 노드 수, {…} = 노드 1대 사양·역할), «artifact» 상자 = Artifact(실행 환경에 배치된 아티팩트. 이름은 담긴 컴포넌트이며, 컴포넌트 1개를 아티팩트 1개로 배포), 원통 = DB·저장소, 실선 = 통신 경로(글은 내용·양, 양끝 숫자는 그 경로에 참여하는 노드·장치 수, * = 여러 대). 판정작업전달은 그림 4-1·4-3에서 "QA-05에서 결정"으로 남겨 둔 컴포넌트이며, DA #1에서는 브로커 3대에 복제된 후속 작업 큐다. 판정재확인은 DA #1에서 더해지는 컴포넌트로, 5초마다 30초 넘게 "대기"인 [판정 작업]을 큐에 다시 넣는다. 후속 처리 노드의 정산 아티팩트와 거래 DB의 동기 대기 DB는 QA-02·QA-03 Design Decision과 같아 생략했다. 원본: `../diagrams/draw_io/qa05_da1_deployment.drawio`(drawio로 직접 작성), PNG: `../diagrams/draw_io/png/qa05_da1_deployment.png`
+
+판정작업전달과 판정재확인이 주고받는 인터페이스는 다음과 같다. I판정작업등록·I판정실행은 그림 4-1의 인터페이스이며, 판정재확인이 새 요구자로 더해진다.
+
+| 인터페이스 | 제공 | 요구 | 내용 |
+| --- | --- | --- | --- |
+| I판정작업등록 | 판정작업전달 | 반납처리, 판정재확인 | 판정 요청 적재. 브로커 2대 이상에 기록된 뒤 응답 |
+| I판정실행 | 파손판정 | 판정작업전달 | 작업 전달. 파손판정은 결과 커밋 뒤 ack를 보내고, 처리 중에는 10초마다 연장 |
+| I거래기록 | 거래데이터관리 | 판정재확인 | 30초 넘게 "대기"인 [판정 작업] 조회 |
 
 **설계 세부 결정**
 - **큐 내구성**: 판정 요청은 브로커 2대 이상에 기록되어야 적재 완료로 응답한다(Maintain Multiple Copies of Data, 3대 중 2대 기록). 브로커 1대가 멈춰도 메시지는 유실되지 않고, 남은 브로커가 수 초 안에 전달을 이어간다.
@@ -1027,11 +1033,11 @@ flowchart LR
 **그림 4-22. QA-05 DA #1 Behavior View (판정 중 작업자 1이 멈춤)**
 ```mermaid
 sequenceDiagram
-  participant MQ as 후속 작업 큐
-  participant W1 as 판정 작업자 1
-  participant W2 as 판정 작업자 2
-  participant CM as 거치대 카메라
-  participant TDB as 거래 DB
+  participant MQ as :판정작업전달<br>(브로커)
+  participant W1 as :파손판정<br>(후속 처리 노드 1)
+  participant W2 as :파손판정<br>(후속 처리 노드 2)
+  participant CM as :거치대카메라
+  participant TD as :거래데이터관리<br>(각 노드)
   MQ->>W1: 판정 작업(대여 ID, 자전거 ID, 거치대 ID)
   W1->>CM: 촬영 요청(거치대 ID)
   CM-->>W1: 촬영 영상(JPEG)
@@ -1041,39 +1047,17 @@ sequenceDiagram
   W2->>CM: 촬영 요청(거치대 ID)
   CM-->>W2: 촬영 영상(JPEG)
   W2->>W2: 판정(이상 없음)
-  W2->>TDB: 판정 결과 조건부 갱신(대기 → 완료, 점검 중 → 대여 가능)
+  W2->>TD: 판정 결과 조건부 갱신(대기 → 완료, 점검 중 → 대여 가능)
   W2->>MQ: 처리 완료(ack)
 ```
-범례: 세로선 = 참여 요소, 실선 화살표 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, 노트 = 상태·조건 설명
+범례: 세로선 = 그림 4-21에 배치된 요소의 인스턴스(:타입, 괄호 안은 배치된 노드. 거래 DB는 :거래데이터관리 뒤의 저장소라 따로 그리지 않고, 각 노드에 있는 :거래데이터관리 복사본을 한 세로선으로 묶음), 실선 화살표 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, 노트 = 상태·조건 설명
 
 ## Design Approach #2 Description: 거래 DB 직접 폴링
 **핵심 기법**: 큐를 두지 않고, 판정 작업자가 1초마다 거래 DB의 "대기" [판정 작업]을 20건씩 조건부 갱신으로 가져간다(Repository Style, lease 30초로 장애 탐지하는 Timeout). 작업자가 멈추면 lease가 끝난 작업을 다른 작업자가 넘겨받는다. QA-02·QA-03 Design Decision과 같은 lease 규칙이다.
 
-**그림 4-23. QA-05 DA #2 Deployment View**
-```mermaid
-flowchart LR
-  subgraph TX[대여·반납 노드 그룹]
-    RT[반납 처리]
-  end
-  subgraph AF[후속 처리 노드 그룹 · 5대 + 예비 1대]
-    W1[판정 작업자<br>1초 폴링]
-    W2[판정 작업자<br>1초 폴링]
-  end
-  TDB[(거래 DB<br>판정 작업 · 자전거 상태)]
-  IMG[(영상 저장소)]
-  CM[거치대 카메라]
-  KS[키오스크]
-  PUSH[앱 푸시 서버]
-  RT -- 확정 커밋 + 판정 작업 --> TDB
-  W1 -- 대기 작업 20건 가져감 · lease 30초 --> TDB
-  W2 --> TDB
-  W1 -- 촬영 요청 · 영상 --> CM
-  W1 -- 영상 --> IMG
-  W1 -- 판정 결과 조건부 갱신 --> TDB
-  W1 -- 정비 필요 · 판정 불가 --> KS
-  W1 --> PUSH
-```
-범례: 사각형 = 컴포넌트·외부 장치, 원통 = 저장소, 묶음 상자 = 노드 그룹·장치 영역(배포 단위), 실선 화살표 = 요청·데이터 흐름(화살표 위 글은 내용·양)
+**그림 4-23. QA-05 DA #2 Deployment View (UML Deployment)**
+![QA-05 DA #2 Deployment View](../diagrams/draw_io/png/qa05_da2_deployment.png)
+범례: 그림 4-21과 같다. 그림 4-1의 판정작업전달은 따로 두지 않고, 거래 DB의 [판정 작업] 행이 그 역할을 한다. 파손판정은 거래데이터관리(I거래기록)로 대기 작업을 가져가고 결과를 쓴다. 원본: `../diagrams/draw_io/qa05_da2_deployment.drawio`(drawio로 직접 작성), PNG: `../diagrams/draw_io/png/qa05_da2_deployment.png`
 
 **설계 세부 결정**
 - **가져가기**: 작업자는 "대기"이거나 lease가 끝난 [판정 작업]을 오래된 순서로 20건씩 조건부 갱신으로 가져간다(소유 작업자, lease 30초). 다른 작업자가 잠근 행은 건너뛴다.
@@ -1083,20 +1067,20 @@ flowchart LR
 **그림 4-24. QA-05 DA #2 Behavior View (판정 중 작업자 1이 멈춤)**
 ```mermaid
 sequenceDiagram
-  participant W1 as 판정 작업자 1
-  participant W2 as 판정 작업자 2
-  participant TDB as 거래 DB
-  participant CM as 거치대 카메라
-  W1->>TDB: 대기 작업 20건 가져감(소유 W1, lease 30초)
+  participant W1 as :파손판정<br>(후속 처리 노드 1)
+  participant W2 as :파손판정<br>(후속 처리 노드 2)
+  participant TD as :거래데이터관리<br>(각 노드)
+  participant CM as :거치대카메라
+  W1->>TD: 대기 작업 20건 가져감(소유 W1, lease 30초)
   W1->>CM: 촬영 요청(거치대 ID)
   Note over W1: 작업자 1 중단
-  W2->>TDB: 1초 폴링, lease 지난 작업 가져감(소유 W2, 버전 증가)
+  W2->>TD: 1초 폴링, lease 지난 작업 가져감(소유 W2, 버전 증가)
   W2->>CM: 촬영 요청(거치대 ID)
   CM-->>W2: 촬영 영상(JPEG)
   W2->>W2: 판정(이상 없음)
-  W2->>TDB: 판정 결과 조건부 갱신(대기 → 완료, 점검 중 → 대여 가능)
+  W2->>TD: 판정 결과 조건부 갱신(대기 → 완료, 점검 중 → 대여 가능)
 ```
-범례: 세로선 = 참여 요소, 실선 화살표 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, 노트 = 상태·조건 설명
+범례: 세로선 = 그림 4-23에 배치된 요소의 인스턴스(그 밖에는 그림 4-22와 같음), 실선 화살표 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, 노트 = 상태·조건 설명
 
 ## Decision (1페이지 이내)
 **QA-05 피크 반납 시 파손 점검**: DA #1 복제된 메시지 큐와 판정 작업자 풀 vs DA #2 거래 DB 직접 폴링
