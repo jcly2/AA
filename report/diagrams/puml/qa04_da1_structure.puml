@@ -1,0 +1,61 @@
+@startuml
+skinparam componentStyle uml2
+skinparam defaultFontName "Malgun Gothic"
+skinparam shadowing false
+skinparam linetype polyline
+skinparam nodesep 40
+skinparam ranksep 50
+
+component "장비점검Timer" as TM <<external>>
+
+package "장비 감시 (노드 9대 + 예비 1대)" as P3 {
+  component "장비상태조회\n(그림 4-1의 컴포넌트)" as HC {
+    portout "p장치" as HC_OUT
+    label " " as SP
+    component "주기스케줄러\n(80초에 구간 장치 배치)" as SC
+    () "I조회요청" as IPQ
+    component "조회송신\n(비동기, 대기 제한 2초)" as PQ
+    () "I조회결과" as IJD
+    component "판정\n(고장 응답 / 연속 3회 무응답)" as JD
+  }
+}
+
+package "대여소 장치" as PX {
+  component "인식리더기" as RDR <<external>>
+  component "잠금장치" as LK <<external>>
+  component "키오스크" as KS <<external>>
+  component "거치대카메라" as CM <<external>>
+}
+() "I장치상태" as IDS
+
+package "데이터 접근" as PD {
+  component "장비상태데이터관리" as ED
+  () "I장비상태기록" as IED
+  component "거래데이터관리" as TD
+  () "I거래기록" as ITX
+}
+component "앱푸시서버" as PUSH <<external>>
+() "I알림발송" as IPUSH
+
+TM -down-> SC : 점검 주기 도래
+
+SC -down-( IPQ
+IPQ -down- PQ
+PQ -down-( IJD
+IJD -down- JD
+SP -[hidden]down- SC
+
+PQ -right- HC_OUT
+HC_OUT -right-( IDS
+IDS -right- RDR
+IDS -right- LK
+IDS -right- KS
+IDS -right- CM
+
+JD -down-( IED
+JD -down-( ITX
+JD -down-( IPUSH
+IED -down- ED
+ITX -down- TD
+IPUSH -down- PUSH
+@enduml

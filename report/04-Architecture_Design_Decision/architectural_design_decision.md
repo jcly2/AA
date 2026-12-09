@@ -735,42 +735,71 @@ QA-04는 확대 규모 장치 400만 대에서 다음을 요구한다. ① 개�
 **Design Goal**: 장치 400만 대의 고장과 지역 통신 단절을 5분 안에 탐지하고 10초 안에 거치대 서비스를 중지하되, 상태 조회 부하를 장치 수 대비 최소로 유지해 확대 규모에서도 감시 비용과 반납 처리(QA-01)에 미치는 영향을 작게 한다. 이때 일시적 순단으로 정상 거치대를 멈추는 오탐은 운영에서 조정할 수 있는 수준으로 둔다.
 
 ## Design Approach List (각 Approach 별 2 페이지 이내)
+**대안 도출 1단계: 가용성 전술을 Design Goal로 거르기** (QA-04 품질 속성: Reliability – Availability. ①~④는 Response Measure)
+
+| 분류 | 전술 | 판단 | 이유 |
+| --- | --- | --- | --- |
+| Fault Detection | Ping/Echo | **채택** | 장치는 조회에만 응답하므로 유일한 탐지 수단이다. 조회 간격이 두 DA를 가른다(①) |
+| | Heartbeat | **채택** (공통, 노드 쪽만) | 장치는 스스로 신호를 보내지 않고 장치 인터페이스는 바꾸지 않으므로 장치 쪽에는 쓸 수 없다. 감시 노드의 구간 lease 갱신(3초)에만 쓴다 |
+| | Time stamp | 제외 | Stimulus는 고장·무응답이지, 순서가 뒤바뀐 응답이 아니다 |
+| | Condition monitoring | 보조 | 주기 안 점검 미완료율과 순단 길이 통계를 경보로만 쓴다(위험 표) |
+| | Exception detection | **채택** (공통) | Timeout: 응답 대기 2초가 지나면 무응답 1회로 본다(①④) |
+| | Self-test | **채택** (공통) | 장치가 상태 응답에 자가 진단 결과를 담아 보내며(UC-03 단계 4), 이것으로 개별 고장을 탐지한다(①) |
+| | Sanity checking | 제외 | 문제는 잘못된 값이 아니라 고장과 무응답이다 |
+| | Voting | 제외 | 장치마다 응답 출처가 하나라 비교할 대상이 없다 |
+| Recovery: Preparation and Repair | Active Redundancy | 제외 | 여러 노드가 같은 장치를 조회하면 조회 부하가 배수로 늘어 Design Goal(부하 최소)과 충돌한다 |
+| | Passive Redundancy, Spare (cold) | 제외 | 감시 상태가 장비 상태 DB에 있어 대기 노드가 필요 없다. N+1 노드가 평소에도 조회에 참여한다 |
+| | Exception handling | **채택** (공통) | 판정 뒤 관제 관리자 알림 발송을 요청한다(①) |
+| | Rollback | 제외 | 되돌릴 처리 상태가 없다 |
+| | Software upgrade | 제외 | Stimulus는 장치 고장이며, 계획 정비는 대상이 아니다 |
+| | Retry | **채택** | 무응답 장치를 다시 조회해 연속 3회를 확인한다(DA #1은 다음 주기들, DA #2는 30초 재조회). 복구도 연속 3회 정상으로 확인한다(①) |
+| | Ignore faulty behavior | 제외 | 순단은 3회 확인(Retry)으로 거르므로 따로 무시할 출처가 없다 |
+| | Degradation | 제외 | 기능을 줄이는 것이 아니라 고장 거치대만 빼는 것이므로 Removal from service로 다룬다 |
+| | Reconfiguration | **채택** (공통) | 멈춘 감시 노드의 대여소 구간을 남은 노드가 lease 만료 뒤 넘겨받는다 |
+| Recovery: Reintroduction | Shadow operation, Escalating Restart | 제외 | 고친 노드를 다시 넣는 절차라 5분 탐지와 관계없다 |
+| | State Resynchronization | **채택** | 구간을 넘겨받은 노드가 장비 상태 DB의 무응답 횟수로 재조회 큐를 다시 만든다(DA #2) |
+| Fault Prevention | Removal from service | **채택** (공통) | 고장·단절로 판정된 거치대를 서비스 중지 상태로 두어 중지 뒤 승인을 0건으로 막는다(②) |
+| | Predictive model | 제외 | 상태 응답은 정상·고장만 알려 예측할 징후가 없다 |
+| | Exception prevention, Increase competence set | 제외 | 코드 수준 기법이거나, 처리 범위를 넓혀 흡수할 오류가 Stimulus에 없다 |
+
+**대안 도출 2단계: 남은 전술을 "조회 간격을 어떻게 정하는가"로 묶기**
+
+| 전략 | 묶인 전술 | DA |
+| --- | --- | --- |
+| **모든 장치를 같은 짧은 간격으로 확인한다**: 3회 무응답을 이어지는 정기 주기에서 확인한다 | Ping/Echo(고정 80초) + Retry(다음 주기 재조회) | DA #1 고정 주기 전수 조회 |
+| **의심 장치만 빨리 다시 확인한다**: 평소에는 긴 간격으로 조회하고, 한 번 응답하지 않은 장치만 짧은 간격으로 다시 조회한다 | Ping/Echo(200초) + Retry(30초 재조회) + State Resynchronization(재조회 큐 재구성) + 보조 성능 전술 Manage Sampling Rate | DA #2 적응형 조회 주기 |
+
+두 DA에 공통인 전술(Self-test, Exception detection(Timeout 2초), Exception handling, Reconfiguration(구간 lease), Removal from service)은 아래 "두 DA 모두 다음은 같게 둔다"에 모았다. 비동기 조회는 보조 성능 전술 Introduce Concurrency다.
+
 | DA | Title | 적용 Tactic·Pattern | 핵심 차이 |
 | --- | --- | --- | --- |
-| #1 | 고정 주기 전수 조회 | Ping/Echo(고정 80초 주기) | 모든 장치를 **같은 짧은 간격**으로 조회해, 3회 무응답을 다음 주기들에서 확인한다 |
-| #2 | 적응형 조회 주기 | Ping/Echo, Manage Sampling Rate(의심 장치만 빠른 재조회) | 평소에는 **긴 간격**으로 조회하고, 한 번 응답하지 않은 장치만 **짧은 간격으로 다시** 조회한다 |
+| #1 | 고정 주기 전수 조회 | Ping/Echo(고정 80초 주기), Retry(다음 주기 재조회) | 모든 장치를 **같은 짧은 간격**으로 조회해, 3회 무응답을 다음 주기들에서 확인한다 |
+| #2 | 적응형 조회 주기 | Ping/Echo(200초 주기), Retry(30초 재조회 2회), State Resynchronization(재조회 큐 재구성). 보조: Manage Sampling Rate(의심 장치만 빠른 재조회) | 평소에는 **긴 간격**으로 조회하고, 한 번 응답하지 않은 장치만 **짧은 간격으로 다시** 조회한다 |
 
 두 DA 모두 다음은 같게 둔다.
 - **대여소 구간 소유**: 장비 감시 노드는 대여소를 해시 구간으로 나누어 맡는다. 구간 소유는 장비 상태 DB에 lease(10초, 3초마다 갱신, 가정값)로 기록하므로, 노드가 멈추면 남은 노드가 lease 만료 뒤 넘겨받는다(QA-02 Design Decision의 규칙). 넘겨받은 노드는 이번 주기에 조회하지 못한 장치를 먼저 조회하므로(UC-03 E2), 노드 장애로 늘어나는 탐지 지연은 약 10초 이내다. 해시 구간이라 단절 지역의 장치가 모든 노드에 고르게 흩어져 한 노드에 대기가 몰리지 않는다.
 - **비동기 조회와 응답 대기 제한**: 조회는 비동기 I/O로 보내고 응답 대기 제한은 2초(가정값, 상태 응답 0.5초의 4배)다. 대기 중인 조회는 작업자를 붙잡지 않으므로 단절 장치가 늘어도 다른 장치의 조회 순서는 밀리지 않는다(④). 주기 안에 조회하지 못한 장치는 다음 주기에 먼저 조회한다(UC-03 E2).
 - **중지 반영**: 고장·통신 단절을 판정하면 바로 거래 DB에 거치대 서비스 중지를 조건부 갱신으로 쓴다(1초 이내). 대여 승인은 같은 트랜잭션에서 거치대 서비스 상태를 확인하므로 중지 뒤 승인은 0건이다(②). 지역 단절이면 대여소 단위로 한꺼번에 중지해, 장치 2만 대분이 아니라 대여소 500곳분(쓰기 500건)만 쓴다. 장비 감시 그룹의 거래 DB 연결 상한 10개(QA-01 Design Decision)로 약 2.5초(500 ÷ 초당 200건)에 끝나 ② 안이다.
 
+QA-04는 두 DA가 장비상태조회의 내부 구성(재조회큐 유무)과 장비 감시 노드 수가 다르므로, 두 DA 모두 Structure View(그림 4-1의 장비상태조회를 안에서 나눈 구성), Deployment View, 지역 통신 단절 Behavior View로 비교한다.
+
 ## Design Approach #1 Description: 고정 주기 전수 조회
 **핵심 기법**: 모든 장치를 80초마다 한 번씩 조회한다(Ping/Echo). 노드 안의 주기 스케줄러가 맡은 구간의 장치를 80초에 고르게 나누어 조회 순서를 정한다. 3회 무응답은 이어지는 세 주기에서 확인한다.
 
-**그림 4-15. QA-04 DA #1 Structure View (장비 감시 노드 1대의 구성)**
-```mermaid
-flowchart LR
-  TM[장비점검 Timer]
-  subgraph MON[장비 감시 노드 · 대여소 해시 구간 소유]
-    SC[주기 스케줄러<br>80초에 구간 장치 고르게 배치]
-    PQ[조회 송신<br>비동기 · 대기 제한 2초]
-    JD[판정<br>고장 응답 / 연속 3회 무응답]
-  end
-  DEV[장치 4종]
-  EDB[(장비 상태 DB<br>구간 lease · 무응답 횟수)]
-  TDB[(거래 DB<br>거치대 서비스 상태)]
-  PUSH[앱 푸시 서버]
-  TM --> SC
-  SC --> PQ
-  PQ -- 상태 조회 --> DEV
-  DEV -- 상태 응답 --> JD
-  PQ -- 시간 초과 --> JD
-  JD -- 결과 · 무응답 횟수 --> EDB
-  JD -- 서비스 중지 --> TDB
-  JD -- 관제 알림 --> PUSH
-```
-범례: 사각형 = 노드 안의 컴포넌트, 묶음 상자 = 컴포넌트 묶음, 원통 = 저장소, 실선 화살표 = 작업·데이터 흐름
+**그림 4-15. QA-04 DA #1 Structure View (UML Component Type, 장비상태조회의 내부 구성)**
+![QA-04 DA #1 Structure View](../diagrams/puml/png/qa04_da1_structure.png)
+범례: 폴더 모양 묶음 = package(괄호 안은 그 그룹의 노드 수), 컴포넌트 아이콘 사각형 = Component, «external» = 외부 장치·시스템, 큰 컴포넌트 안의 컴포넌트 = 그림 4-1의 장비상태조회를 안에서 나눈 부품, 컴포넌트 경계의 작은 사각형 = Port(조회송신이 p장치로 장치와 이어짐), 원(ball)과 반원(socket)의 맞물림 = 인터페이스의 제공·요구, 화살표 = Timer의 주기 신호. I알림발송은 2장의 앱 푸시 인터페이스다. 원본: `../diagrams/puml/qa04_da1_structure.puml`, PNG: `../diagrams/puml/png/qa04_da1_structure.png`
+
+장비상태조회 안의 부품이 주고받는 인터페이스는 다음과 같다. 장치·데이터 접근과의 인터페이스(I장치상태, I장비상태기록, I거래기록)는 그림 4-1과 같다.
+
+| 인터페이스 | 제공 | 요구 | 내용 |
+| --- | --- | --- | --- |
+| I조회요청 | 조회송신 | 주기스케줄러 (DA #2는 재조회큐도) | 장치 ID 조회 요청. 조회송신이 비동기로 보내고 대기 제한 2초를 잰다 |
+| I조회결과 | 판정 | 조회송신 | 상태 응답(기능별 상태, 자가 진단 결과) 또는 시간 초과 |
+
+**그림 4-16. QA-04 DA #1 Deployment View (UML Deployment)**
+![QA-04 DA #1 Deployment View](../diagrams/draw_io/png/qa04_da1_deployment.png)
+범례: 입체 상자 = Node(«device» = 서버·장치, «executionEnvironment» = 장비 안의 실행 환경(애플리케이션 런타임, DBMS), «external system» = 외부 시스템, [n] = 노드·장치 수, {…} = 노드 1대 사양·역할), «artifact» 상자 = Artifact(실행 환경에 배치된 아티팩트. 이름은 담긴 컴포넌트이며, 컴포넌트 1개를 아티팩트 1개로 배포), 원통 = DB, 실선 = 통신 경로(글은 내용·양, 양끝 숫자는 그 경로에 참여하는 노드·장치 수, * = 여러 대). 장비 감시 노드 [10]은 10대 모두 조회에 참여하며(9대 + 예비 1대), 대여소 해시 구간을 lease로 나누어 맡는다. 장비 상태 DB의 비동기 대기 DB는 QA-02 Design Decision과 같아 생략했다. 원본: `../diagrams/draw_io/qa04_da1_deployment.drawio`(요소·연결 원본 `../diagrams/puml/qa04_da1_deployment.puml`, 배치는 손으로 정리), PNG: `../diagrams/draw_io/png/qa04_da1_deployment.png`
 
 | 항목 | 값 (확대 규모 400만 대) |
 | --- | --- |
@@ -780,55 +809,49 @@ flowchart LR
 | 단절로 판정되는 순단 | 첫 무응답부터 세 번째 무응답까지 약 160초 이상 이어진 순단 |
 | 지역 단절 때 추가 대기 | 2만 대 ÷ 80초 × 2초 = 동시 대기 약 500건 증가 |
 
-**그림 4-16. QA-04 DA #1 Behavior View (지역 통신 단절, 장치 1대 기준)**
+**그림 4-17. QA-04 DA #1 Behavior View (지역 통신 단절, 장치 1대 기준)**
 ```mermaid
 sequenceDiagram
-  participant SC as 주기 스케줄러
-  participant DEV as 잠금 장치(단절 지역)
-  participant JD as 판정
-  participant EDB as 장비 상태 DB
-  participant TDB as 거래 DB
+  participant TM as :장비점검Timer
+  participant SC as :주기스케줄러<br>(감시 노드 k)
+  participant PQ as :조회송신<br>(감시 노드 k)
+  participant DEV as :잠금장치<br>(단절 지역)
+  participant JD as :판정<br>(감시 노드 k)
+  participant ED as :장비상태데이터관리<br>(감시 노드 k)
+  participant TD as :거래데이터관리<br>(감시 노드 k)
+  participant PUSH as :앱푸시서버
   Note over DEV: t=0 통신 단절
-  SC->>DEV: 상태 조회(주기 1, 최대 80초 뒤)
-  JD->>EDB: 무응답 1회(2초 대기 뒤)
-  SC->>DEV: 상태 조회(주기 2, +80초)
-  JD->>EDB: 무응답 2회
-  SC->>DEV: 상태 조회(주기 3, +80초)
-  JD->>EDB: 무응답 3회, "통신 단절" 기록
-  JD->>TDB: 대여소 단위 서비스 중지
-  Note over SC,TDB: 탐지 약 4.2분
+  loop 주기 1~3 (80초 간격, 첫 조회는 최대 80초 뒤)
+    TM->>SC: 점검 주기 도래
+    SC->>PQ: 조회 요청(장치 ID)
+    PQ->>DEV: 상태 조회
+    PQ->>PQ: 대기 제한 2초 초과
+    PQ->>JD: 시간 초과
+    JD->>ED: 무응답 횟수 1 증가
+  end
+  JD->>ED: 무응답 3회, "통신 단절" 기록
+  JD->>TD: 대여소 단위 서비스 중지
+  JD->>PUSH: 알림 발송 요청(관제 관리자, 통신 단절)
+  Note over TM,PUSH: 탐지 약 4.2분
 ```
-범례: 세로선 = 참여 요소, 실선 화살표 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, 노트 = 상태·조건 설명
+범례: 세로선 = 그림 4-15·4-16의 요소 인스턴스(:타입, 괄호 안은 배치된 노드. :장비점검Timer는 UC-03의 Timer Actor. 장비 상태 DB와 거래 DB는 각 데이터관리 컴포넌트 뒤의 저장소라 따로 그리지 않음), 실선 화살표 = 요청·메시지, 자기 화살표 = 내부 처리, loop 상자 = 반복, 노트 = 상태·조건 설명
 
 ## Design Approach #2 Description: 적응형 조회 주기
 **핵심 기법**: 평소에는 모든 장치를 200초마다 조회한다. 조회에 한 번 응답하지 않은 장치는 "의심" 상태로 두고 재조회 큐에 넣어 30초 간격으로 두 번 더 조회한다(Manage Sampling Rate). 세 번 모두 응답이 없으면 통신 단절로 판정한다. 통신 단절·고장 상태의 장치가 정상을 응답하면 같은 30초 간격으로 두 번 더 조회해 연속 3회 정상(UC-03 A3)을 빨리 확인한다.
 
-**그림 4-17. QA-04 DA #2 Structure View (장비 감시 노드 1대의 구성)**
-```mermaid
-flowchart LR
-  TM[장비점검 Timer]
-  subgraph MON[장비 감시 노드 · 대여소 해시 구간 소유]
-    SC[주기 스케줄러<br>200초에 구간 장치 고르게 배치]
-    RQ[재조회 큐<br>의심·복구 확인 장치 · 30초 간격]
-    PQ[조회 송신<br>비동기 · 대기 제한 2초]
-    JD[판정<br>고장 응답 / 연속 3회 무응답]
-  end
-  DEV[장치 4종]
-  EDB[(장비 상태 DB<br>구간 lease · 무응답 횟수)]
-  TDB[(거래 DB<br>거치대 서비스 상태)]
-  PUSH[앱 푸시 서버]
-  TM --> SC
-  SC --> PQ
-  RQ --> PQ
-  PQ -- 상태 조회 --> DEV
-  DEV -- 상태 응답 --> JD
-  PQ -- 시간 초과 --> JD
-  JD -- 무응답 1회 · 복구 응답 --> RQ
-  JD -- 결과 · 무응답 횟수 --> EDB
-  JD -- 서비스 중지 --> TDB
-  JD -- 관제 알림 --> PUSH
-```
-범례: 사각형 = 노드 안의 컴포넌트, 묶음 상자 = 컴포넌트 묶음, 원통 = 저장소, 실선 화살표 = 작업·데이터 흐름
+**그림 4-18. QA-04 DA #2 Structure View (UML Component Type, 장비상태조회의 내부 구성)**
+![QA-04 DA #2 Structure View](../diagrams/puml/png/qa04_da2_structure.png)
+범례: 그림 4-15와 같다. DA #2에서는 재조회큐가 더해져, 판정이 요구하는 I재조회등록을 제공하고 조회송신의 I조회요청을 요구한다. 원본: `../diagrams/puml/qa04_da2_structure.puml`, PNG: `../diagrams/puml/png/qa04_da2_structure.png`
+
+| 인터페이스 | 제공 | 요구 | 내용 |
+| --- | --- | --- | --- |
+| I재조회등록 | 재조회큐 | 판정 | 무응답 1회인 의심 장치, 정상을 응답한 고장·단절 장치(복구 확인)를 등록. 30초 간격으로 2회 다시 조회 |
+
+I조회요청·I조회결과는 그림 4-15의 표와 같다.
+
+**그림 4-19. QA-04 DA #2 Deployment View (UML Deployment)**
+![QA-04 DA #2 Deployment View](../diagrams/draw_io/png/qa04_da2_deployment.png)
+범례: 그림 4-16과 같다. 장비 감시 노드 [5]는 4대 + 예비 1대이며, 장치 쪽 경로의 양은 평소 조회와 지역 단절 때 더해지는 재조회다. 원본: `../diagrams/draw_io/qa04_da2_deployment.drawio`(요소·연결 원본 `../diagrams/puml/qa04_da2_deployment.puml`, 배치는 손으로 정리), PNG: `../diagrams/draw_io/png/qa04_da2_deployment.png`
 
 | 항목 | 값 (확대 규모 400만 대) |
 | --- | --- |
@@ -843,27 +866,39 @@ flowchart LR
 - **재조회 큐**: 노드마다 메모리에 두며, 무응답 횟수는 장비 상태 DB에도 기록한다. 노드가 멈춰 구간을 넘겨받은 노드는 DB의 무응답 횟수가 1~2인 장치를 재조회 큐에 다시 넣는다.
 - **설정값**: 기본 주기(200초)와 재조회 간격(30초)은 설정으로 바꿀 수 있다. 탐지 최대치 = 기본 주기 + 재조회 간격 × 2 + 대기·처리 시간이 5분을 넘지 않는 범위에서만 바꾼다.
 
-**그림 4-18. QA-04 DA #2 Behavior View (지역 통신 단절, 장치 1대 기준)**
+**그림 4-20. QA-04 DA #2 Behavior View (지역 통신 단절, 장치 1대 기준)**
 ```mermaid
 sequenceDiagram
-  participant SC as 주기 스케줄러
-  participant RQ as 재조회 큐
-  participant DEV as 잠금 장치(단절 지역)
-  participant JD as 판정
-  participant EDB as 장비 상태 DB
-  participant TDB as 거래 DB
+  participant TM as :장비점검Timer
+  participant SC as :주기스케줄러<br>(감시 노드 k)
+  participant RQ as :재조회큐<br>(감시 노드 k)
+  participant PQ as :조회송신<br>(감시 노드 k)
+  participant DEV as :잠금장치<br>(단절 지역)
+  participant JD as :판정<br>(감시 노드 k)
+  participant ED as :장비상태데이터관리<br>(감시 노드 k)
+  participant TD as :거래데이터관리<br>(감시 노드 k)
+  participant PUSH as :앱푸시서버
   Note over DEV: t=0 통신 단절
-  SC->>DEV: 상태 조회(정기, 최대 200초 뒤)
-  JD->>EDB: 무응답 1회(2초 대기 뒤)
+  TM->>SC: 점검 주기 도래(200초 간격)
+  SC->>PQ: 조회 요청(장치 ID, 최대 200초 뒤)
+  PQ->>DEV: 상태 조회
+  PQ->>PQ: 대기 제한 2초 초과
+  PQ->>JD: 시간 초과
+  JD->>ED: 무응답 1회 기록
   JD->>RQ: 의심 장치 등록
-  RQ->>DEV: 상태 조회(+30초)
-  JD->>EDB: 무응답 2회
-  RQ->>DEV: 상태 조회(+30초)
-  JD->>EDB: 무응답 3회, "통신 단절" 기록
-  JD->>TDB: 대여소 단위 서비스 중지
-  Note over SC,TDB: 탐지 약 4.5분
+  loop 재조회 2회 (30초 간격)
+    RQ->>PQ: 조회 요청(장치 ID)
+    PQ->>DEV: 상태 조회
+    PQ->>PQ: 대기 제한 2초 초과
+    PQ->>JD: 시간 초과
+    JD->>ED: 무응답 횟수 1 증가
+  end
+  JD->>ED: 무응답 3회, "통신 단절" 기록
+  JD->>TD: 대여소 단위 서비스 중지
+  JD->>PUSH: 알림 발송 요청(관제 관리자, 통신 단절)
+  Note over TM,PUSH: 탐지 약 4.5분
 ```
-범례: 세로선 = 참여 요소, 실선 화살표 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, 노트 = 상태·조건 설명
+범례: 세로선 = 그림 4-18·4-19의 요소 인스턴스(그 밖에는 그림 4-17과 같음), 실선 화살표 = 요청·메시지, 자기 화살표 = 내부 처리, loop 상자 = 반복, 노트 = 상태·조건 설명
 
 ## Decision (1페이지 이내)
 **QA-04 대규모 장치 고장 탐지**: DA #1 고정 주기 전수 조회 vs DA #2 적응형 조회 주기
@@ -925,7 +960,7 @@ QA-01 Design Decision에서는 반납 처리와 판정을 비동기로 나누고
 ## Design Approach #1 Description: 복제된 메시지 큐와 판정 작업자 풀
 **핵심 기법**: 후속 작업 큐를 브로커 3대에 영구 저장·복제하고, 판정 작업자들이 큐에서 작업을 하나씩 받아 동시에 처리한다(Point-to-Point Messaging). 작업자는 판정 결과를 커밋한 뒤에야 큐에 처리 완료(ack)를 보내므로, 작업자가 도중에 멈추면 큐가 그 작업을 다른 작업자에게 다시 전달한다(message acknowledgement, Timeout).
 
-**그림 4-19. QA-05 DA #1 Deployment View**
+**그림 4-21. QA-05 DA #1 Deployment View**
 ```mermaid
 flowchart LR
   subgraph TX[대여·반납 노드 그룹]
@@ -979,7 +1014,7 @@ flowchart LR
 | 큐 전체 장애 시 ① | 장애 55초 이하: 1분 초과 0건. 복구 목표 60초: 1분 초과 약 1,100건(피크 1시간 36만 건의 약 0.3%). 약 70초 초과: 1분 초과가 3,600건(1%)을 넘음 | 복구 목표 60초 안이면 99% 1분 이내 |
 | ④ 판정 불가 알림 | 결과 커밋 직후 같은 작업자가 요청, 약 1~2초 | 99% 10초 이내 |
 
-**그림 4-20. QA-05 DA #1 Behavior View (판정 중 작업자 1이 멈춤)**
+**그림 4-22. QA-05 DA #1 Behavior View (판정 중 작업자 1이 멈춤)**
 ```mermaid
 sequenceDiagram
   participant MQ as 후속 작업 큐
@@ -1004,7 +1039,7 @@ sequenceDiagram
 ## Design Approach #2 Description: 거래 DB 직접 폴링
 **핵심 기법**: 큐를 두지 않고, 판정 작업자가 1초마다 거래 DB의 "대기" [판정 작업]을 20건씩 조건부 갱신으로 가져간다(Repository Style, lease 30초로 장애 탐지하는 Timeout). 작업자가 멈추면 lease가 끝난 작업을 다른 작업자가 넘겨받는다. QA-02·QA-03 Design Decision과 같은 lease 규칙이다.
 
-**그림 4-21. QA-05 DA #2 Deployment View**
+**그림 4-23. QA-05 DA #2 Deployment View**
 ```mermaid
 flowchart LR
   subgraph TX[대여·반납 노드 그룹]
@@ -1035,7 +1070,7 @@ flowchart LR
 - **거래 DB 부하**: 가져가기 쓰기 초당 약 100건과 폴링 조회(작업자 수 × 초당 1회)가 판정 결과 쓰기에 더해진다. 거래 DB 쓰기는 초당 약 560건에서 약 660건(약 +18%)이 되고, 최신 [판정 작업] 행에 반납 확정 커밋(행 삽입)과 가져가기(행 갱신)가 겹친다.
 - **시간**: 폴링 간격 때문에 판정 시작이 평균 0.5초 늦어진다. 작업자 장애 시에는 lease 만료까지 최대 30초 늦어진다. 둘 다 1분 목표 안이다.
 
-**그림 4-22. QA-05 DA #2 Behavior View (판정 중 작업자 1이 멈춤)**
+**그림 4-24. QA-05 DA #2 Behavior View (판정 중 작업자 1이 멈춤)**
 ```mermaid
 sequenceDiagram
   participant W1 as 판정 작업자 1

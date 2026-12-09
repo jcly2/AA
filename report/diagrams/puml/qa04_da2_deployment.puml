@@ -1,0 +1,38 @@
+@startuml
+skinparam defaultFontName "Malgun Gothic"
+skinparam shadowing false
+skinparam linetype polyline
+skinparam nodesep 70
+skinparam ranksep 140
+left to right direction
+
+node "대여소 장치 [400만] {인식 리더기·잠금 장치·카메라·키오스크}" as DEV <<device>>
+
+node "장비 감시 노드 [5] {16 vCPU, 4대 + 예비 1대, 대여소 해시 구간 lease}" as N_MON <<device>> {
+  node "애플리케이션 런타임" as N_MON_EE <<executionEnvironment>> {
+    artifact "장비상태조회" as A_HC <<artifact>>
+    artifact "장비상태데이터관리" as A_ED <<artifact>>
+    artifact "거래데이터관리" as A_TD <<artifact>>
+  }
+}
+
+node "장비 상태 DB 서버" as D_ED <<device>> {
+  node "DBMS" as D_ED_EE <<executionEnvironment>> {
+    database "장비 상태 DB" as EDB
+  }
+}
+node "거래 DB 원본 서버" as D_TX <<device>> {
+  node "DBMS" as D_TX_EE <<executionEnvironment>> {
+    database "거래 DB" as TDB
+  }
+}
+node "앱 푸시 서버" as PUSH <<external system>>
+
+A_HC -[hidden]> A_ED
+A_ED -[hidden]> A_TD
+
+DEV "*" -- "5" N_MON : 상태 조회·응답 평소 초당 약 2만 건\n단절 때 재조회 초당 약 700건 더함
+N_MON "5" -- "1" EDB : 결과·무응답 횟수, 구간 lease\n상태가 바뀐 장치만 쓰기
+N_MON "5" -- "1" TDB : 거치대 서비스 중지\n지역 단절 때 대여소 단위 최대 500건
+N_MON "5" -- "1" PUSH : 관제 관리자 알림
+@enduml
