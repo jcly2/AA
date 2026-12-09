@@ -416,29 +416,31 @@ QA-02는 가용성이라 노드 배치와 인계 경로가 비교 대상이므�
 **그림 4-8. QA-02 DA #1 Behavior View (반납 처리 중 노드 1이 멈춤)**
 ```mermaid
 sequenceDiagram
-  participant RD as 인식 리더기
-  participant LB as 부하 분산기
-  participant N1 as 노드 1
-  participant N2 as 노드 2(복구 스캐너)
-  participant TDB as 거래 DB
-  participant LK as 잠금 장치
+  participant RD as :인식리더기
+  participant LB as :부하분산기
+  participant N1 as :반납처리<br>(노드 1)
+  participant SC as :복구스캐너<br>(노드 2)
+  participant N2 as :반납처리<br>(노드 2)
+  participant TDB as :거래DB
+  participant LK as :잠금장치
   RD->>LB: 태그 인식 통보
   LB->>N1: 전달
-  N1->>TDB: 처리 행 기록(반납 처리 중, 소유 N1, 버전 1, lease 10초)
+  N1->>TDB: 처리 행 기록(반납 처리 중, 소유 노드 1, 버전 1, lease 10초)
   N1->>LK: 잠금 명령
   Note over N1: 노드 1 중단
   LB->>LB: health check 3회 실패, 노드 1 제외(3초)
-  Note over N2: lease 만료 뒤 2초 주기 스캔
-  N2->>TDB: 조건부 갱신(소유 N1·버전 1 → 소유 N2·버전 2)
-  N2->>LK: 상태 조회
-  LK-->>N2: 잠김(상태 응답 시각)
-  N2->>TDB: 반납 확정 커밋(버전 2 일치 확인)
+  Note over SC: lease 만료(최대 10초) 뒤 2초 주기 스캔
+  SC->>TDB: 조건부 갱신(소유 노드 1·버전 1 → 소유 노드 2·버전 2)
+  SC->>LK: 상태 조회
+  LK-->>SC: 잠김(상태 응답 시각)
+  SC->>TDB: 반납 확정 커밋(버전 2 일치 확인)
   RD->>LB: 재연결 후 미확인 통보 재전송
   LB->>N2: 전달
+  N2->>TDB: 처리 행 조회(확정됨)
   N2-->>RD: 이미 확정된 결과를 돌려줌(가정 29)
   Note over N1,TDB: 노드 1이 되살아나 버전 1로 커밋하면 거부됨
 ```
-범례: 세로선 = 참여 요소, 실선 화살표 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, 노트 = 상태·조건 설명
+범례: 세로선 = 그림 4-7에 배치된 요소의 인스턴스(:타입, 괄호 안은 배치된 노드), 실선 화살표 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, 노트 = 상태·조건 설명
 
 ## Design Approach #2 Description: Active-Passive 구성과 처리 상태 체크포인트
 **핵심 기법**: 대여·반납 처리 노드 1대에 대기 노드 2대를 둔다(Passive Redundancy, warm spare). 처리 노드는 요청의 단계가 바뀔 때마다(처리 시작 → 잠금 명령 보냄 → 결과 받음) 처리 상태를 대기 노드에 동기로 복제한다(State Resynchronization). 처리 노드와 대기 노드 사이 heartbeat가 끊기면 대기 노드 1대가 처리 노드의 주소(가상 IP)를 넘겨받고 체크포인트에서 처리를 이어간다.
@@ -458,21 +460,23 @@ sequenceDiagram
 - **split-brain 대비**: 처리 노드와 대기 노드 사이 네트워크만 끊기면 두 노드가 모두 처리 노드로 동작할 수 있다. 대기 노드는 인계할 때 처리 행의 버전을 올려 공통 펜싱으로 기존 처리 노드의 커밋을 막는다.
 - **소요 시간**: 대여·반납 노드 장애는 새 요청이 탐지 3초 + 가상 IP 인계 2초로 약 5초 만에 회복되고, 처리 중 요청 정리는 상태 조회 최대 2초와 확정 커밋 약 0.5초를 더해 약 7.5초다. 거래 DB 원본 장애는 원본 lease 10초 + 승격 5초 + 재연결 5초 + 상태 조회 2초 + 확정 커밋 약 0.5초로 약 22.5초다(복구 스캐너가 없어 DA #1보다 스캔 2초가 짧다).
 
-**그림 4-10. QA-02 DA #2 Behavior View (반납 처리 중 처리 노드 A가 멈춤)**
+**그림 4-10. QA-02 DA #2 Behavior View (반납 처리 중 처리 노드가 멈춤)**
 ```mermaid
 sequenceDiagram
-  participant RD as 인식 리더기
-  participant A as 처리 노드 A
-  participant S as 대기 노드 A'
-  participant TDB as 거래 DB
-  participant LK as 잠금 장치
+  participant RD as :인식리더기
+  participant A as :반납처리<br>(처리 노드)
+  participant CP as :상태복제<br>(대기 노드 1)
+  participant S as :반납처리<br>(대기 노드 1)
+  participant TDB as :거래DB
+  participant LK as :잠금장치
   RD->>A: 태그 인식 통보
   A->>TDB: 처리 행 기록(반납 처리 중, 버전 1)
-  A->>S: 체크포인트(처리 시작)
+  A->>CP: 체크포인트(처리 시작)
   A->>LK: 잠금 명령
-  A->>S: 체크포인트(잠금 명령 보냄)
-  Note over A: 처리 노드 A 중단
-  S->>S: heartbeat 3회 누락(3초), 가상 IP 인계(약 2초)
+  A->>CP: 체크포인트(잠금 명령 보냄)
+  Note over A: 처리 노드 중단
+  CP->>CP: heartbeat 3회 누락(3초), 가상 IP 인계(약 2초)
+  CP->>S: 체크포인트의 처리 중 요청 넘김
   S->>TDB: 조건부 갱신(버전 1 → 2)
   S->>LK: 상태 조회
   LK-->>S: 잠김(상태 응답 시각)
@@ -480,7 +484,7 @@ sequenceDiagram
   RD->>S: 재연결 후 미확인 통보 재전송
   S-->>RD: 이미 확정된 결과를 돌려줌(가정 29)
 ```
-범례: 세로선 = 참여 요소, 실선 화살표 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, 노트 = 상태·조건 설명
+범례: 세로선 = 그림 4-9에 배치된 요소의 인스턴스(:타입, 괄호 안은 배치된 노드), 실선 화살표 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, 노트 = 상태·조건 설명
 
 ## Decision (1페이지 이내)
 **QA-02 서버 노드 장애 시 대여·반납 재개**: DA #1 다중 처리 노드와 DB lease 재배정 vs DA #2 Active-Passive 구성과 처리 상태 체크포인트
