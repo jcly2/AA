@@ -229,9 +229,9 @@
 - [ ] Context Diagram의 인터페이스 화살표에는 **이름만** 붙인다. 프로토콜(«https» 등)은 적지 않는다(멘토 M3). Multiplicity는 EE 이름 아래 `[n]`으로 적는다.
 - [ ] 그림 원본(스크립트·머메이드 등)과 그림, 본문 표의 내용이 같다.
 - [ ] 본문 폭에 맞춰 줄어들어도 글자가 6pt보다 작아지지 않는다.
-- [ ] 그림을 고해상도로 embed했다. 내장 이미지가 `report/diagrams/`의 원본 PNG(2배 해상도)와 같은 픽셀 크기이고, 200% 확대해도 글자가 깨지지 않는다. Word의 "파일의 이미지 압축 안 함"을 켜 둔다. [Final p76]
+- [ ] 그림을 고해상도로 embed했다. 내장 이미지가 `report/diagrams/`의 원본 PNG(2배 해상도)와 같은 픽셀 크기이고, 200% 확대해도 글자가 깨지지 않는다. Word의 "파일의 이미지 압축 안 함"을 켜 둔다. [Final p83]
 - [ ] 4~5장 후보안 그림은 **같은 View**(모두 Deployment 또는 모두 Structure)로 비교하고, 표·본문에 나온 컴포넌트·노드 대수(`[n]`)·역할(Active/Standby, Master/Slave)·외부 연동(앱 푸시·DB 연결 등)이 빠지지 않는다.
-- [ ] 그림 원본을 함께 제출한다. 이 과제는 EA 대신 다음 파일이 원본이다. Context: `system_context.mmd`·`.png` / UC Diagram: `use_case_gen.py`·`use_case.svg`·`.png` / UC별: `use_case_each_gen.py`·`uc/uc_NN.svg`·`.png` / 4~5장 그림: 해당 `.drawio`·`.png`. 압축해 첨부할 때는 `메일_첨부_안내.txt`의 .js 처리 방법을 따른다. [Final p76]
+- [ ] 그림 원본을 함께 제출한다. 이 과제는 EA 대신 다음 파일이 원본이다. Context: `system_context.mmd`·`.png` / UC Diagram: `use_case_gen.py`·`use_case.svg`·`.png` / UC별: `use_case_each_gen.py`·`uc/uc_NN.svg`·`.png` / 4~5장 그림: 해당 `.drawio`·`.png`. 압축해 첨부할 때는 `메일_첨부_안내.txt`의 .js 처리 방법을 따른다. [Final p83]
 
 ### 3.6 4장 Design Decision (Goal 0.5쪽 / Approach별 2쪽 / Decision 1쪽 이내)
 
@@ -260,7 +260,7 @@
 
 **Decision 표·단점·잔여 위험**
 - [ ] 표 기호 규칙을 통일한다: 아키텍처 결정과 무관하면 양쪽 `해당없음`, 관련은 있으나 한쪽에만 장·단점이 없으면 `없음`. 장단점은 ms·초·core·노드 수·비용으로 정량화한다.
-- [ ] 선택 근거가 설계 원칙(Cohesion, Coupling, Extensibility, Functional Flexibility, Separation of concerns, Consistency)으로 뒷받침되고, 위반하는 원칙이 있으면 이유를 설명한다. [Final p63, p72]
+- [ ] 선택 근거가 설계 원칙(Cohesion, Coupling, Extensibility, Functional Flexibility, Separation of concerns, Consistency)으로 뒷받침되고, 위반하는 원칙이 있으면 이유를 설명한다. [Final p70, p79]
 - [ ] **장애 범위와 잔여 위험 분리**: 이중화 규칙(예: 1-of-2 동기 복제)으로 보장하는 Stimulus 범위(1대 장애 RPO 0)와 범위 밖 동시 장애(원본+확인 대기 동시 중단, 브로커 전체 중단 시 1분 SLO 초과 가능)의 잔여 위험 및 복구 절차를 명시한다.
 
 ### 3.6.1 QA-01 작성 형식 기준 (QA-02~05를 맞출 때)
@@ -385,7 +385,7 @@ QA-01 Design Decision을 기준 사례로 삼는다. 다른 QA 절도 아래 형
 
 **쪽수 확인**: docx를 PDF로 변환해 장별 시작 쪽을 센다(예: `soffice --headless --convert-to pdf`, `pdftotext -f N -l N`). LibreOffice 변환은 Word와 쪽 나눔이 조금 다르므로 최종 확인은 Word에서 한다.
 
-**Final 제출본 추가 점검** [Final p76–77]
+**Final 제출본 추가 점검** [Final p83–84]
 
 - [ ] 강사가 코멘트한 Interim 파일 위에서 작업했다(강사 코멘트가 남아 있다).
 - [ ] 목차가 깨지지 않았다. Ctrl-F 탐색 창에 계층 목차가 보이고, 항목을 누르면 해당 위치로 이동한다.

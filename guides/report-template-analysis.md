@@ -10,7 +10,7 @@
 |---|---|---|
 | [양식 pN] | 보고서 양식 v4.2 (PDF 32쪽) | `references/template/2026 AA 인증과제-보고서-양식-v4.2.pdf` (`.docx`도 있음) |
 | [Interim pN] | 11월 Interim Report Feedback 강의 | `references/lectures/feedback/2026 AA 11월 Interim-Report-Feedback.pdf` |
-| [Final pN] | 11월 Final 리포트 작성안내 | `references/lectures/feedback/2026 AA 11월 Final 리포트 작성안내.pdf` |
+| [Final pN] | 11월 Final 리포트 작성안내 | `references/lectures/feedback/2026 AA 11월 Final 리포트 작성안내 updated.pdf` |
 | [예제-I pN] / [예제-F pN] | 다른 과제(취약계층돌봄) Interim / Final 피드백 요약 | `references/feedback-examples/` |
 
 - 쪽 번호는 PDF 쪽 번호다. 슬라이드 하단 번호와 다를 수 있다.
@@ -33,7 +33,7 @@
 | 5 | Architectural Design Description | 제시된 다이어그램·표 양식만 작성 | Structure / Behavior / Deployment View |
 | 6 | Epilogue | 1쪽 이내 | 6.1 소감, 더 연구해 볼 만한 주제, 특별하게 사용된 용어 등 [양식 p32] |
 
-하위 제목 형식 [양식 p14, p20; Final p80]
+하위 제목 형식 [양식 p14, p20; Final p87]
 - 3장 UC 명세: `3.1.2 UC-01 [UC Name]` 아래 `3.1.2.1 Use Case Scenario`
 - 4장: `4.1 Design Decision for QA-01 [Title]` 아래 Design Goal / Design Approach List(`4.1.2.1 Design Approach #1 Description: …`) / Decision
 
@@ -45,7 +45,7 @@ Stakeholder → Business Goal(BG) → System Feature(SF) → Use Case(UC) / QA S
 ```
 
 - 이 흐름은 양식 표의 ID 열(Related BG, System Feature ID, Related Use Case)에서 읽어 낸 구조다.
-- Overall Traceability는 Interim과 Final 모두에서 **따로 배점되는 평가 항목**이다(7절) [Interim p2–3; Final p75].
+- Overall Traceability는 Interim과 Final 모두에서 **따로 배점되는 평가 항목**이다(7절) [Interim p2–3; Final p82].
 - 추상화 수준: BG는 Why(이해관계자), SF는 What, UC·QA는 How(개발자) 수준이다 [Interim p6, p20].
 
 ---
@@ -268,10 +268,10 @@ Flow of Events 작성 기준
 - QA Type은 ISO/IEC 25010의 주·부 특성 이름으로 쓴다. 2023판에서 Usability는 Interaction capability로 바뀌었고 Flexibility(Scalability 포함), Safety가 생겼다 [Interim p93–96]. 정확성은 Performance가 아니고, 장애 탐지 시간은 성능이 아니라 가용성이다 [예제-I p214, p216].
 - Importance는 QA 간 trade-off가 생길 때 우선순위를 정하는 데 쓰며 비즈니스 측면에서 정한다 [Interim p100].
 - SF와의 관계는 "관련 있다"가 아니라 "이 SF 때문에 이 QAS가 도출됐다"는 근거가 있어야 한다 [Interim p101].
-- 정말 Top 5에 들 만큼 중요한지, 너무 협소하지 않은지 검토한다. **순서도 의미가 있어야 한다**(QA 충돌 시 기준) [Interim p110; Final p78].
+- 정말 Top 5에 들 만큼 중요한지, 너무 협소하지 않은지 검토한다. **순서도 의미가 있어야 한다**(QA 충돌 시 기준) [Interim p110; Final p85].
 - 가용성은 연계 시스템 고장만이 아니라 **우리 서버·DB 고장**도 고려한다 [Interim p110].
 - 앱 UI 사용성 QAS는 피한다(앱 UI는 기본 설계 범위가 아님). 너무 쉬운 QAS도 피하고, 패턴·tactic을 적용할 설계 재료가 되는 QAS를 고른다 [Interim p114].
-- QAS는 설계의 재료이자 평가 기준이다 [Final p78].
+- QAS는 설계의 재료이자 평가 기준이다 [Final p85].
 
 **3.2.2~3.2.6 QA-0x Title Scenario: 6요소 명세**
 
@@ -311,11 +311,11 @@ QA 유형별 작성 예시 [Interim p103–109]
 
 ### 2.4 Architectural Design Decision (QA별 반복: 4.1~4.5)
 
-QA-01~05 각각에 대해 **Design Goal → Design Approach List → Decision** 순서로 작성. 제목은 "Design Decision for QA-01 [Title]" [Final p80].
+QA-01~05 각각에 대해 **Design Goal → Design Approach List → Decision** 순서로 작성. 제목은 "Design Decision for QA-01 [Title]" [Final p87].
 
 #### Design Goal (0.5쪽 이내)
-- QA를 다시 서술하지 말고, 달성을 막는 **세부·구체적 설계 이슈**로 구체화. 대응하는 QAS보다 상세해야 함 [Final p67]
-- 서술한 Design Goal은 **Design Approach로 접근·달성**되어야 함 [양식 p19; Final p80]
+- QA를 다시 서술하지 말고, 달성을 막는 **세부·구체적 설계 이슈**로 구체화. 대응하는 QAS보다 상세해야 함 [Final p74]
+- 서술한 Design Goal은 **Design Approach로 접근·달성**되어야 함 [양식 p19; Final p87]
 - QA 유형별로 던질 질문
 
 | QA | Goal 설정 시 던질 질문 |
@@ -335,33 +335,33 @@ QA-01~05 각각에 대해 **Design Goal → Design Approach List → Decision** 
 - 목표 QA를 달성할 수 있는 **주요·타당한 대안을 식별하고 비교** [양식 p20]
   - 적절한 예: Design Goal이 application process의 liveness 분석일 때 *ping/echo vs heartbeat* 비교 [양식 p19]
   - 부적절한 예: *ping/echo(crash 탐지) vs exception handling(incorrect response 탐지)* 비교 (해결하려는 문제가 서로 다름)
-- 외부 연동 시스템·장치 및 사용자와의 인터페이스 방식은 **요구사항**이므로 Design Decision 대상이 아님 [양식 p19]. EE·EI는 설계 범위가 아니며 시스템 내부만 설계 [Final p69, p71]
+- 외부 연동 시스템·장치 및 사용자와의 인터페이스 방식은 **요구사항**이므로 Design Decision 대상이 아님 [양식 p19]. EE·EI는 설계 범위가 아니며 시스템 내부만 설계 [Final p76, p78]
 - **학습한 패턴·전술(tactic) 적용** 중심. 플랫폼·프레임워크 비교·선택, component·interface 식별과 거리가 있는 알고리즘 선택은 다루지 않음 [양식 p20]
 - 각 Approach 작성 기준
   - **Title**: 핵심 기법, 다른 DA와 차별성 명확
   - **설명**: 적절한 View(Structure / Behavior / Deployment)로 표현, 패턴·Tactics 적용을 **명시**. 각 DA 설명은 목표 Design Goal과 일관 [양식 p20]
-  - **설계 구체성**: 일반론이 아니라 **이 시스템에 적용한 아키텍처 모습**. 실질적이고 세부적인 design 제시 [양식 p20; Final p66]
+  - **설계 구체성**: 일반론이 아니라 **이 시스템에 적용한 아키텍처 모습**. 실질적이고 세부적인 design 제시 [양식 p20; Final p73]
 
 | 적용 설계 | 구체화해야 할 결정 |
 |---|---|
 | Layer 패턴 | Layer 수, 각 역할, Layer interface |
 | Health check | ping/echo vs heartbeat의 **단순 비교보다** health check 수준(liveness, state consistency(invariant))에 대한 결정 [양식 p20] |
-| Cache, Replication | 위치(노드 in-memory / 공용 DBMS), 보관 데이터, 동기화 시점·방법, 구조(key+value), 갱신 방법 [Final p70] |
+| Cache, Replication | 위치(노드 in-memory / 공용 DBMS), 보관 데이터, 동기화 시점·방법, 구조(key+value), 갱신 방법 [Final p77] |
 | Passive redundancy | 동기화 대상 데이터, 주기, 비용 |
-| Increase concurrency | thread pooling, scheduling, data race 대책(mutual exclusion) [Final p70] |
-| Maintain multiple copies of computation | 단위 생성·제거, 통신·동기화, 데이터 공유와 보호 [Final p70] |
+| Increase concurrency | thread pooling, scheduling, data race 대책(mutual exclusion) [Final p77] |
+| Maintain multiple copies of computation | 단위 생성·제거, 통신·동기화, 데이터 공유와 보호 [Final p77] |
 
 추가 규칙
-- Goal을 달성하는 방안끼리만 비교한다. **목적이 다른 설계·패턴, 다른 유형의 패턴, 다른 Architecture View를 쓴 설계끼리 비교하지 않는다**(예: Gateway vs Adapter, Adapter vs Abstract Factory) [Final p69, p71; 예제-F p33–35].
+- Goal을 달성하는 방안끼리만 비교한다. **목적이 다른 설계·패턴, 다른 유형의 패턴, 다른 Architecture View를 쓴 설계끼리 비교하지 않는다**(예: Gateway vs Adapter, Adapter vs Abstract Factory) [Final p76, p78; 예제-F p33–35].
 - DA와 problem의 수준을 맞춘다(노드 fault vs 프로세스 fault, dev-time vs run-time, 요청량 vs 데이터 접근) [예제-F p22–27].
 - 목표 QA를 달성할 수 없는 안(Pros가 없는 안, 목표 시간 안에 복구할 수 없는 cold spare 등)은 대안으로 내세우지 않는다 [예제-F p28–29].
 - 유지보수성은 Structure View(컴포넌트·인터페이스)로 설계한다 [예제-F p30, p37].
-- 대안이 하나뿐이고 그것을 선택해도 되지만 드문 경우다 [Final p68].
+- 대안이 하나뿐이고 그것을 선택해도 되지만 드문 경우다 [Final p75].
 - DA는 텍스트보다 다이어그램으로 표현한다 [예제-F p76, p79].
-- 참고(ADD 3.0 순서): Reference Architecture·Deployment Pattern으로 큰 그림 → 패턴으로 Primary Functionality 배치 → 다른 AD를 위한 Tactic 반영 [Final p58].
-- Design Concept는 5가지다: Reference Architecture, Deployment Pattern, Architecture Style, Tactics, Externally Developed Components(COTS·프레임워크·플랫폼) [Final p53]. 단계별 기법: Top Level Design은 Reference architecture·Deployment pattern·Architectural pattern·Tactics·외부 개발 컴포넌트, Component Level Design은 Tactics·Design pattern [Final p56]. 외부 개발 컴포넌트는 Design Concept이지만, 플랫폼·프레임워크끼리 비교·선택하는 것은 Design Approach가 아니다(위 규칙).
-- 분해(Decomposition) 결과는 AD를 만족해야 한다. 각 AD는 만족되었거나, 하위 요소 하나에 위임되었거나, 여러 하위 요소에 배분되어야 한다 [Final p59]. DA 설명과 5장 Component List에서 AD가 어느 컴포넌트로 갔는지 보이게 한다.
-- 분해 전략: 기능, 품질 속성(변경 영향 국소화, 병렬성·통신량·병목 관리), Archetype(도메인 핵심 타입), 아키텍처 패턴(패턴이 정의하는 요소로 분해), Build-vs-buy, Product line(공통·가변 컴포넌트), 팀 배분 [Final p60–62].
+- 참고(ADD 3.0 순서): Reference Architecture·Deployment Pattern으로 큰 그림 → 패턴으로 Primary Functionality 배치 → 다른 AD를 위한 Tactic 반영 [Final p65].
+- Design Concept는 5가지다: Reference Architecture, Deployment Pattern, Architecture Style, Tactics, Externally Developed Components(COTS·프레임워크·플랫폼) [Final p60]. 단계별 기법: Top Level Design은 Reference architecture·Deployment pattern·Architectural pattern·Tactics·외부 개발 컴포넌트, Component Level Design은 Tactics·Design pattern [Final p63]. 외부 개발 컴포넌트는 Design Concept이지만, 플랫폼·프레임워크끼리 비교·선택하는 것은 Design Approach가 아니다(위 규칙).
+- 분해(Decomposition) 결과는 AD를 만족해야 한다. 각 AD는 만족되었거나, 하위 요소 하나에 위임되었거나, 여러 하위 요소에 배분되어야 한다 [Final p66]. DA 설명과 5장 Component List에서 AD가 어느 컴포넌트로 갔는지 보이게 한다.
+- 분해 전략: 기능, 품질 속성(변경 영향 국소화, 병렬성·통신량·병목 관리), Archetype(도메인 핵심 타입), 아키텍처 패턴(패턴이 정의하는 요소로 분해), Build-vs-buy, Product line(공통·가변 컴포넌트), 팀 배분 [Final p67–69].
 
 #### Decision (1쪽 이내)
 
@@ -371,16 +371,16 @@ QA-01~05 각각에 대해 **Design Goal → Design Approach List → Decision** 
 | 분석의 완전성 | 목표 QA 및 관련 AD 관점의 장단점 모두 제시 |
 | 분석의 구체성 | 단순 사실이 아니라 기준(QA 등)에 **어떤 이유로 어느 정도 영향**을 주는지. 예: "오버헤드 존재 → 성능에 얼마나?", "복잡하다 → 유지보수성·비용에 얼마나?" |
 | 차이점 중심 | DA 간 **공통점이 아니라 상대 대비 차이** |
-| 선택의 타당성 | 분석 결과에 부합하는 DA 선택. QA당 DA 하나 선택 [Final p72] |
+| 선택의 타당성 | 분석 결과에 부합하는 DA 선택. QA당 DA 하나 선택 [Final p79] |
 | 선택안의 단점 대책 | 위험성 분석(발생 가능성, 피해 규모). **수용할 수 없는 위험이면** 발생 가능성 낮추기·피해 규모 줄이기 방안을 설계에 반영 [양식 p21] |
 
-표 양식 [양식 p21–22; Final p72–73]
+표 양식 [양식 p21–22; Final p79–80]
 - 열: `Quality Attribute(ID | Title) | Analysis(Pros/Cons) | Approach #1 | Approach #2 | …`. 선택안에 `(Selected)` 표시
 - 행: QA-01~04 등 관련 QA와 "구축 및 운영 비용". 셀에는 `(+)`, `(++)`, `(-)`, `(--)`로 영향 정도를 적고 사유를 함께 씀. 영향이 없으면 "없음", "해당없음"
-- 표 머리에 QA ID·Title과 CDA 이름(어떤 기법의 조합인지)을 적는다. CDA가 3개여도 되고, #1이 아닌 안을 선택해도 된다 [Final p72–73]
+- 표 머리에 QA ID·Title과 CDA 이름(어떤 기법의 조합인지)을 적는다. CDA가 3개여도 되고, #1이 아닌 안을 선택해도 된다 [Final p79–80]
 
 추가 규칙
-- 선택 근거는 준수하는 설계 원칙으로 뒷받침하고, 위반하는 원칙이 있으면 이유를 설명한다. 원칙: Cohesion, Coupling, Extensibility, Functional Flexibility, Separation of concerns, Consistency [Final p63, p72].
+- 선택 근거는 준수하는 설계 원칙으로 뒷받침하고, 위반하는 원칙이 있으면 이유를 설명한다. 원칙: Cohesion, Coupling, Extensibility, Functional Flexibility, Separation of concerns, Consistency [Final p70, p79].
 - Pros·Cons에 "구현 난이도 낮음" 같은 단순 사실을 쓰지 말고, overhead가 얼마이며 QA에 영향을 주는 수준인지 정량화한다 [예제-F p83–84, p88–89].
 - 표 행에 제약사항을 넣는 경우도 있다 [예제-F p82].
 
@@ -389,9 +389,9 @@ QA-01~05 각각에 대해 **Design Goal → Design Approach List → Decision** 
 ### 2.5 Architectural Design Description (제시된 다이어그램·표 양식만 작성)
 
 #### 5.1 Structure View
-- Deployment Model에서 **SW 컴포넌트가 배치되는 노드별**로 작성(SW가 없는 노드는 제외) [Final p85–86]
-- 각 노드마다 **System Structure Model**(Simplified / Strict 버전)과 **Component List**를 둔다(5.1.N.1 / 5.1.N.2) [Final p85–86]. 양식 예시에는 관리 서버에만 Component List가 있다 [양식 p26]. 차이는 9절 ④
-- 노드마다 layer 구성이 다를 수 있다(예: 제어 서버는 system interaction / business logic / device access) [Final p86]
+- Deployment Model에서 **SW 컴포넌트가 배치되는 노드별**로 작성(SW가 없는 노드는 제외) [Final p92–93]
+- 각 노드마다 **System Structure Model**(Simplified / Strict 버전)과 **Component List**를 둔다(5.1.N.1 / 5.1.N.2) [Final p92–93]. 양식 예시에는 관리 서버에만 Component List가 있다 [양식 p26]. 차이는 9절 ④
+- 노드마다 layer 구성이 다를 수 있다(예: 제어 서버는 system interaction / business logic / device access) [Final p93]
 
 Component·Interface 작성 기준
 
@@ -402,10 +402,10 @@ Component·Interface 작성 기준
 | 설계 기법 | QA에 맞는 아키텍처 패턴(유지보수성: Layer, Front controller, Gateway, Wrapper 등 / 성능: Master-slave 등) |
 | 설계 전술 | Availability, Performance 등의 QA에 적절한 tactic 적용 [양식 p24] |
 | Strict version | 각 Component의 **Port** 식별, 각 Port의 communication mechanism을 **stereotype**으로 명시 |
-| Interface 명세 | Structure View에 Component Diagram과 함께 **Class Diagram으로 인터페이스 명세**를 그린다. `«interface»`마다 operation 이름·인자·반환 타입을 적고, 인자로 쓰는 타입은 `«enumeration»`·데이터 타입으로 정의한다. Behavior View의 message는 이 operation과 같아야 한다 [Final p13, p25–26, p38] |
-| Multiplicity | Component뿐 아니라 **Port에도 multiplicity**를 붙일 수 있다(예: `OnlineService[1..5]`). 성능·가용성을 고려해 Component·Port multiplicity를 설계한다 [Final p8, p29] |
+| Interface 명세 | Structure View에 Component Diagram과 함께 **Class Diagram으로 인터페이스 명세**를 그린다. `«interface»`마다 operation 이름·인자·반환 타입을 적고, 인자로 쓰는 타입은 `«enumeration»`·데이터 타입으로 정의한다. Behavior View의 message는 이 operation과 같아야 한다 [Final p20, p32–33, p45] |
+| Multiplicity | Component뿐 아니라 **Port에도 multiplicity**를 붙일 수 있다(예: `OnlineService[1..5]`). 성능·가용성을 고려해 Component·Port multiplicity를 설계한다 [Final p15, p36] |
 
-추가 규칙 (개념) [Final p8–24]
+추가 규칙 (개념) [Final p15–31]
 - Structure View에는 Component **Type**을 쓴다. Instance(`:C1`)는 Behavior View에서만 쓴다 [p8–9].
 - Package는 namespace일 뿐이다. Component는 runtime instance이고 multiplicity를 가지며 port·connector로 통신한다 [p10].
 - **Component는 구현, Interface는 명세**다. 좋은 예: `QuickSorting` 컴포넌트가 `ISort` 제공. 나쁜 예: `IQuickSort` [p17].
@@ -413,7 +413,7 @@ Component·Interface 작성 기준
 - Assembly connector는 required → provided(ball-and-socket)로만, Delegation connector는 같은 종류의 interface·port 사이만 잇는다 [p20–21].
 - Layer는 역할이 명확하고 역할에 맞는 컴포넌트만 두며, **layer 간 의존은 단방향**이다. 노드에 부여된 역할(기능·QA)을 컴포넌트에 반영한다 [p24].
 
-추가 규칙 (평가 기준) [Final p29–35]
+추가 규칙 (평가 기준) [Final p36–42]
 - UC·QA를 충족하는 컴포넌트를 모두 식별하고 책임을 명확히 한다.
 - 규모: 너무 작으면 기능이 흩어지고(Scattered functionality, Shotgun surgery), 너무 크면 응집도가 낮아지고 결합도가 강해진다. 응집도는 기능 하나·변경 요인 하나, 결합도는 incoming이 강하면 ripple effect, outgoing이 강하면 독립성·재사용성 약화 [p29].
 - 노드 간 통신에는 protocol을 표기하고 Deployment View와 일치시킨다 [p29].
@@ -421,7 +421,7 @@ Component·Interface 작성 기준
 - Operation 이름은 기능의 전체를 나타내고(outcome-revealing, implementation-free), 여러 인터페이스에 걸쳐 일관되며, 인자·반환 타입이 추상화된 명세여야 한다 [p32, p35].
 - operation set이 같은 인터페이스는 하나로 합친다. 나쁜 예: IGateMonitor·ISignageMonitor·ICameraMonitor → 좋은 예: IMonitor [p34].
 
-명명 규칙 [Final p30–31; 예제-F p219–221]
+명명 규칙 [Final p37–38; 예제-F p219–221]
 
 | 구분 | 규칙 |
 |---|---|
@@ -452,7 +452,7 @@ Component List 표 양식: `Layer | Component | Component Responsibility | Provi
 | data access | Elevator상태관리 | IElevator상태갱신, IElevator상태조회 |
 
 #### 5.2 Behavior View
-- Architectural Driver로 식별된 UC의 **realization(Sequence Diagram)** 정의. 제출 기준은 **Detailed UC 3개, QA 달성과 관련이 있을수록 좋음** [Final p87]. 양식 문구("각 use case")와의 관계는 9절 ②
+- Architectural Driver로 식별된 UC의 **realization(Sequence Diagram)** 정의. 제출 기준은 **Detailed UC 3개, QA 달성과 관련이 있을수록 좋음** [Final p94]. 양식 문구("각 use case")와의 관계는 9절 ②
 - 체크 항목
   - UC 기능 구현에 필요한 **component instance를 lifeline**으로 정의
   - 각 instance의 **deployment target이 Deployment View의 node와 일치**
@@ -462,10 +462,10 @@ Component List 표 양식: `Layer | Component | Component Responsibility | Provi
   - UC 간 `<<include>>`는 **Interaction Use**로 표현
 
 추가 규칙
-- 노드별 프레임으로 lifeline을 묶어 노드 정보를 표현한다 [Final p37–38].
-- 대응 관계: Component ↔ Lifeline, Interface Operation ↔ Message, **Dependency ↔ Message 방향** [Final p39].
-- fragment는 alt·opt·loop 외에 par·break·critical을 쓸 수 있고, guard는 `[ ]`로 쓴다 [Final p42–43]. guard는 먼저 판단할 수 있는 조건이어야 하고, 주기 동작은 loop가 아니라 Timer로 표현한다. Actor 동작을 fragment로 강제하지 않는다 [예제-F p264–273].
-- 메시지에 번호(1.0, 1.1 …)와 인자·반환 타입을 쓰고(`선택(destFloor:int):int`), 다른 UC는 `ref` 프레임으로 참조한다. 노트로 QA·DD ID를 연결한다 [Final p44, p87].
+- 노드별 프레임으로 lifeline을 묶어 노드 정보를 표현한다 [Final p44–45].
+- 대응 관계: Component ↔ Lifeline, Interface Operation ↔ Message, **Dependency ↔ Message 방향** [Final p46].
+- fragment는 alt·opt·loop 외에 par·break·critical을 쓸 수 있고, guard는 `[ ]`로 쓴다 [Final p49–50]. guard는 먼저 판단할 수 있는 조건이어야 하고, 주기 동작은 loop가 아니라 Timer로 표현한다. Actor 동작을 fragment로 강제하지 않는다 [예제-F p264–273].
+- 메시지에 번호(1.0, 1.1 …)와 인자·반환 타입을 쓰고(`선택(destFloor:int):int`), 다른 UC는 `ref` 프레임으로 참조한다. 노트로 QA·DD ID를 연결한다 [Final p51, p94].
 - 관련된 모든 노드·컴포넌트를 표현하고, 인자 데이터를 실제로 확보할 수 있는지 확인한다 [예제-F p259, p275–280].
 - 가용성 시퀀스에서 장애 노드가 복구 메시지를 받는 모순이 없어야 한다. 성능은 비동기·par·cache 등으로 overhead를 줄였는지 반영한다 [예제-F p283–295].
 
@@ -473,18 +473,18 @@ Component List 표 양식: `Layer | Component | Component Responsibility | Provi
 
 **5.3.1 Deployment Model**
 - Context·UC Diagram ↔ Infrastructure Diagram **일관성**: External entity·Actor의 존재·multiplicity, External interface·Association의 존재·방향·Protocol·multiplicity가 Communication Path로 이어짐 [양식 p29]
-- **Node 설계**: 이름에 역할(기능·QA) 표현(구현 방법 이름은 피함), 각 instance의 역할 명시(Primary, Spare(Hot/Warm/Cold), DB Server Master-slave 등). 예: "2대(Primary 1대, Hot spare 1대)" [Final p50, p89]
+- **Node 설계**: 이름에 역할(기능·QA) 표현(구현 방법 이름은 피함), 각 instance의 역할 명시(Primary, Spare(Hot/Warm/Cold), DB Server Master-slave 등). 예: "2대(Primary 1대, Hot spare 1대)" [Final p57, p96]
 - **Comm. Path 설계**: 필요성(메시지 전송과 일관), 방향(Client → Server), Multiplicity(동시에 유지하는 상대 노드 수), 상대가 N개면 **결정 동작 설계**(Load balancer, Broker, Client-side load balancing)
 - **«execution environment»**: 노드의 QA를 고려한 SW 플랫폼 결정, **Protocol과 일관**(예: http → Server 쪽에 Web server)
 
 추가 규칙
-- Node stereotype 예: «application server», «mobile device», «embedded device». Execution environment 예: «OS», «database system», «web server», «web browser». 노드 속성은 tag로 적을 수 있다 [Final p46–48].
-- 외부 노드는 «external system»·«external device»로 표기하고 multiplicity를 적는다. **모든 communication path에 protocol**을 표기한다 [Final p88].
+- Node stereotype 예: «application server», «mobile device», «embedded device». Execution environment 예: «OS», «database system», «web server», «web browser». 노드 속성은 tag로 적을 수 있다 [Final p53–55].
+- 외부 노드는 «external system»·«external device»로 표기하고 multiplicity를 적는다. **모든 communication path에 protocol**을 표기한다 [Final p95].
 - 서버가 1대뿐이면 down 시 대책이 있어야 한다. Load balancer는 같은 서비스를 하는 backend가 여럿일 때만 쓰고, primary가 1대면 primary + standby로 충분하다 [예제-F p115, p122–123].
 
 **5.3.2 Deployment Specification**
 - Infrastructure model에 표시된 **각 노드별로** `Name | Description | Deployed BL Components` [양식 p30]
-- Description: 노드가 기능·QA 측면에서 하는 **역할**을 구체적으로. 복수 multiplicity면 **각 instance 역할**과 **그렇게 구성한 근거** [양식 p30; Final p90]
+- Description: 노드가 기능·QA 측면에서 하는 **역할**을 구체적으로. 복수 multiplicity면 **각 instance 역할**과 **그렇게 구성한 근거** [양식 p30; Final p97]
 - Deployed BL Components: 해당 노드에 배치되는 business logic 컴포넌트. **Structure View의 business logic layer 컴포넌트와 일치** [양식 p31]
 
 | Name | Deployed BL Components(예시) |
@@ -498,7 +498,7 @@ Component List 표 양식: `Layer | Component | Component Responsibility | Provi
 
 ### 2.6 Epilogue (1쪽 이내)
 - 6.1 소감, 더 연구해 볼 만한 주제, 특별하게 사용된 용어 등 [양식 p32]
-- Final 작성안내에도 목차와 배점 외의 규칙은 없다 [Final p75, p79]
+- Final 작성안내에도 목차와 배점 외의 규칙은 없다 [Final p82, p86]
 
 ---
 
@@ -518,16 +518,16 @@ Component List 표 양식: `Layer | Component | Component Responsibility | Provi
 | Response | Response Measure | 유형·수치 일관, 측정 구간 명시 | 양식 p17, Interim p110 |
 | QA | Design Goal → Approach → Decision | 목표 QA의 장애 요인 → 해결 대안 → 장단점 분석 | 양식 p19–21 |
 | Design Goal | Design Approach | Goal은 DA로 달성되고, DA 설명은 Goal과 일관 | 양식 p19–20 |
-| UC | Sequence Diagram | 선택한 UC의 realization, lifeline·message가 component·interface와 일치 | 양식 p27–28, Final p87 |
+| UC | Sequence Diagram | 선택한 UC의 realization, lifeline·message가 component·interface와 일치 | 양식 p27–28, Final p94 |
 | Message 인자 | Interface 연산 인자 | 같은 인자 | 양식 p28 |
 | `<<include>>` | Interaction Use | include 관계를 Sequence에서 Interaction Use로 | 양식 p28 |
-| Dependency | Message 방향 | 같은 방향 | Final p39 |
+| Dependency | Message 방향 | 같은 방향 | Final p46 |
 | Sequence의 lifeline | Deployment Node | 배치 대상 노드 일치 | 양식 p28 |
 | External Interface·Association | Communication Path | 존재·방향·Protocol·multiplicity | 양식 p29 |
 | Comm. Path | 메시지 전송 | 메시지가 오가는 곳에만 경로 존재 | 양식 p29 |
 | «execution environment» | Protocol | 프로토콜에 맞는 실행 환경 | 양식 p30 |
 | Structure의 BL layer 컴포넌트 | Deployed BL Components | 같은 컴포넌트 | 양식 p31 |
-| 노드 간 통신 컴포넌트 | Deployment protocol | protocol 표기 일치 | Final p29 |
+| 노드 간 통신 컴포넌트 | Deployment protocol | protocol 표기 일치 | Final p36 |
 
 ---
 
@@ -544,7 +544,7 @@ Component List 표 양식: `Layer | Component | Component Responsibility | Provi
 | Design Approach | Approach별 2쪽 이내 |
 | Decision | 1쪽 이내 |
 | 5장 Architectural Design Description | 제시된 다이어그램·표 양식만 작성 |
-| Behavior View | Detailed UC 3개 [Final p87] |
+| Behavior View | Detailed UC 3개 [Final p94] |
 | Epilogue | 1쪽 이내 |
 
 ---
@@ -574,17 +574,17 @@ Component List 표 양식: `Layer | Component | Component Responsibility | Provi
 
 ## 7. 평가 배점과 제출 규칙
 
-### 7.1 배점 (총 600점) [Interim p2–3; Final p75]
+### 7.1 배점 (총 600점) [Interim p2–3; Final p82]
 
 | 단계 | 배점 | 구성 |
 |---|---|---|
 | Interim (1~3장) | 180점 (30%) | 1장 10, 2장 10, UC Diagram 15, UC 명세 15, UC 다이어그램–명세 일치 10, **QAS 30**, Overall Traceability 10 |
 | Final | 420점 | 4장 40%, 5장 35%(Structure 15, Behavior 10, Deployment 10), 3장 15%, Overall Traceability 10% (6장 Epilogue는 배점 없음) |
 
-### 7.2 Final 보고서 작업 방법 [Final p76–77]
+### 7.2 Final 보고서 작업 방법 [Final p83–84]
 - **강사가 코멘트한 Interim 파일 위에서** Final 작업을 한다.
 - 목차가 깨졌으면 복구한다. Ctrl-F 탐색 창에서 계층 목차가 보이고 이동이 되는지 확인한다.
-- **Interim에 제출한 3장에서 바뀐 부분(Delta) 표시** [Final p76]: 메모(댓글) 기능으로 변화된 내용을 요약하고, 본문의 해당 부분을 형광펜으로 표시한다. 예: 메모 제목 "[Pre-Final] Use Case Diagram 수정", 항목별로 "Interim: … / Pre-Final: …"을 대비해 적는다.
+- **Interim에 제출한 3장에서 바뀐 부분(Delta) 표시** [Final p83]: 메모(댓글) 기능으로 변화된 내용을 요약하고, 본문의 해당 부분을 형광펜으로 표시한다. 예: 메모 제목 "[Pre-Final] Use Case Diagram 수정", 항목별로 "Interim: … / Pre-Final: …"을 대비해 적는다.
 - 그림은 고해상도로 문서에 embed하고 해상도를 점검한다.
 - 그림 원본도 함께 제출한다. EA를 썼으면 `.eap` 또는 `.qea`, 다른 도구는 ppt·jpg·png 등.
 
@@ -608,6 +608,6 @@ Component List 표 양식: `Layer | Component | Component Responsibility | Provi
 | 주제 | 양식 | 강의 | 이 가이드의 기준 |
 |---|---|---|---|
 | ① 선·후행조건의 미충족 동작 | "조건/상황의 충족여부 판단과 미충족 시의 동작은 시스템에 대한 요구사항", 표 형식 "조건1(이름): 조건설명, 미충족시 시스템동작설명" [양식 p14–15] | 조건 칸에 action을 쓰면 오류. 조건은 condition만, action은 Flow에 [Interim p66, p113] | 조건 칸에는 상태만 쓰고, 미충족 시 처리는 대안·예외 흐름에 쓴다. 미충족 동작도 요구사항이라는 양식의 취지는 흐름으로 충족한다 |
-| ② Behavior View 개수 | "Architectural Driver로 식별된 각 use case에 대한 realization" [양식 p27] | "Detailed UC 3개에 대해 작성 (QA 달성과 관련이 있을수록 좋음)" [Final p87] | 제출 기준은 UC 3개. QA 달성과 관련이 큰 UC를 고른다 |
-| ③ Health check 비교 | ping/echo vs heartbeat 비교는 적절한 예 [양식 p19], 단순 비교보다 health check 수준 결정 [양식 p20] | 같은 취지 [Final p82] | 두 기법을 비교하더라도 liveness·state consistency 수준 결정을 함께 다룬다 |
-| ④ Component List 범위 | 관리 서버에만 Component List 예시(5.1.1.2) [양식 p26] | 노드마다 System Structure Model과 Component List(5.1.1.2, 5.1.2.2) [Final p85–86] | SW 컴포넌트가 배치되는 모든 노드에 Component List를 둔다 |
+| ② Behavior View 개수 | "Architectural Driver로 식별된 각 use case에 대한 realization" [양식 p27] | "Detailed UC 3개에 대해 작성 (QA 달성과 관련이 있을수록 좋음)" [Final p94] | 제출 기준은 UC 3개. QA 달성과 관련이 큰 UC를 고른다 |
+| ③ Health check 비교 | ping/echo vs heartbeat 비교는 적절한 예 [양식 p19], 단순 비교보다 health check 수준 결정 [양식 p20] | 같은 취지 [Final p89] | 두 기법을 비교하더라도 liveness·state consistency 수준 결정을 함께 다룬다 |
+| ④ Component List 범위 | 관리 서버에만 Component List 예시(5.1.1.2) [양식 p26] | 노드마다 System Structure Model과 Component List(5.1.1.2, 5.1.2.2) [Final p92–93] | SW 컴포넌트가 배치되는 모든 노드에 Component List를 둔다 |
