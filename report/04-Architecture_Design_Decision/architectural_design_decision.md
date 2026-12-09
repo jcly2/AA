@@ -71,7 +71,7 @@ QA-01은 종단 간 P95 2.5초·최대 4초를 요구한다. 잠금 장치(1초)
 
 **그림 4-1. QA-01 DA #1 Structure View (UML Component Type)**
 ![QA-01 DA #1 Structure View](../diagrams/draw_io/png/qa01_da1_structure.png)
-범례: 폴더 모양 묶음 = package(괄호 안은 그 그룹의 노드 수, "대여소 장치"는 외부 장치, "데이터 접근"은 저장소 접근 컴포넌트를 묶은 것), 컴포넌트 아이콘 사각형 = Component, «external» = 외부 장치, 컴포넌트 경계의 작은 사각형 = Port, 원(ball)과 반원(socket)의 맞물림 = 인터페이스의 제공·요구(assembly), 반원 없는 원 = 시스템 밖 이용자 앱(생략)의 요청을 받는 제공 인터페이스, 화살표 = 비동기 작업 전달 방향(화살표 위 I○○는 그 인터페이스 이름). 판정작업전달은 전달 방식을 QA-05에서 정하므로 그룹 밖에 둔다. 원본: `../diagrams/draw_io/qa01_da1_structure.drawio`(요소·연결 원본 `../diagrams/puml/qa01_da1_structure.puml`에서 변환 후 배치를 손으로 정리), PNG: `../diagrams/draw_io/png/qa01_da1_structure.png`
+범례: 폴더 모양 묶음 = package(괄호 안은 그 그룹의 노드 수, "대여소 장치"는 외부 장치, "데이터 접근"은 저장소 접근 컴포넌트를 묶은 것), 컴포넌트 아이콘 사각형 = Component, «external» = 외부 장치, 컴포넌트 경계의 작은 사각형 = Port, 원(ball)과 반원(socket)의 맞물림 = 인터페이스의 제공·요구(assembly), 반원 없는 원 = 시스템 밖 이용자 앱(생략)의 요청을 받는 제공 인터페이스, 화살표 = 비동기 작업 전달 방향(화살표 위 I○○는 그 인터페이스 이름). 판정작업전달은 전달 방식을 QA-05에서 정하므로 그룹 밖에 둔다.<!-- 원본: `../diagrams/draw_io/qa01_da1_structure.drawio`(`../diagrams/puml/qa01_da1_structure.puml`에서 변환한 뒤 배치와 일부 연결을 손으로 정리), PNG: `../diagrams/draw_io/png/qa01_da1_structure.png` -->
 
 그림에서 ①은 반납처리가 대여·반납 package에만 있는 것으로, ②는 반납처리·대여처리·파손판정·장비상태조회가 각자의 Port로만 장치와 이어지는 것(반납처리는 p장치·p통보, 나머지는 p장치. 장치가 먼저 보내는 것은 반납처리가 제공하는 I반납통보뿐, I촬영과 I장치상태는 후속 처리·장비 감시로만 오감)으로, ③은 대여소조회·정산결제가 I현황조회(복제본)를, 파손판정이 I촬영으로 받은 영상을 I영상기록(영상 저장소)에 쓰는 것으로 확인할 수 있다. 반납처리와 파손판정은 판정작업전달(I판정작업등록 → I판정실행)로만 이어진다. 예약처리의 거래·정산 기록 연결처럼 QA-01과 관계없는 연결은 생략했다.
 
@@ -113,7 +113,7 @@ sequenceDiagram
 
 **그림 4-3. QA-01 DA #1 Deployment View (UML Deployment)**
 ![QA-01 DA #1 Deployment View](../diagrams/draw_io/png/qa01_da1_deployment.png)
-범례: 입체 상자 = Node(«device» = 서버·장치, «executionEnvironment» = 장비 안의 실행 환경(애플리케이션 런타임, DBMS, 저장소 소프트웨어), [n] = 노드 수, {16 vCPU} = 노드 1대 사양(사용률 70% 상한으로 노드 수를 정함, 노드 그룹 표)), «artifact» 상자 = Artifact(실행 환경에 배치된 아티팩트. 이름은 담긴 컴포넌트이며, 컴포넌트 1개를 아티팩트 1개로 배포. 노드 안 왼쪽 열은 애플리케이션 컴포넌트, 오른쪽 열은 그 노드가 쓰는 데이터 접근 컴포넌트로, 같은 이름은 같은 컴포넌트의 복사본을 각 노드에 둔 것), 원통 = DB, 실선 = 통신 경로(글은 내용·양·상한), 점선 화살표 = 비동기 전달·복제, 접힌 모서리 상자 = 노트(장치망 수신 회선의 대역 상한). 결제 대행 시스템·앱 푸시 서버 연결은 QA-03에서 다룬다. 원본: `../diagrams/draw_io/qa01_da1_deployment.drawio`(요소·연결 원본 `../diagrams/puml/qa01_da1_deployment.puml`에서 변환 후 배치를 손으로 정리), PNG: `../diagrams/draw_io/png/qa01_da1_deployment.png`
+범례: 입체 상자 = Node(«device» = 서버·장치, «executionEnvironment» = 장비 안의 실행 환경(애플리케이션 런타임, DBMS, 저장소 소프트웨어), [n] = 노드 수, {16 vCPU} = 노드 1대 사양(사용률 70% 상한으로 노드 수를 정함, 노드 그룹 표)), «artifact» 상자 = Artifact(실행 환경에 배치된 아티팩트. 이름은 담긴 컴포넌트이며, 컴포넌트 1개를 아티팩트 1개로 배포. 노드 안 왼쪽 열은 애플리케이션 컴포넌트, 오른쪽 열은 그 노드가 쓰는 데이터 접근 컴포넌트로, 같은 이름은 같은 컴포넌트의 복사본을 각 노드에 둔 것), 원통 = DB, 실선 = 통신 경로(글은 내용·양·상한), 점선 화살표 = 비동기 전달·복제, 접힌 모서리 상자 = 노트(장치망 수신 회선의 대역 상한). 결제 대행 시스템·앱 푸시 서버 연결은 QA-03에서 다룬다.<!-- 원본: `../diagrams/draw_io/qa01_da1_deployment.drawio`(요소·연결 원본 `../diagrams/puml/qa01_da1_deployment.puml`에서 변환 후 배치를 손으로 정리), PNG: `../diagrams/draw_io/png/qa01_da1_deployment.png` -->
 
 | 노드 그룹 | 배치 컴포넌트 | 자원 사용 특성 | 용량 기준 (16 vCPU 노드, 사용률 70% 상한, 가정값) | CPU 사용률 | 분리로 막는 간섭 |
 | --- | --- | --- | --- | --- | --- |
@@ -177,7 +177,7 @@ sequenceDiagram
 
 **그림 4-4. QA-01 DA #2 Structure View (UML Component Type, 노드 1대의 구성)**
 ![QA-01 DA #2 Structure View](../diagrams/draw_io/png/qa01_da2_structure.png)
-범례: 폴더 모양 묶음 = package("공용 노드 (13대)"는 13대 모두 같은 구성인 노드 1대, "대여소 장치"는 외부 장치, "데이터 접근"은 저장소 접근 컴포넌트를 묶은 것), 컴포넌트 아이콘 사각형 = Component(공유작업자풀 안의 컴포넌트는 작업자가 실행하는 처리), «external» = 외부 장치, 컴포넌트 경계의 작은 사각형 = Port, 원(ball)과 반원(socket)의 맞물림 = 인터페이스의 제공·요구(assembly), 반원 없는 원 = 시스템 밖 이용자 앱(생략)의 요청을 받는 제공 인터페이스. 원본: `../diagrams/draw_io/qa01_da2_structure.drawio`, PNG: `../diagrams/draw_io/png/qa01_da2_structure.png`
+범례: 폴더 모양 묶음 = package("공용 노드 (13대)"는 13대 모두 같은 구성인 노드 1대, "대여소 장치"는 외부 장치, "데이터 접근"은 저장소 접근 컴포넌트를 묶은 것), 컴포넌트 아이콘 사각형 = Component(공유작업자풀 안의 컴포넌트는 작업자가 실행하는 처리), «external» = 외부 장치, 컴포넌트 경계의 작은 사각형 = Port, 원(ball)과 반원(socket)의 맞물림 = 인터페이스의 제공·요구(assembly), 반원 없는 원 = 시스템 밖 이용자 앱(생략)의 요청을 받는 제공 인터페이스.<!-- 원본: `../diagrams/draw_io/qa01_da2_structure.drawio`, PNG: `../diagrams/draw_io/png/qa01_da2_structure.png` -->
 
 그림에서 DA #1과 달리 모든 처리가 한 노드의 공유작업자풀에 있고, 장치와는 p장치 Port 하나로(I잠금제어·I표시·I촬영·I장치상태 모두), 저장소와는 원본데이터관리 하나로 이어지는 것을 확인할 수 있다. 반납 처리를 지키는 것은 작업스케줄러와 우선순위큐(P1 우선, P1 전용 core)와 원본데이터관리의 P1 예약 연결이다.
 
@@ -210,7 +210,7 @@ sequenceDiagram
 
 **그림 4-6. QA-01 DA #2 Deployment View (UML Deployment)**
 ![QA-01 DA #2 Deployment View](../diagrams/draw_io/png/qa01_da2_deployment.png)
-범례: 입체 상자 = Node(«device» = 서버·장치, «executionEnvironment» = 장비 안의 실행 환경(애플리케이션 런타임, DBMS, 저장소 소프트웨어), [n] = 노드 수), «artifact» 상자 = Artifact(실행 환경에 배치된 아티팩트. 이름은 담긴 컴포넌트이며, 컴포넌트 1개를 아티팩트 1개로 배포. 왼쪽 열은 스케줄링·데이터 접근 컴포넌트, 오른쪽 열은 처리 컴포넌트이며 13대 모두 같다), 원통 = DB, 실선 = 통신 경로(글은 내용·양·상한). 결제 대행 시스템·앱 푸시 서버 연결은 QA-03에서 다룬다. 원본: `../diagrams/draw_io/qa01_da2_deployment.drawio`, PNG: `../diagrams/draw_io/png/qa01_da2_deployment.png`
+범례: 입체 상자 = Node(«device» = 서버·장치, «executionEnvironment» = 장비 안의 실행 환경(애플리케이션 런타임, DBMS, 저장소 소프트웨어), [n] = 노드 수), «artifact» 상자 = Artifact(실행 환경에 배치된 아티팩트. 이름은 담긴 컴포넌트이며, 컴포넌트 1개를 아티팩트 1개로 배포. 왼쪽 열은 스케줄링·데이터 접근 컴포넌트, 오른쪽 열은 처리 컴포넌트이며 13대 모두 같다), 원통 = DB, 실선 = 통신 경로(글은 내용·양·상한). 결제 대행 시스템·앱 푸시 서버 연결은 QA-03에서 다룬다.<!-- 원본: `../diagrams/draw_io/qa01_da2_deployment.drawio`, PNG: `../diagrams/draw_io/png/qa01_da2_deployment.png` -->
 
 | 우선순위 | 작업 | CPU 수요 | 상한 (가용 119.6 core 기준 = 13대 × 9.2, 가정값) | 상한을 넘을 때 |
 | --- | --- | --- | --- | --- |
@@ -363,7 +363,7 @@ QA-02는 가용성이라 노드 배치와 인계 경로가 비교 대상이므�
 
 **그림 4-7. QA-02 DA #1 Deployment View (UML Deployment)**
 ![QA-02 DA #1 Deployment View](../diagrams/draw_io/png/qa02_da1_deployment.png)
-범례: 입체 상자 = Node(«device» = 서버·장치, «executionEnvironment» = 장비 안의 실행 환경(애플리케이션 런타임, DBMS), [n] = 노드 수, {…} = 노드 1대 사양·역할), «artifact» 상자 = Artifact(실행 환경에 배치된 아티팩트. 이름은 담긴 컴포넌트이며, 컴포넌트 1개를 아티팩트 1개로 배포), 원통 = DB, 실선 = 통신 경로(글은 내용·양·주기), 점선 = 감시·승격(화살촉 = 방향). 부하 분산기 [2]는 Active-Standby 2대, 노드 안 복구스캐너는 lease가 지난 처리 행을 넘겨받는 컴포넌트. 후속 처리·장비 감시·조회 노드와 정산·장비 상태 DB, 조회용 복제본 [2]는 두 DA가 같아 생략했다(노드 그룹 표). 정산데이터관리는 예약 수수료 결제 기록을 정산 DB에 쓰며, 그 연결도 함께 생략했다. 원본: `../diagrams/draw_io/qa02_da1_deployment.drawio`(요소·연결 원본 `../diagrams/puml/qa02_da1_deployment.puml`에서 변환), PNG: `../diagrams/draw_io/png/qa02_da1_deployment.png`
+범례: 입체 상자 = Node(«device» = 서버·장치, «executionEnvironment» = 장비 안의 실행 환경(애플리케이션 런타임, DBMS), [n] = 노드 수, {…} = 노드 1대 사양·역할), «artifact» 상자 = Artifact(실행 환경에 배치된 아티팩트. 이름은 담긴 컴포넌트이며, 컴포넌트 1개를 아티팩트 1개로 배포), 원통 = DB, 실선 = 통신 경로(글은 내용·양·주기), 점선 = 감시·승격(화살촉 = 방향). 부하 분산기 [2]는 Active-Standby 2대, 노드 안 복구스캐너는 lease가 지난 처리 행을 넘겨받는 컴포넌트. 후속 처리·장비 감시·조회 노드와 정산·장비 상태 DB, 조회용 복제본 [2]는 두 DA가 같아 생략했다(노드 그룹 표). 정산데이터관리는 예약 수수료 결제 기록을 정산 DB에 쓰며, 그 연결도 함께 생략했다.<!-- 원본: `../diagrams/draw_io/qa02_da1_deployment.drawio`(요소·연결 원본 `../diagrams/puml/qa02_da1_deployment.puml`에서 변환), PNG: `../diagrams/draw_io/png/qa02_da1_deployment.png` -->
 
 | 노드 그룹 | 대수 (가정값) | 1대 장애 시 |
 | --- | --- | --- |
@@ -451,7 +451,7 @@ sequenceDiagram
 
 **그림 4-9. QA-02 DA #2 Deployment View (UML Deployment)**
 ![QA-02 DA #2 Deployment View](../diagrams/draw_io/png/qa02_da2_deployment.png)
-범례: 입체 상자 = Node(«device» = 서버·장치, «executionEnvironment» = 장비 안의 실행 환경(애플리케이션 런타임, DBMS), [n] = 노드 수, {…} = 노드 1대 사양·역할), «artifact» 상자 = Artifact(실행 환경에 배치된 아티팩트. 이름은 담긴 컴포넌트이며, 컴포넌트 1개를 아티팩트 1개로 배포), 원통 = DB, 실선 = 통신 경로(글은 내용·양·주기), 점선 = 감시·승격·인계 뒤 조건부 흐름(화살촉 = 방향). 대여·반납 조 [1]은 처리 노드 1대와 대기 노드 2대, 상태복제는 처리 단계마다 대기 노드로 체크포인트를 보내는 컴포넌트. 대기 노드는 인계 전에는 요청을 받지 않고, 인계 뒤에는 처리 노드와 같은 연결(장치망, 거래 DB)을 쓴다(그림에서는 생략). 후속 처리·장비 감시·조회 노드와 정산·장비 상태 DB는 두 DA가 같아 생략했다(노드 그룹 표). 원본: `../diagrams/draw_io/qa02_da2_deployment.drawio`(요소·연결 원본 `../diagrams/puml/qa02_da2_deployment.puml`에서 변환), PNG: `../diagrams/draw_io/png/qa02_da2_deployment.png`
+범례: 입체 상자 = Node(«device» = 서버·장치, «executionEnvironment» = 장비 안의 실행 환경(애플리케이션 런타임, DBMS), [n] = 노드 수, {…} = 노드 1대 사양·역할), «artifact» 상자 = Artifact(실행 환경에 배치된 아티팩트. 이름은 담긴 컴포넌트이며, 컴포넌트 1개를 아티팩트 1개로 배포), 원통 = DB, 실선 = 통신 경로(글은 내용·양·주기), 점선 = 감시·승격·인계 뒤 조건부 흐름(화살촉 = 방향). 대여·반납 조 [1]은 처리 노드 1대와 대기 노드 2대, 상태복제는 처리 단계마다 대기 노드로 체크포인트를 보내는 컴포넌트. 대기 노드는 인계 전에는 요청을 받지 않고, 인계 뒤에는 처리 노드와 같은 연결(장치망, 거래 DB)을 쓴다(그림에서는 생략). 후속 처리·장비 감시·조회 노드와 정산·장비 상태 DB는 두 DA가 같아 생략했다(노드 그룹 표).<!-- 원본: `../diagrams/draw_io/qa02_da2_deployment.drawio`(요소·연결 원본 `../diagrams/puml/qa02_da2_deployment.puml`에서 변환), PNG: `../diagrams/draw_io/png/qa02_da2_deployment.png` -->
 
 | 노드 그룹 | 대수 (가정값) | 1대 장애 시 |
 | --- | --- | --- |
@@ -606,7 +606,7 @@ QA-03은 결제 대행 시스템이 피크 10분 동안 승인 요청의 5%에 1
 
 **그림 4-11. QA-03 DA #1 Deployment View (UML Deployment)**
 ![QA-03 DA #1 Deployment View](../diagrams/draw_io/png/qa03_da1_deployment.png)
-범례: 입체 상자 = Node(«device» = 서버·장치, «executionEnvironment» = 장비 안의 실행 환경(애플리케이션 런타임, DBMS), «external system» = 외부 시스템, [n] = 노드 수, {…} = 노드 1대 사양·역할), «artifact» 상자 = Artifact(실행 환경에 배치된 아티팩트. 이름은 담긴 컴포넌트이며, 컴포넌트 1개를 아티팩트 1개로 배포), 원통 = DB, 실선 = 통신 경로(글은 내용·양·주기, 양끝 숫자는 그 경로에 참여하는 노드 수). 후속 처리 노드 [6]은 6대 모두 정산을 처리하며(QA-02의 5대 + 예비 1대), 결제처리 Timer가 1분 주기로 각 노드의 정산결제를 시작시킨다. 정산 DB의 동기 대기 DB는 QA-02 Design Decision과 같아 생략했다. 대여·반납 노드의 예약 수수료 결제 경로도 생략했다(정산 DB에 같은 규칙으로 기록). 원본: `../diagrams/draw_io/qa03_da1_deployment.drawio`(요소·연결 원본 `../diagrams/puml/qa03_da1_deployment.puml`에서 변환), PNG: `../diagrams/draw_io/png/qa03_da1_deployment.png`
+범례: 입체 상자 = Node(«device» = 서버·장치, «executionEnvironment» = 장비 안의 실행 환경(애플리케이션 런타임, DBMS), «external system» = 외부 시스템, [n] = 노드 수, {…} = 노드 1대 사양·역할), «artifact» 상자 = Artifact(실행 환경에 배치된 아티팩트. 이름은 담긴 컴포넌트이며, 컴포넌트 1개를 아티팩트 1개로 배포), 원통 = DB, 실선 = 통신 경로(글은 내용·양·주기, 양끝 숫자는 그 경로에 참여하는 노드 수). 후속 처리 노드 [6]은 6대 모두 정산을 처리하며(QA-02의 5대 + 예비 1대), 결제처리 Timer가 1분 주기로 각 노드의 정산결제를 시작시킨다. 정산 DB의 동기 대기 DB는 QA-02 Design Decision과 같아 생략했다. 대여·반납 노드의 예약 수수료 결제 경로도 생략했다(정산 DB에 같은 규칙으로 기록).<!-- 원본: `../diagrams/draw_io/qa03_da1_deployment.drawio`(요소·연결 원본 `../diagrams/puml/qa03_da1_deployment.puml`에서 변환), PNG: `../diagrams/draw_io/png/qa03_da1_deployment.png` -->
 
 **설계 세부 결정**
 - **대상 가져가기**: 주기가 되면 각 노드는 정산 DB에서 "정산 대기"·"결제 확인 중" [정산]·[결제 기록]과 "환불 대기"·"취소 확인 중" [취소 기록](UC-05) 중 오래된 것부터 100건을 조건부 갱신으로 가져간다(소유 노드 ID, lease 30초). 한 행은 한 노드만 가져간다. 다 처리하면 다음 100건을 가져가며, 주기 안에 남은 대상은 다음 주기에 먼저 처리한다(UC-05 E4).
@@ -649,7 +649,7 @@ sequenceDiagram
 
 **그림 4-13. QA-03 DA #2 Deployment View (UML Deployment)**
 ![QA-03 DA #2 Deployment View](../diagrams/draw_io/png/qa03_da2_deployment.png)
-범례: 입체 상자 = Node(«device» = 서버·장치, «executionEnvironment» = 장비 안의 실행 환경(애플리케이션 런타임, DBMS), «external system» = 외부 시스템, [n] = 노드 수, {…} = 노드 1대 사양·역할), «artifact» 상자 = Artifact(실행 환경에 배치된 아티팩트. 이름은 담긴 컴포넌트이며, 컴포넌트 1개를 아티팩트 1개로 배포), 원통 = DB, 실선 = 통신 경로(글은 내용·양·주기, 양끝 숫자는 그 경로에 참여하는 노드 수로, 정산 마스터 쪽 1은 처리 노드만 배정함을 뜻함). 정산 마스터 [2]는 처리 노드와 대기 노드 2대이며, 정산마스터는 DA #2에서 더해지는 컴포넌트다(대상 분배·처리 중 추적·요청 속도 제어). 후속 처리 노드 [6]의 정산결제가 결제 작업자다. 정산 DB의 동기 대기 DB와 대여·반납 노드의 예약 수수료 결제 경로는 그림 4-11과 같이 생략했다. 원본: `../diagrams/draw_io/qa03_da2_deployment.drawio`(요소·연결 원본 `../diagrams/puml/qa03_da2_deployment.puml`에서 변환), PNG: `../diagrams/draw_io/png/qa03_da2_deployment.png`
+범례: 입체 상자 = Node(«device» = 서버·장치, «executionEnvironment» = 장비 안의 실행 환경(애플리케이션 런타임, DBMS), «external system» = 외부 시스템, [n] = 노드 수, {…} = 노드 1대 사양·역할), «artifact» 상자 = Artifact(실행 환경에 배치된 아티팩트. 이름은 담긴 컴포넌트이며, 컴포넌트 1개를 아티팩트 1개로 배포), 원통 = DB, 실선 = 통신 경로(글은 내용·양·주기, 양끝 숫자는 그 경로에 참여하는 노드 수로, 정산 마스터 쪽 1은 처리 노드만 배정함을 뜻함). 정산 마스터 [2]는 처리 노드와 대기 노드 2대이며, 정산마스터는 DA #2에서 더해지는 컴포넌트다(대상 분배·처리 중 추적·요청 속도 제어). 후속 처리 노드 [6]의 정산결제가 결제 작업자다. 정산 DB의 동기 대기 DB와 대여·반납 노드의 예약 수수료 결제 경로는 그림 4-11과 같이 생략했다.<!-- 원본: `../diagrams/draw_io/qa03_da2_deployment.drawio`(요소·연결 원본 `../diagrams/puml/qa03_da2_deployment.puml`에서 변환), PNG: `../diagrams/draw_io/png/qa03_da2_deployment.png` -->
 
 정산마스터가 주고받는 인터페이스는 다음과 같다. I결제작업과 I결제작업보고가 DA #2에서 더해지고, 나머지는 그림 4-1에 있는 인터페이스다.
 
@@ -794,7 +794,7 @@ QA-04는 두 DA가 장비상태조회의 내부 구성(재조회큐 유무)과 �
 
 **그림 4-15. QA-04 DA #1 Structure View (UML Component Type, 장비상태조회의 내부 구성)**
 ![QA-04 DA #1 Structure View](../diagrams/puml/png/qa04_da1_structure.png)
-범례: 폴더 모양 묶음 = package(괄호 안은 그 그룹의 노드 수), 컴포넌트 아이콘 사각형 = Component, «external» = 외부 장치·시스템, 큰 컴포넌트 안의 컴포넌트 = 그림 4-1의 장비상태조회를 안에서 나눈 부품, 컴포넌트 경계의 작은 사각형 = Port(조회송신이 p장치로 장치와 이어짐), 원(ball)과 반원(socket)의 맞물림 = 인터페이스의 제공·요구, 화살표 = Timer의 주기 신호. I알림발송은 2장의 앱 푸시 인터페이스다. 원본: `../diagrams/puml/qa04_da1_structure.puml`, PNG: `../diagrams/puml/png/qa04_da1_structure.png`
+범례: 폴더 모양 묶음 = package(괄호 안은 그 그룹의 노드 수), 컴포넌트 아이콘 사각형 = Component, «external» = 외부 장치·시스템, 큰 컴포넌트 안의 컴포넌트 = 그림 4-1의 장비상태조회를 안에서 나눈 부품, 컴포넌트 경계의 작은 사각형 = Port(조회송신이 p장치로 장치와 이어짐), 원(ball)과 반원(socket)의 맞물림 = 인터페이스의 제공·요구, 화살표 = Timer의 주기 신호. I알림발송은 2장의 앱 푸시 인터페이스다.<!-- 원본: `../diagrams/puml/qa04_da1_structure.puml`, PNG: `../diagrams/puml/png/qa04_da1_structure.png` -->
 
 장비상태조회 안의 부품이 주고받는 인터페이스는 다음과 같다. 장치·데이터 접근과의 인터페이스(I장치상태, I장비상태기록, I거래기록)는 그림 4-1과 같다. 그림 4-1에서 장비상태조회가 요구하던 I장비상태기록은 안에서 주기스케줄러(점검 목록, 구간 lease), 판정(결과, 무응답 횟수), DA #2의 재조회큐(구간을 넘겨받을 때 큐 재구성)가 쓴다.
 
@@ -805,7 +805,7 @@ QA-04는 두 DA가 장비상태조회의 내부 구성(재조회큐 유무)과 �
 
 **그림 4-16. QA-04 DA #1 Deployment View (UML Deployment)**
 ![QA-04 DA #1 Deployment View](../diagrams/draw_io/png/qa04_da1_deployment.png)
-범례: 입체 상자 = Node(«device» = 서버·장치, «executionEnvironment» = 장비 안의 실행 환경(애플리케이션 런타임, DBMS), «external system» = 외부 시스템, [n] = 노드·장치 수, {…} = 노드 1대 사양·역할), «artifact» 상자 = Artifact(실행 환경에 배치된 아티팩트. 이름은 담긴 컴포넌트이며, 컴포넌트 1개를 아티팩트 1개로 배포), 원통 = DB, 실선 = 통신 경로(글은 내용·양, 양끝 숫자는 그 경로에 참여하는 노드·장치 수, * = 여러 대). 장비 감시 노드 [10]은 10대 모두 조회에 참여하며(9대 + 예비 1대), 대여소 해시 구간을 lease로 나누어 맡는다. 장비 상태 DB의 비동기 대기 DB는 QA-02 Design Decision과 같아 생략했다. 원본: `../diagrams/draw_io/qa04_da1_deployment.drawio`(요소·연결 원본 `../diagrams/puml/qa04_da1_deployment.puml`, 배치는 손으로 정리), PNG: `../diagrams/draw_io/png/qa04_da1_deployment.png`
+범례: 입체 상자 = Node(«device» = 서버·장치, «executionEnvironment» = 장비 안의 실행 환경(애플리케이션 런타임, DBMS), «external system» = 외부 시스템, [n] = 노드·장치 수, {…} = 노드 1대 사양·역할), «artifact» 상자 = Artifact(실행 환경에 배치된 아티팩트. 이름은 담긴 컴포넌트이며, 컴포넌트 1개를 아티팩트 1개로 배포), 원통 = DB, 실선 = 통신 경로(글은 내용·양, 양끝 숫자는 그 경로에 참여하는 노드·장치 수, * = 여러 대). 장비 감시 노드 [10]은 10대 모두 조회에 참여하며(9대 + 예비 1대), 대여소 해시 구간을 lease로 나누어 맡는다. 장비 상태 DB의 비동기 대기 DB는 QA-02 Design Decision과 같아 생략했다.<!-- 원본: `../diagrams/draw_io/qa04_da1_deployment.drawio`(요소·연결 원본 `../diagrams/puml/qa04_da1_deployment.puml`, 배치는 손으로 정리), PNG: `../diagrams/draw_io/png/qa04_da1_deployment.png` -->
 
 | 항목 | 값 (확대 규모 400만 대) |
 | --- | --- |
@@ -848,7 +848,7 @@ sequenceDiagram
 
 **그림 4-18. QA-04 DA #2 Structure View (UML Component Type, 장비상태조회의 내부 구성)**
 ![QA-04 DA #2 Structure View](../diagrams/puml/png/qa04_da2_structure.png)
-범례: 그림 4-15와 같다. DA #2에서는 재조회큐가 더해져, 판정이 요구하는 I재조회등록을 제공하고 조회송신의 I조회요청을 요구한다. 원본: `../diagrams/puml/qa04_da2_structure.puml`, PNG: `../diagrams/puml/png/qa04_da2_structure.png`
+범례: 그림 4-15와 같다. DA #2에서는 재조회큐가 더해져, 판정이 요구하는 I재조회등록을 제공하고 조회송신의 I조회요청을 요구한다.<!-- 원본: `../diagrams/puml/qa04_da2_structure.puml`, PNG: `../diagrams/puml/png/qa04_da2_structure.png` -->
 
 | 인터페이스 | 제공 | 요구 | 내용 |
 | --- | --- | --- | --- |
@@ -858,7 +858,7 @@ I조회요청·I조회결과는 그림 4-15의 표와 같다.
 
 **그림 4-19. QA-04 DA #2 Deployment View (UML Deployment)**
 ![QA-04 DA #2 Deployment View](../diagrams/draw_io/png/qa04_da2_deployment.png)
-범례: 그림 4-16과 같다. 장비 감시 노드 [5]는 4대 + 예비 1대이며, 장치 쪽 경로의 양은 평소 조회와 지역 단절 때 더해지는 재조회·복구 감시다. 원본: `../diagrams/draw_io/qa04_da2_deployment.drawio`(요소·연결 원본 `../diagrams/puml/qa04_da2_deployment.puml`, 배치는 손으로 정리), PNG: `../diagrams/draw_io/png/qa04_da2_deployment.png`
+범례: 그림 4-16과 같다. 장비 감시 노드 [5]는 4대 + 예비 1대이며, 장치 쪽 경로의 양은 평소 조회와 지역 단절 때 더해지는 재조회·복구 감시다.<!-- 원본: `../diagrams/draw_io/qa04_da2_deployment.drawio`(요소·연결 원본 `../diagrams/puml/qa04_da2_deployment.puml`, 배치는 손으로 정리), PNG: `../diagrams/draw_io/png/qa04_da2_deployment.png` -->
 
 | 항목 | 값 (확대 규모 400만 대) |
 | --- | --- |
@@ -1004,7 +1004,7 @@ QA-05의 두 DA는 판정작업전달을 무엇으로 두느냐가 다르다. DA
 
 **그림 4-21. QA-05 DA #1 Deployment View (UML Deployment)**
 ![QA-05 DA #1 Deployment View](../diagrams/draw_io/png/qa05_da1_deployment.png)
-범례: 입체 상자 = Node(«device» = 서버·장치, «executionEnvironment» = 장비 안의 실행 환경(애플리케이션 런타임, 메시지 브로커, DBMS, 저장소 소프트웨어), «external system» = 외부 시스템, [n] = 노드 수, {…} = 노드 1대 사양·역할), «artifact» 상자 = Artifact(실행 환경에 배치된 아티팩트. 이름은 담긴 컴포넌트이며, 컴포넌트 1개를 아티팩트 1개로 배포), 원통 = DB·저장소, 실선 = 통신 경로(글은 내용·양, 양끝 숫자는 그 경로에 참여하는 노드·장치 수, * = 여러 대). 판정작업전달은 그림 4-1·4-3에서 "QA-05에서 결정"으로 남겨 둔 컴포넌트이며, DA #1에서는 브로커 3대에 복제된 후속 작업 큐다. 판정재확인은 DA #1에서 더해지는 컴포넌트로, 5초마다 30초 넘게 "대기"인 [판정 작업]을 큐에 다시 넣는다. 노드마다 실행하며, 투입 시각 조건부 갱신에 성공한 노드만 넣는다. 후속 처리 노드의 정산 아티팩트와 거래 DB의 동기 대기 DB는 QA-02·QA-03 Design Decision과 같아 생략했다. 원본: `../diagrams/draw_io/qa05_da1_deployment.drawio`(drawio로 직접 작성), PNG: `../diagrams/draw_io/png/qa05_da1_deployment.png`
+범례: 입체 상자 = Node(«device» = 서버·장치, «executionEnvironment» = 장비 안의 실행 환경(애플리케이션 런타임, 메시지 브로커, DBMS, 저장소 소프트웨어), «external system» = 외부 시스템, [n] = 노드 수, {…} = 노드 1대 사양·역할), «artifact» 상자 = Artifact(실행 환경에 배치된 아티팩트. 이름은 담긴 컴포넌트이며, 컴포넌트 1개를 아티팩트 1개로 배포), 원통 = DB·저장소, 실선 = 통신 경로(글은 내용·양, 양끝 숫자는 그 경로에 참여하는 노드·장치 수, * = 여러 대). 판정작업전달은 그림 4-1·4-3에서 "QA-05에서 결정"으로 남겨 둔 컴포넌트이며, DA #1에서는 브로커 3대에 복제된 후속 작업 큐다. 판정재확인은 DA #1에서 더해지는 컴포넌트로, 5초마다 30초 넘게 "대기"인 [판정 작업]을 큐에 다시 넣는다. 노드마다 실행하며, 투입 시각 조건부 갱신에 성공한 노드만 넣는다. 후속 처리 노드의 정산 아티팩트와 거래 DB의 동기 대기 DB는 QA-02·QA-03 Design Decision과 같아 생략했다.<!-- 원본: `../diagrams/draw_io/qa05_da1_deployment.drawio`(drawio로 직접 작성), PNG: `../diagrams/draw_io/png/qa05_da1_deployment.png` -->
 
 판정작업전달과 판정재확인이 주고받는 인터페이스는 다음과 같다. I판정작업등록·I판정실행은 그림 4-1의 인터페이스이며, 판정재확인이 새 요구자로 더해진다.
 
@@ -1058,7 +1058,7 @@ sequenceDiagram
 
 **그림 4-23. QA-05 DA #2 Deployment View (UML Deployment)**
 ![QA-05 DA #2 Deployment View](../diagrams/draw_io/png/qa05_da2_deployment.png)
-범례: 그림 4-21과 같다. 그림 4-1의 판정작업전달은 따로 두지 않고, 거래 DB의 [판정 작업] 행이 그 역할을 한다. 파손판정은 거래데이터관리(I거래기록)로 대기 작업을 가져가고 결과를 쓴다. 원본: `../diagrams/draw_io/qa05_da2_deployment.drawio`(drawio로 직접 작성), PNG: `../diagrams/draw_io/png/qa05_da2_deployment.png`
+범례: 그림 4-21과 같다. 그림 4-1의 판정작업전달은 따로 두지 않고, 거래 DB의 [판정 작업] 행이 그 역할을 한다. 파손판정은 거래데이터관리(I거래기록)로 대기 작업을 가져가고 결과를 쓴다.<!-- 원본: `../diagrams/draw_io/qa05_da2_deployment.drawio`(drawio로 직접 작성), PNG: `../diagrams/draw_io/png/qa05_da2_deployment.png` -->
 
 파손판정이 거래데이터관리와 주고받는 인터페이스는 다음과 같다.
 
