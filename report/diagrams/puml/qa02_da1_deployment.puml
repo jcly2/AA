@@ -43,12 +43,12 @@ A_RC -[hidden]> A_SD
 A_RN -[hidden]- A_TD
 
 RDR -- LB : 태그 인식 통보\n초당 100건
-APP -- LB : 대여·예약 요청
+APP -- LB : 대여·예약 요청\n대여 초당 100건·예약 30건
 LB -- N_TX : 요청 전달\nhealth check 1초, 3회 실패 시 제외
 LK -- N_TX : 잠금 명령·상태 조회
 KS -- N_TX : 표시 요청
-N_TX -- TDB : 처리 행(소유·버전·lease 10초)\n확정 커밋
+N_TX -- TDB : 처리 행(소유·버전·lease 10초)\n확정 커밋\nlease 만료 행 스캔 2초
 TDB -- SBY : 동기 복제\n1대 이상 확인 뒤 커밋
-N_DW .. TDB : 1초 확인·lease 10초
+N_DW ..> TDB : 1초 확인·lease 10초
 N_DW ..> SBY : 로그 위치 비교\n승격(세대 번호 +1)
 @enduml
