@@ -56,13 +56,13 @@ S_CP -[hidden]> S_SD
 S_RN -[hidden]- S_TD
 
 RDR -- N_A : 태그 인식 통보(가상 IP)\n초당 100건
-APP -- N_A : 대여·예약 요청
+APP -- N_A : 대여·예약 요청\n대여 초당 100건·예약 30건
 LK -- N_A : 잠금 명령·상태 조회
 KS -- N_A : 표시 요청
 N_A -- N_S : 체크포인트 건당 3회\nheartbeat 1초
 N_A -- TDB : 처리 행(버전)\n확정 커밋
 N_S ..> TDB : 인계 뒤 조건부 갱신(버전 +1)
 TDB -- SBY : 동기 복제\n1대 이상 확인 뒤 커밋
-N_DW .. TDB : 1초 확인·lease 10초
-N_DW ..> SBY : 승격(세대 번호 +1)
+N_DW ..> TDB : 1초 확인·lease 10초
+N_DW ..> SBY : 로그 위치 비교\n승격(세대 번호 +1)
 @enduml
