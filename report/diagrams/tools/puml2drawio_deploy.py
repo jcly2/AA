@@ -21,7 +21,7 @@ import puml2drawio as p2d  # noqa: E402
 esc, label_html, FONT, FILL, EDGE, NUM = p2d.esc, p2d.label_html, p2d.FONT, p2d.FILL, p2d.EDGE, p2d.NUM
 
 NODE_RE = re.compile(r'^\s*(node|artifact|database)\s+"([^"]+)"(?:\s+as\s+(\w+))?\s*(?:<<([^>]+)>>)?\s*(\{)?\s*$')
-LINK_RE = re.compile(r'^\s*(\w+)\s+([-.\[\]a-z>]+)\s+(\w+)\s*(?::\s*(.+?))?\s*$')
+LINK_RE = re.compile(r'^\s*(\w+)\s+(?:"[^"]*"\s+)?([-.\[\]a-z>]+)\s+(?:"[^"]*"\s+)?(\w+)\s*(?::\s*(.+?))?\s*$')
 
 
 def parse(src):

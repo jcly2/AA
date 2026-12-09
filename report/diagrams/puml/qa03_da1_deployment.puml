@@ -41,9 +41,9 @@ A_SD -[hidden]> A_TD
 A_TD -[hidden]> A_RDA
 A_ST -[hidden]- A_SD
 
-N_AF -- RDB : 확정 대여 읽기\n등록 lease 보유 노드 1대
-N_AF -- SDB : 대상 100건 가져감(소유·버전·lease 30초)\n결제 기록 먼저 기록
-N_AF -- PG : 승인 요청·결과 조회\n노드당 초당 50건(합계 300건)
-N_AF -- TDB : 대여 제한 표시\n실패·해소 때만, 초당 수 건
-N_AF -- PUSH : 결제 결과 알림
+N_AF "1" -- "1" RDB : 확정 대여 읽기\n등록 lease 보유 노드 1대
+N_AF "6" -- "1" SDB : 대상 100건 가져감(소유·버전·lease 30초)\n결제 기록 먼저 기록
+N_AF "6" -- "1" PG : 승인 요청·결과 조회\n노드당 초당 50건(합계 300건)
+N_AF "6" -- "1" TDB : 대여 제한 표시\n실패·해소 때만, 초당 수 건
+N_AF "6" -- "1" PUSH : 결제 결과 알림
 @enduml
