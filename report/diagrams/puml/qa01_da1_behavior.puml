@@ -1,0 +1,47 @@
+@startuml
+skinparam defaultFontName "Malgun Gothic"
+skinparam shadowing false
+skinparam dpi 150
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+skinparam participantBackgroundColor #F1F1F1
+skinparam participantBorderColor #181818
+skinparam sequenceLifeLineBorderColor #181818
+skinparam noteBackgroundColor #FFFFFF
+skinparam noteBorderColor #181818
+hide footbox
+
+participant ":인식리더기" as RD
+participant ":반납처리\n(대여·반납 그룹)" as RT
+participant ":거래데이터관리\n(대여·반납 그룹)" as TDB
+participant ":잠금장치" as LK
+participant ":키오스크" as KS
+participant ":판정작업전달\n(QA-05에서 결정)" as MQ
+participant ":파손판정\n(후속 처리 그룹)" as DM
+
+note over MQ, DM
+같은 시각 후속 처리 그룹은 판정 실행 중,
+장비 감시 그룹은 상태 조회 초당 약 2.5만 건 실행 중
+end note
+note over RT, TDB
+대여·반납 노드의 CPU·연결은 이 부하를 받지 않음.
+거래데이터관리를 거쳐 쓰는 거래 DB에는 다른 그룹의
+쓰기(판정 결과 등)가 연결 상한(합계 30) 안에서만 들어옴
+end note
+
+RD -> RT : 태그 인식 통보(거치대 ID, 자전거 ID,\n인식 시각, 통보 일련번호)
+activate RT
+RT -> TDB : 반납 처리 상태 조건부 갱신\n(없음 → 반납 처리 중)
+RT -> LK : 잠금 명령(거치대 ID)
+LK --> RT : 잠금 결과(성공)
+RT -> TDB : 반납 확정 커밋(대여 정보·자전거 상태·\n대여소 현황·판정 작업)
+RT -> KS : 표시 요청(거치대 ID, 반납 확정)
+KS --> RT : 표시 결과(완료)
+note over RD, KS
+서버 처리 시간 P95 약 0.2초, 최대 약 1.15초
+(예산 P95 약 1초, 최대 약 2.5초)
+end note
+RT ->> MQ : 판정 요청(대여 ID, 자전거 ID, 거치대 ID)
+deactivate RT
+MQ ->> DM : 판정 작업 전달
+@enduml
