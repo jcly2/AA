@@ -1,6 +1,6 @@
 @startuml
 ' 장비 감시 노드 Structure View (Strict). 장비상태조회는 부품 3개를 가진 복합 컴포넌트다.
-' 바깥 Port(p점검주기·p조회결과·r장치상태·r장비상태기록·r거치대서비스기록·r알림)가 부품의 Port로 이어진다(Delegation).
+' 바깥 Port(p점검주기·p조회결과·r조회요청·r장비상태기록·r거치대서비스기록·r알림)가 부품의 Port로 이어진다(Delegation).
 skinparam componentStyle uml2
 skinparam defaultFontName "Malgun Gothic"
 skinparam shadowing false
@@ -16,16 +16,16 @@ package "business logic" as L2 {
   component "장비상태조회" as BL_HC {
     portin "p점검주기" as BL_HC_T
     portin "p조회결과" as BL_HC_R
-    portout "r장치상태" as BL_HC_Q
+    portout "r조회요청" as BL_HC_Q
     portout "r장비상태기록" as BL_HC_D
     portout "r거치대서비스기록" as BL_HC_S
     portout "r알림" as BL_HC_N
     component "주기스케줄러\n(200초에 구간 장치 배치,\n구간 lease)" as SC {
       portin "p점검주기" as SC_P
-      portout "r장치상태" as SC_Q
+      portout "r조회요청" as SC_Q
       portout "r장비상태기록" as SC_D
     }
-    component "고장판정\n(고장 응답 / 연속 3회 무응답,\n서비스 조정·알림 마무리)" as JD {
+    component "판정\n(고장 응답 / 연속 3회 무응답,\n서비스 조정·알림 마무리)" as JD {
       portin "p조회결과" as JD_P
       portout "r재조회등록" as JD_RQ
       portout "r장비상태기록" as JD_D
@@ -34,7 +34,7 @@ package "business logic" as L2 {
     }
     component "재조회큐\n(의심·복구 확인 30초,\n복구 감시 60초)" as RQ {
       portin "p재조회등록" as RQ_P
-      portout "r장치상태" as RQ_Q
+      portout "r조회요청" as RQ_Q
       portout "r장비상태기록" as RQ_D
     }
     () "I재조회등록" as I_RQ
@@ -44,8 +44,8 @@ package "business logic" as L2 {
 }
 
 package "system access" as L3 {
-  component "장치상태GW" as GW_DS {
-    portin "p장치상태" as GW_DS_I
+  component "조회송신" as GW_DS {
+    portin "p조회요청" as GW_DS_I
     portout "pDevice «TCP» [*]" as GW_DS_P
     portin "r조회결과" as GW_DS_C
   }
@@ -53,7 +53,7 @@ package "system access" as L3 {
     portin "p알림" as GW_PUSH_I
     portout "pPush «HTTPS» [1]" as GW_PUSH_P
   }
-  () "I장치상태" as I_DS
+  () "I조회요청" as I_DS
   () "I알림발송" as I_PUSH
 }
 

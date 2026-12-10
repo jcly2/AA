@@ -23,11 +23,11 @@ package "presentation" as L1 {
 package "business logic" as L2 {
   component "대여소조회" as BL_SQ {
     portin "p대여소조회" as BL_SQ_p0
-    portout "r현황읽기" as BL_SQ_r0
+    portout "r현황조회" as BL_SQ_r0
   }
   component "관제현황조회" as BL_CQ {
     portin "p관제현황" as BL_CQ_p0
-    portout "r현황읽기" as BL_CQ_r0
+    portout "r현황조회" as BL_CQ_r0
     portout "r장비현황읽기" as BL_CQ_r1
     portout "r결제이력읽기" as BL_CQ_r2
   }
@@ -42,7 +42,7 @@ package "business logic" as L2 {
 }
 package "data access" as L4 {
   component "현황조회" as DA_RP {
-    portin "p현황읽기" as DA_RP_p0
+    portin "p현황조회" as DA_RP_p0
     portin "p이력읽기" as DA_RP_p1
     portout "pReplica «SQL» [2]" as DA_RP_r0
   }
@@ -54,7 +54,7 @@ package "data access" as L4 {
     portin "p결제이력읽기" as DA_ST_p0
     portout "pStDB «SQL» [1]" as DA_ST_r0
   }
-  () "I현황읽기" as I_RPC
+  () "I현황조회" as I_RPC
   () "I이력읽기" as I_RPH
   () "I장비현황읽기" as I_EQV
   () "I결제이력읽기" as I_STH

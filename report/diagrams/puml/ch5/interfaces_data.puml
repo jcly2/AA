@@ -54,7 +54,7 @@ interface "I거치대서비스기록" as IF6 <<interface>> {
   .. 제공: 거래데이터관리 ..
   +서비스상태변경(거치대ID목록, 서비스상태, 판정시각): 취소예약목록
 }
-interface "I현황읽기" as IF7 <<interface>> {
+interface "I현황조회" as IF7 <<interface>> {
   .. 제공: 현황조회 ..
   +대여소현황읽기(범위): 대여소현황
   +정비대상읽기(범위): 정비대상목록

@@ -15,12 +15,12 @@ box ":대여·반납 노드" #F7F7F7
   participant "lg: 잠금장치GW" as LG
   participant "kg: 키오스크GW" as KG
   participant "ng: 알림GW" as NG
-  participant "qg: 판정작업큐GW" as QG
+  participant "qg: 판정작업전달GW" as QG
 end box
 participant ":잠금장치" as LK <<external>>
 participant ":키오스크" as KS <<external>>
 participant ":앱푸시서버" as PUSH <<external>>
-box ":브로커 노드" #F7F7F7
+box ":후속 작업 큐 브로커" #F7F7F7
   participant ":후속작업큐" as MQ
 end box
 

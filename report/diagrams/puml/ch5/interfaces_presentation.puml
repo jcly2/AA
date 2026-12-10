@@ -26,15 +26,15 @@ interface "I관리자앱조치" as IF2 <<interface>> {
   +장비복구확인요청(관리자ID, 장치ID): 처리결과
   +정비완료요청(정비담당자ID, 자전거ID): 처리결과
 }
-interface "I반납" as IF3 <<interface>> {
+interface "I반납통보" as IF3 <<interface>> {
   .. 제공: 반납처리 ..
   +반납접수(거치대ID, 자전거ID, 인식시각, 통보일련번호): 반납결과
 }
-interface "I대여" as IF4 <<interface>> {
+interface "I대여요청" as IF4 <<interface>> {
   .. 제공: 대여처리 ..
   +대여(이용자ID, 자전거ID, 요청ID): 대여결과
 }
-interface "I예약" as IF5 <<interface>> {
+interface "I예약요청" as IF5 <<interface>> {
   .. 제공: 예약처리 ..
   +예약(이용자ID, 자전거ID, 요청ID): 예약결과
   +예약취소(이용자ID, 예약ID): 처리결과

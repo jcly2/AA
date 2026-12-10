@@ -60,10 +60,13 @@ def app_node(cid, name, ee, arts, x, y, w):
         artifact('%s_a%d' % (cid, k), a, 20 + (k % 2) * (aw + 20), 60 + (k // 2) * 60, aw, cid + '_ee')
 
 
-def store_node(cid, stereo, name, ee, db, x, y, w):
+def store_node(cid, stereo, name, ee, db, x, y, w, art=None):
     node(cid, stereo, name, x, y, w, 200)
     node(cid + '_ee', 'executionEnvironment', ee, 20, 60, w - 40, 120, parent=cid)
-    database(cid + '_db', db, 40, 50, w - 120, 60, cid + '_ee')
+    if art:  # 직접 정의해 배포하는 것(큐 정의)은 artifact로 그린다 (4장 그림 4-21과 같게)
+        artifact(cid + '_art', art, 20, 60, w - 80, cid + '_ee')
+    else:
+        database(cid + '_db', db, 40, 50, w - 120, 60, cid + '_ee')
 
 
 n_edge = [0]
@@ -117,16 +120,16 @@ app_node('QR', '조회 노드 [3] {16 vCPU, 2대 + 예비 1대}', 'JRE 17 · Tom
          0, 400, 520)
 app_node('TX', '대여·반납 노드 [3] {16 vCPU, 1대 + 예비 2대, 모두 처리}', 'JRE 17 · Tomcat 10(«HTTP») · Netty(«TCP») / Linux',
          ['앱요청FC', '장치통보FC', '반납처리', '대여처리', '예약처리', '이용자결제관리', '요금결제', '운영조치처리',
-          '복구스캐너', '잠금장치GW', '키오스크GW', '결제GW', '알림GW', '판정작업큐GW',
+          '복구스캐너', '잠금장치GW', '키오스크GW', '결제GW', '알림GW', '판정작업전달GW',
           '거래데이터관리', '정산데이터관리', '장비상태데이터관리'],
          600, 400, 560)
 app_node('AF', '후속 처리 노드 [6] {16 vCPU, 5대 + 예비 1대, 모두 처리}', 'JRE 17 / Linux',
-         ['판정작업큐FC', '파손판정', '판정재확인', '정산결제', '요금결제', '재배치추천', '카메라GW', '키오스크GW',
-          '판정작업큐GW', '결제GW', '알림GW', '거래데이터관리', '정산데이터관리', '영상저장관리', '현황조회',
+         ['판정작업전달FC', '파손판정', '판정재확인', '정산결제', '요금결제', '재배치추천', '카메라GW', '키오스크GW',
+          '판정작업전달GW', '결제GW', '알림GW', '거래데이터관리', '정산데이터관리', '영상저장관리', '현황조회',
           '장비상태데이터관리'],
          1240, 400, 560)
 app_node('MON', '장비 감시 노드 [3] {16 vCPU, 2대 + 예비 1대, 구간 lease}', 'JRE 17 / Linux',
-         ['장비상태조회', '장치상태GW', '알림GW', '장비상태데이터관리', '거래데이터관리'],
+         ['장비상태조회', '조회송신', '알림GW', '장비상태데이터관리', '거래데이터관리'],
          1880, 400, 560)
 
 # ---- 저장소·브로커·감시 (아래 줄). 위 노드와의 사이에 lane 15개를 둔다
@@ -134,8 +137,8 @@ Y = 1760
 DBMS = 'PostgreSQL 16 / Linux'
 store_node('RP', 'database server', '조회용 복제본 서버 [2] {비동기 복제}', DBMS, '거래 DB 복제본', 0, Y, 400)
 store_node('TDB', 'database server', '거래 DB 서버 [3] {원본 1, 동기 대기 2}', DBMS, '거래 DB', 480, Y, 400)
-store_node('MQ', 'message server', '브로커 노드 [3] {3대 중 2대 기록}', 'AMQP 메시지 브로커(3중 복제 큐) / Linux',
-           '후속 작업 큐 (일반·재투입)', 960, Y, 400)
+store_node('MQ', 'message server', '후속 작업 큐 브로커 [3] {3대 중 2대 기록}', 'AMQP 메시지 브로커(3중 복제 큐) / Linux',
+           None, 960, Y, 400, art='판정작업전달 (일반·재투입 큐)')
 store_node('SDB', 'database server', '정산 DB 서버 [3] {원본 1, 동기 대기 2}', DBMS, '정산 DB', 1440, Y, 400)
 store_node('IMG', 'storage server', '영상 저장소 [1식] {3중 복제, 약 130TB}', 'S3 호환 객체 저장소 / Linux',
            '반납 영상 (30일)', 1920, Y, 400)

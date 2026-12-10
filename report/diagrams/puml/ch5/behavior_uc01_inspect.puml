@@ -7,11 +7,11 @@ skinparam maxMessageSize 260
 hide footbox
 title sd UC-01 파손 점검 (단계 10~13, A3, E4)
 
-box ":브로커 노드" #F7F7F7
+box ":후속 작업 큐 브로커" #F7F7F7
   participant ":후속작업큐" as MQ
 end box
 box ":후속 처리 노드" #F7F7F7
-  participant "qf: 판정작업큐FC" as QF
+  participant "qf: 판정작업전달FC" as QF
   participant "dm: 파손판정" as DM
   participant "td: 거래데이터관리" as TD
   participant "cg: 카메라GW" as CG

@@ -20,8 +20,8 @@ interface "I촬영" as IF2 <<interface>> {
   .. 제공: 카메라GW ..
   +촬영요청(거치대ID): 영상
 }
-interface "I장치상태" as IF3 <<interface>> {
-  .. 제공: 장치상태GW ..
+interface "I조회요청" as IF3 <<interface>> {
+  .. 제공: 조회송신 ..
   +상태조회(장치ID, 장치종류, 대기제한): void
 }
 interface "I결제대행" as IF4 <<interface>> {
@@ -36,7 +36,7 @@ interface "I알림발송" as IF5 <<interface>> {
   +알림발송요청(수신자, 알림유형, 알림키): 접수결과
 }
 interface "I판정작업등록" as IF6 <<interface>> {
-  .. 제공: 판정작업큐GW ..
+  .. 제공: 판정작업전달GW ..
   +판정작업등록(판정작업ID, 대여ID, 자전거ID, 거치대ID): 적재결과
   +재투입등록(판정작업ID, 대여ID, 자전거ID, 거치대ID): 적재결과
 }

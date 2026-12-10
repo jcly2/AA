@@ -29,7 +29,7 @@ package "data access" as L4 {
   component "현황조회" as DA_RP
   component "장비상태데이터관리" as DA_EQ
   component "정산데이터관리" as DA_ST
-  () "I현황읽기" as I_RPC
+  () "I현황조회" as I_RPC
   () "I이력읽기" as I_RPH
   () "I장비현황읽기" as I_EQV
   () "I결제이력읽기" as I_STH

@@ -11,8 +11,8 @@ participant ":장비점검Timer" as TM <<timer>>
 box ":장비 감시 노드" #F7F7F7
   participant "sc: 장비상태조회\n/주기스케줄러" as SC
   participant "rq: 장비상태조회\n/재조회큐" as RQ
-  participant "jd: 장비상태조회\n/고장판정" as JD
-  participant "dg: 장치상태GW" as DG
+  participant "jd: 장비상태조회\n/판정" as JD
+  participant "dg: 조회송신" as DG
   participant "ed: 장비상태데이터관리" as ED
   participant "td: 거래데이터관리" as TD
   participant "ng: 알림GW" as NG
