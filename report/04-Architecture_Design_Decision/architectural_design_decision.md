@@ -708,7 +708,7 @@ QA-04는 두 DA가 장비상태조회의 내부 구성(재조회큐 유무)과 �
 
 **그림 4-16. QA-04 DA #1 Deployment View (UML Deployment)**
 ![QA-04 DA #1 Deployment View](../diagrams/draw_io/png/qa04_da1_deployment.png)
-범례: 입체 상자 = Node(«device» = 시스템의 서버, «external device» = 시스템 밖 장치·이용자 단말(2장 External Entity), «executionEnvironment» = 장비 안의 실행 환경(애플리케이션 런타임, DBMS), «external system» = 외부 시스템, [n] = 노드·장치 수, {…} = 노드 1대 사양·역할), «artifact» 상자 = Artifact(실행 환경에 배치된 아티팩트. 이름은 담긴 컴포넌트이며, 컴포넌트 1개를 아티팩트 1개로 배포), 원통 = DB, 실선 = 통신 경로(글은 내용·양, 양끝 숫자는 그 경로에 참여하는 노드·장치 수, * = 여러 대). 장비 감시 노드 [10]은 10대 모두 평소에도 조회에 참여하며, 대여소 해시 구간을 lease로 나누어 맡는다. "9대 + 예비 1대"는 대기 노드가 따로 있다는 뜻이 아니다. 1대가 멈춰도 남은 9대가 사용률 70% 상한 안에서 처리하도록 정한 용량 여유(N+1)다. 장비 상태 DB의 비동기 대기 DB는 QA-02 Design Decision과 같아 생략했다.<!-- 원본: `../diagrams/draw_io/qa04_da1_deployment.drawio`(요소·연결 원본 `../diagrams/puml/qa04_da1_deployment.puml`, 배치는 손으로 정리), PNG: `../diagrams/draw_io/png/qa04_da1_deployment.png` -->
+범례: 입체 상자 = Node(«device» = 시스템의 서버, «external device» = 시스템 밖 장치·이용자 단말(2장 External Entity), «executionEnvironment» = 장비 안의 실행 환경(애플리케이션 런타임, DBMS), «external system» = 외부 시스템, [n] = 노드·장치 수, {…} = 노드 1대 사양·역할), «artifact» 상자 = Artifact(실행 환경에 배치된 아티팩트. 이름은 담긴 컴포넌트이며, 컴포넌트 1개를 아티팩트 1개로 배포), 원통 = DB, 실선 = 통신 경로(글은 내용·양, 양끝 숫자는 그 경로에 참여하는 노드·장치 수, * = 여러 대). 노드 수는 확대 규모(장치 400만 대) 기준이며, 현재 규모는 노드 구성 종합 표를 따른다. 장비 감시 노드 [10]은 10대 모두 평소에도 조회에 참여하며, 대여소 해시 구간을 lease로 나누어 맡는다. "9대 + 예비 1대"는 대기 노드가 따로 있다는 뜻이 아니다. 1대가 멈춰도 남은 9대가 사용률 70% 상한 안에서 처리하도록 정한 용량 여유(N+1)다. 장비 상태 DB의 비동기 대기 DB는 QA-02 Design Decision과 같아 생략했다.<!-- 원본: `../diagrams/draw_io/qa04_da1_deployment.drawio`(요소·연결 원본 `../diagrams/puml/qa04_da1_deployment.puml`, 배치는 손으로 정리), PNG: `../diagrams/draw_io/png/qa04_da1_deployment.png` -->
 
 | 항목 | 값 (확대 규모 400만 대) |
 | --- | --- |
@@ -739,7 +739,7 @@ I조회요청·I조회결과는 그림 4-15의 표와 같다.
 
 **그림 4-19. QA-04 DA #2 Deployment View (UML Deployment)**
 ![QA-04 DA #2 Deployment View](../diagrams/draw_io/png/qa04_da2_deployment.png)
-범례: 그림 4-16과 같다. 장비 감시 노드 [5]는 4대 + 예비 1대(N+1)이며, 그림 4-16과 같이 5대 모두 평소에도 조회에 참여한다. 장치 쪽 경로의 양은 평소 조회와 지역 단절 때 더해지는 재조회·복구 감시다.<!-- 원본: `../diagrams/draw_io/qa04_da2_deployment.drawio`(요소·연결 원본 `../diagrams/puml/qa04_da2_deployment.puml`, 배치는 손으로 정리), PNG: `../diagrams/draw_io/png/qa04_da2_deployment.png` -->
+범례: 그림 4-16과 같다(노드 수는 확대 규모 기준). 장비 감시 노드 [5]는 4대 + 예비 1대(N+1)이며, 그림 4-16과 같이 5대 모두 평소에도 조회에 참여한다. 장치 쪽 경로의 양은 평소 조회와 지역 단절 때 더해지는 재조회·복구 감시다.<!-- 원본: `../diagrams/draw_io/qa04_da2_deployment.drawio`(요소·연결 원본 `../diagrams/puml/qa04_da2_deployment.puml`, 배치는 손으로 정리), PNG: `../diagrams/draw_io/png/qa04_da2_deployment.png` -->
 
 | 항목 | 값 (확대 규모 400만 대) |
 | --- | --- |
@@ -975,5 +975,6 @@ QA-05의 두 DA는 판정작업전달을 무엇으로 두느냐가 다르다. DA
 | 장비 상태 DB | 원본 + 비동기 대기 1대(QA-02) | 2대 | 2대 |
 | 조회용 복제본 | 거래 DB 비동기 복제(QA-01, QA-11) | 2대 | 2대 |
 | 영상 저장소 | 3중 복제 저장소(QA-05) | 1식(약 130TB) | 1식(약 260TB) |
+| 장치망 수신 회선 | 영상·상태 조회 대역 상한(QA-01) | 1Gbps (영상 상한 500Mbps, 상태 조회 상한 300Mbps) | 2Gbps 이상 (영상 약 800Mbps → 상한 1Gbps, 상태 조회 상한 300Mbps) |
 
-QA-01 Design Decision의 대안 비교(DA #1 13대, DA #2 13대)는 3장 QA-01 Environment 부하(장비 상태 조회 초당 약 2.5만 건)와 예비 노드 없는 처리 용량 기준이다. 위 표는 QA-04의 적응형 조회 주기와 QA-02의 예비 노드·이중화를 반영한 최종 구성이다. 확대 규모의 DB 대수는 같고, DB 인스턴스의 처리 용량 증설로 대응한다(가정값).
+QA-01 Design Decision의 대안 비교(DA #1 13대, DA #2 13대)는 3장 QA-01 Environment 부하(장비 상태 조회 초당 약 2.5만 건)와 예비 노드 없는 처리 용량 기준이다. 위 표는 QA-04의 적응형 조회 주기와 QA-02의 예비 노드·이중화를 반영한 최종 구성이다. 예비 노드도 평소 처리에 함께 참여하며(QA-02), 1대가 멈춰도 나머지 노드가 사용률 70% 상한 안에서 처리한다. 확대 규모의 DB 대수는 같고 DB 인스턴스의 처리 용량을 늘려 대응한다. 이때 거래 DB 쓰기는 초당 약 1,100건으로 QA-01 DA #2의 원본 DB(초당 약 1,070건)와 같은 수준이므로, 인스턴스를 키워 커밋 P95 50ms를 유지하는 것을 전제로 한다(가정값). 부하 시험에서 유지되지 않으면 거래 DB를 지역별로 나눈다. 장치망 수신 회선은 확대 때 영상이 약 800Mbps로 늘어, 지금의 영상 상한(500Mbps)과 1Gbps 회선으로는 판정 처리량이 초당 약 125건에 묶인다. 그래서 회선과 영상 상한을 함께 늘린다(QA-01 위험 표). 관제 현황·이력 조회, 운영 조치, 재배치 추천, 카드 등록, 요금 정책 변경 같은 관리 기능은 5장에서 위 그룹에 나누어 배치하며, 부하가 작아 노드 수에 영향을 주지 않는다.
