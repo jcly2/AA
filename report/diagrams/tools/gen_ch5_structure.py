@@ -27,7 +27,7 @@ USE = DEP                 # Strict: 요구 socket → 제공 ball 의존(use)
 CW, CH = 140, 56          # 컴포넌트 최소 폭·높이(Simplified)
 PW, PH = 220, 84          # 부품(큰 컴포넌트 안) 최소 폭·높이
 TAB = 48                  # 층 탭 높이
-LANE = 22                 # 수평선 간격
+LANE_SP = {False: 16, True: 22}   # 수평선 간격 (Simplified, Strict)
 GAP = 24                  # 아래 줄 컴포넌트 사이
 SP_TOP = 132              # 위쪽 연결점(결합 기호) 간격
 SP_BOT = {False: 26, True: 64}    # 아래쪽 연결점 간격 (Simplified, Strict)
@@ -211,6 +211,7 @@ def plabel(name):
 
 
 def build(spec, strict):
+    LANE = LANE_SP[strict]
     d = Doc()
     names = {}
     for key in ("presentation", "business", "system", "data"):
@@ -385,7 +386,7 @@ def build(spec, strict):
         for c, _ in spec["presentation"]:
             Y[c] = P_COMP
         P_BOT = P_COMP + max(H[c] for c, _ in spec["presentation"]) + (66 if strict else 30)
-        B_TOP = P_BOT + (40 if strict else 80)
+        B_TOP = P_BOT + (40 if strict else 50)
     else:
         B_TOP = 0
     has_free = any(row[p] == 'B' for _, p in free)
@@ -415,8 +416,8 @@ def build(spec, strict):
     B_COMP_BOT = max(Y[c] + H[c] for c in bl)
     B_BOT = B_COMP_BOT + (66 if strict else 30)
     low_down = [l for l in down if row[l[1]] == 'L']
-    LANE0 = B_BOT + 30
-    J_Y = LANE0 + len(low_down) * LANE + 20
+    LANE0 = B_BOT + (30 if strict else 20)
+    J_Y = LANE0 + len(low_down) * LANE + (20 if strict else 16)
     L_TOP = J_Y + 30
     L_COMP = L_TOP + TAB + 30 + S
     if strict:                                   # 제공 ball을 층 경계에 두고 수평선 바로 아래에 붙인다

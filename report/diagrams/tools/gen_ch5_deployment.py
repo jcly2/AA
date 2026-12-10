@@ -72,7 +72,7 @@ def store_node(cid, stereo, name, ee, db, x, y, w, art=None):
 n_edge = [0]
 
 
-def edge(src, dst, label, dashed=False, exit_=None, entry=None, pts=None):
+def edge(src, dst, label, dashed=False, exit_=None, entry=None, pts=None, lpos=None):
     n_edge[0] += 1
     st = EDGE + ('dashed=1;' if dashed else '')
     if exit_:
@@ -80,24 +80,27 @@ def edge(src, dst, label, dashed=False, exit_=None, entry=None, pts=None):
     if entry:
         st += 'entryX=%s;entryY=%s;entryDx=0;entryDy=0;' % entry
     cells.append('<mxCell id="c%d" value="%s" style="%s" edge="1" parent="1" source="%s" target="%s">'
-                 '<mxGeometry relative="1" as="geometry">%s</mxGeometry></mxCell>'
-                 % (n_edge[0], esc(label), esc(st), src, dst,
+                 '<mxGeometry %srelative="1" as="geometry">%s</mxGeometry></mxCell>'
+                 % (n_edge[0], esc(label), esc(st), src, dst, ('x="%s" ' % lpos) if lpos is not None else '',
                     '<Array as="points">%s</Array>' % ''.join('<mxPoint x="%d" y="%d"/>' % q for q in pts)
                     if pts else ''))
 
 
-def lane_edges(specs, top, step=40):
+LANE_STEP = 24  # lane 사이 간격
+
+
+def lane_edges(specs, top, step=LANE_STEP):
     """아래쪽(exitY=1)에서 위쪽(entryY=0)으로 가는 선들에 lane 높이를 하나씩 준다.
     가로로 짧은 선을 위쪽 lane에 둬 교차를 줄인다."""
     rows = []
-    for src, dst, label, ex, en in specs:
+    for src, dst, label, ex, en, *lp in specs:
         sx = GEO[src][0] + float(ex) * GEO[src][2]
         tx = GEO[dst][0] + float(en) * GEO[dst][2]
-        rows.append((abs(sx - tx), sx, tx, src, dst, label, ex, en))
+        rows.append((abs(sx - tx), sx, tx, src, dst, label, ex, en, lp[0] if lp else None))
     rows.sort(key=lambda r: r[0])
-    for k, (_, sx, tx, src, dst, label, ex, en) in enumerate(rows):
+    for k, (_, sx, tx, src, dst, label, ex, en, lpos) in enumerate(rows):
         y = top + k * step
-        edge(src, dst, label, exit_=(ex, '1'), entry=(en, '0'), pts=[(sx, y), (tx, y)])
+        edge(src, dst, label, exit_=(ex, '1'), entry=(en, '0'), pts=[(sx, y), (tx, y)], lpos=lpos)
 
 
 # ---- 외부 장치·시스템
@@ -133,7 +136,7 @@ app_node('MON', '장비 감시 노드 [3] {16 vCPU, 2대 + 예비 1대, 구간 l
 # ---- 저장소·브로커·감시 (아래 줄). 위 노드와의 사이에 lane 15개를 둔다
 APP_BOTTOM = max(GEO[k][1] + GEO[k][3] for k in ('QR', 'TX', 'AF', 'MON'))
 LANE_TOP = APP_BOTTOM + 40  # 애플리케이션 노드 바로 아래부터 lane 15개
-Y = LANE_TOP + 15 * 40 + 40
+Y = LANE_TOP + 14 * LANE_STEP + 40
 DBMS = 'PostgreSQL 16 / Linux'
 store_node('RP', 'database server', '조회용 복제본 서버 [2] {비동기 복제}', DBMS, '거래 DB 복제본', 0, Y, 400)
 store_node('TDB', 'database server', '거래 DB 서버 [3] {원본 1, 동기 대기 2}', DBMS, '거래 DB', 480, Y, 400)
@@ -164,7 +167,7 @@ edge('AF', 'PUSH', 'C10 «HTTPS» 6 → 1', exit_=('0.95', '0'), entry=('0.55', 
 edge('MON', 'PUSH', 'C10 «HTTPS» 3 → 1', exit_=('0.9', '0'), entry=('0.8', '1'), pts=[(2384, 360), (2816, 360)])
 lane_edges([
     ('TX', 'MQ', 'C11 «AMQP» 3 → 3', '0.8', '0.2'),
-    ('AF', 'MQ', 'C11 «AMQP» 6 → 3', '0.1', '0.8'),
+    ('AF', 'MQ', 'C11 «AMQP» 6 → 3', '0.1', '0.8', -0.7),   # 라벨을 노드 쪽 세로선으로 옮겨 C13과 겹치지 않게
     ('TX', 'TDB', 'C12 «SQL» 3 → 1', '0.2', '0.5'),
     ('AF', 'TDB', 'C12 «SQL» 6 → 1', '0.3', '0.8'),
     ('MON', 'TDB', 'C12 «SQL» 3 → 1', '0.1', '0.75'),
