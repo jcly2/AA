@@ -35,7 +35,7 @@ SIDE_GAP = {False: 120, True: 230}
 PT = 10                   # Port 크기
 PFS = 12                  # Port 이름 글자 크기
 
-SHORT = {"I잠금제어": "잠금", "I판정작업등록": "판정작업", "I알림발송": "알림"}
+SHORT = {"I잠금": "잠금", "I잠금해제": "해제", "I잠금상태조회": "잠금상태", "I판정작업등록": "판정작업", "I알림발송": "알림"}
 
 
 def short(i):
@@ -49,15 +49,16 @@ NODES = {
         business=[("BL_RT", "반납처리"), ("BL_RN", "대여처리"), ("BL_RC", "중단처리정리")],
         system=[("GW_MQ", "판정작업전달GW"), ("GW_PUSH", "앱푸시GW"), ("GW_LK", "잠금장치GW"), ("GW_KS", "키오스크GW")],
         data=[("DA_TX", "거래DAC"), ("DA_EQ", "장비상태DAC")],
-        ext_top={"FC_DEV": ("I태그인식통보", "ball", "pReader «TCP»"),
-                 "FC_RN": ("I대여처리요청", "ball", "pUserApp «HTTP»")},
+        ext_top={"FC_DEV": ("I태그인식통보", "ball", "pReader «TCP» [1]"),
+                 "FC_RN": ("I대여처리요청", "ball", "pUserApp «HTTP» [1]")},
         ext_bottom={"GW_MQ": ("I판정작업큐", "pQueue «AMQP» [3]"), "GW_PUSH": ("I앱푸시", "pPush «HTTPS» [1]"),
                     "GW_LK": ("I잠금장치", "pLock «TCP» [*]"), "GW_KS": ("I키오스크", "pKiosk «TCP» [*]"),
                     "DA_TX": ("I거래DB", "pTxDB «SQL» [1]"), "DA_EQ": ("I장비상태DB", "pEqDB «SQL» [1]")},
         # (인터페이스, 제공 컴포넌트, [요구 컴포넌트]). 요구 컴포넌트가 없으면 위쪽 끝의 ball(노드 밖·주기 호출)
         links=[("I반납통보", "BL_RT", ["FC_DEV"]), ("I대여요청", "BL_RN", ["FC_RN"]),
                ("I판정작업등록", "GW_MQ", ["BL_RT"]), ("I알림발송", "GW_PUSH", ["BL_RT", "BL_RC"]),
-               ("I잠금제어", "GW_LK", ["BL_RT", "BL_RN", "BL_RC"]), ("I표시", "GW_KS", ["BL_RT", "BL_RN", "BL_RC"]),
+               ("I잠금", "GW_LK", ["BL_RT"]), ("I잠금해제", "GW_LK", ["BL_RN"]),
+               ("I잠금상태조회", "GW_LK", ["BL_RT", "BL_RN", "BL_RC"]), ("I표시", "GW_KS", ["BL_RT", "BL_RN", "BL_RC"]),
                ("I반납기록", "DA_TX", ["BL_RT", "BL_RC"]), ("I대여기록", "DA_TX", ["BL_RN", "BL_RC"]),
                ("I처리행인수", "DA_TX", ["BL_RC"]), ("I장치이상기록", "DA_EQ", ["BL_RT", "BL_RN", "BL_RC"])]),
     "followup": dict(

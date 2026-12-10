@@ -20,6 +20,7 @@ box ":대여·반납 노드 2" #F7F7F7
   participant "rc2: 중단처리정리" as RC2
   participant "lg2: 잠금장치GW" as LG2
   participant "td2: 거래DAC" as TD2
+  participant "ed2: 장비상태DAC" as ED2
 end box
 participant ":잠금장치" as LK <<external>>
 
@@ -62,11 +63,13 @@ LG2 --> RC2 : 잠금상태
 alt "잠김"
   RC2 -> TD2 : 반납확정(대여ID, 버전 2, 잠금확인시각, 반납거치대ID)
   TD2 --> RC2 : 확정결과(판정작업ID)
-  note right of RC2 : 이후 표시·알림·판정 작업 적재는\n그림 5-7의 [성공]과 같다
+  note right of RC2 : 이후 표시·알림은 그림 5-7의 [성공]과 같다.\n[판정 작업]은 반납확정이 "대기"로 함께 기록하므로\n판정재확인이 40초 뒤 재투입한다(QA-05)
 else "해제됨"
   RC2 -> TD2 : 반납처리해제(대여ID, 버전 2)
 else 상태 조회도 응답 없음
   RC2 -> TD2 : 반납확인필요기록(대여ID, 버전 2, "잠금 응답 없음")
+  RC2 -> ED2 : 장치이상기록(장치ID, "응답 없음", 기록시각)
+  note right of RC2 : 표시·알림은 그림 5-7의 [E3 상태 조회도 응답 없음]과 같다
 end
 
 RT2 -> TD2 : 반납처리시작(같은 통보일련번호)
