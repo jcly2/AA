@@ -42,16 +42,9 @@ package "business logic" <<layer>> as L2 {
     portout "r결제기록\n«call»" as BL_PAY_r2
     portout "r결제토큰조회\n«call»" as BL_PAY_r3
   }
-  component "재배치추천" as BL_RB {
-    portin "p추천주기\n«call»" as BL_RB_p0
-    portout "r알림\n«call»" as BL_RB_r0
-    portout "r현황조회\n«call»" as BL_RB_r1
-    portout "r재배치추천기록\n«call»" as BL_RB_r2
-  }
   () "I판정실행" as I_DM
   () "I정산주기" as I_ST
   () "I요금결제" as I_PAY
-  () "I추천주기" as I_RB
 }
 package "system access" <<layer>> as L3 {
   component "거치대카메라GW" as GW_CM {
@@ -92,7 +85,6 @@ package "data access" <<layer>> as L4 {
   }
   component "거래복제본DAC" as DA_RP {
     portin "p정산대상읽기\n«call»" as DA_RP_p0
-    portin "p현황조회\n«call»" as DA_RP_p1
     portout "pReplica «SQL» [2]" as DA_RP_r0
   }
   component "정산DAC" as DA_ST {
@@ -101,19 +93,13 @@ package "data access" <<layer>> as L4 {
     portin "p결제토큰조회\n«call»" as DA_ST_p2
     portout "pStDB «SQL» [1]" as DA_ST_r0
   }
-  component "장비상태DAC" as DA_EQ {
-    portin "p재배치추천기록\n«call»" as DA_EQ_p0
-    portout "pEqDB «SQL» [1]" as DA_EQ_r0
-  }
   () "I영상기록" as I_IMG
   () "I판정결과기록" as I_TXJ
   () "I대여제한기록" as I_TXL
   () "I정산대상읽기" as I_RPS
-  () "I현황조회" as I_RPC
   () "I정산기록" as I_STS
   () "I결제기록" as I_STP
   () "I결제토큰조회" as I_STT
-  () "I재배치추천기록" as I_EQB
 }
 () "I거치대카메라" as X_CM
 () "I키오스크" as X_KS
@@ -124,7 +110,6 @@ package "data access" <<layer>> as L4 {
 () "I거래DB" as X_TX
 () "I조회용복제본" as X_RP
 () "I정산DB" as X_ST
-() "I장비상태DB" as X_EQ
 
 FC_MQ_r0 -down-( I_DM
 BL_DM_p0 -up- I_DM
@@ -145,10 +130,6 @@ BL_PAY_r0 -down-( I_PG
 BL_PAY_r1 -down-( I_PUSH
 BL_PAY_r2 -down-( I_STP
 BL_PAY_r3 -down-( I_STT
-BL_RB_p0 -up- I_RB
-BL_RB_r0 -down-( I_PUSH
-BL_RB_r1 -down-( I_RPC
-BL_RB_r2 -down-( I_EQB
 GW_CM_p0 -up- I_CM
 GW_CM_r0 -down-( X_CM
 GW_KS_p0 -up- I_KS
@@ -165,14 +146,11 @@ DA_TX_p0 -up- I_TXJ
 DA_TX_p1 -up- I_TXL
 DA_TX_r0 -down-( X_TX
 DA_RP_p0 -up- I_RPS
-DA_RP_p1 -up- I_RPC
 DA_RP_r0 -down-( X_RP
 DA_ST_p0 -up- I_STS
 DA_ST_p1 -up- I_STP
 DA_ST_p2 -up- I_STT
 DA_ST_r0 -down-( X_ST
-DA_EQ_p0 -up- I_EQB
-DA_EQ_r0 -down-( X_EQ
 () "I판정작업큐" as EXT_MQIN
 FC_MQ_p0 -up-( EXT_MQIN
 L1 ..> L2

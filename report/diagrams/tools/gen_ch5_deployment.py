@@ -1,4 +1,4 @@
-"""5장 Deployment Model(그림 5-15)을 draw.io 파일로 만든다.
+"""5장 Deployment Model(그림 5-13)을 draw.io 파일로 만든다.
 
 사용: python gen_ch5_deployment.py   → ../draw_io/ch5_deployment.drawio
 노드 위치는 40 격자로 직접 정한다(자동 배치는 연결이 많아 읽기 어렵다).
@@ -115,18 +115,16 @@ node('LB', 'load balancer', '부하 분산기 [2] {Active-Standby, 가상 IP}', 
 node('LB_ee', 'executionEnvironment', 'HAProxy(L4/L7) · keepalived(VRRP) / Linux', 20, 60, 520, 60, parent='LB')
 
 # ---- 애플리케이션 노드
-app_node('QR', '조회 노드 [3] {16 vCPU, 2대 + 예비 1대}', 'JRE 17 · Tomcat 10(«HTTP») / Linux',
-         ['현황이력조회FC', '대여소조회', '관제현황조회', '이력조회', '거래복제본DAC', '장비상태DAC', '정산DAC'],
+app_node('QR', '조회 노드 [3] {16 vCPU, 2대 + 예비 1대}', 'JRE 17 · Tomcat 10(«HTTP») / Linux (조회 기능은 UC-01~05 범위 밖)',
+         [],  # 조회 기능(UC-06·10·11·13·14)은 UC-01~05 범위 밖이라 아티팩트를 그리지 않는다
          0, 400, 520)
 app_node('TX', '대여·반납 노드 [3] {16 vCPU, 1대 + 예비 2대, 모두 처리}', 'JRE 17 · Tomcat 10(«HTTP») · Netty(«TCP») / Linux',
-         ['대여예약결제FC', '운영조치FC', '반납처리FC', '반납처리', '대여처리', '예약처리', '이용자결제관리', '요금결제', '관제조치처리', '정비완료처리',
-          '중단처리정리', '잠금장치GW', '키오스크GW', '결제대행GW', '앱푸시GW', '판정작업전달GW',
-          '거래DAC', '정산DAC', '장비상태DAC'],
+         ['대여처리FC', '반납처리FC', '대여처리', '반납처리', '중단처리정리', '잠금장치GW', '키오스크GW', '판정작업전달GW',
+          '앱푸시GW', '거래DAC', '장비상태DAC'],
          600, 400, 560)
 app_node('AF', '후속 처리 노드 [6] {16 vCPU, 5대 + 예비 1대, 모두 처리}', 'JRE 17 / Linux',
-         ['파손판정FC', '파손판정', '판정재확인', '정산결제', '요금결제', '재배치추천', '거치대카메라GW', '키오스크GW',
-          '판정작업전달GW', '결제대행GW', '앱푸시GW', '거래DAC', '정산DAC', '반납영상DAC', '거래복제본DAC',
-          '장비상태DAC'],
+         ['파손판정FC', '파손판정', '판정재확인', '정산결제', '요금결제', '거치대카메라GW', '키오스크GW',
+          '판정작업전달GW', '결제대행GW', '앱푸시GW', '거래DAC', '정산DAC', '반납영상DAC', '거래복제본DAC'],
          1240, 400, 560)
 app_node('MON', '장비 감시 노드 [3] {16 vCPU, 2대 + 예비 1대, 구간 lease}', 'JRE 17 / Linux',
          ['장비상태조회', '상태조회GW', '앱푸시GW', '장비상태DAC', '거래DAC'],

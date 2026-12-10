@@ -9,103 +9,56 @@ skinparam packageStyle folder
 
 
 package "presentation" <<layer>> as L1 {
-  component "대여예약결제FC" as FC_RNV
-  component "운영조치FC" as FC_OPS
+  component "대여처리FC" as FC_RN
   component "반납처리FC" as FC_DEV
-  () "I대여예약결제요청" as I_UAPP
-  () "I운영조치요청" as I_AAPP
+  () "I대여처리요청" as I_UAPP
   () "I태그인식통보" as I_RDR
 }
 
 package "business logic" <<layer>> as L2 {
-  package "예약·결제" <<package>> as G_RP {
-    component "이용자결제관리" as BL_UP
-    component "예약처리" as BL_RV
-    component "요금결제" as BL_PAY
-  }
-  package "운영 조치" <<package>> as G_OP {
-    component "관제조치처리" as BL_OC
-    component "정비완료처리" as BL_OM
-  }
-  package "반납·대여" <<package>> as G_RR {
-    component "대여처리" as BL_RN
-    component "반납처리" as BL_RT
-    component "중단처리정리" as BL_RC
-  }
+  component "대여처리" as BL_RN
+  component "반납처리" as BL_RT
+  component "중단처리정리" as BL_RC
   () "I대여요청" as I_RN
-  () "I예약요청" as I_RV
-  () "I예약만료" as I_RVX
-  () "I이용자결제" as I_UP
-  () "I관제조치" as I_OPC
-  () "I정비조치" as I_OPM
   () "I반납통보" as I_RT
-  () "I요금결제" as I_PAY
 }
 
 package "system access" <<layer>> as L3 {
   component "잠금장치GW" as GW_LK
   component "키오스크GW" as GW_KS
   component "판정작업전달GW" as GW_MQ
-  component "결제대행GW" as GW_PG
   component "앱푸시GW" as GW_PUSH
   () "I잠금제어" as I_LK
   () "I표시" as I_KS
   () "I판정작업등록" as I_MQ
-  () "I빌링키발급" as I_PGK
-  () "I결제승인" as I_PG
   () "I알림발송" as I_PUSH
 }
 
 package "data access" <<layer>> as L4 {
   component "거래DAC" as DA_TX
-  component "정산DAC" as DA_ST
   component "장비상태DAC" as DA_EQ
   () "I반납기록" as I_TXR
   () "I대여기록" as I_TXN
   () "I처리행인수" as I_TXP
-  () "I예약기록" as I_TXV
-  () "I관제조치기록" as I_TXC
-  () "I정비완료기록" as I_TXM
-  () "I대여제한기록" as I_TXL
-  () "I결제기록" as I_STP
-  () "I미결제조회" as I_STU
-  () "I결제토큰조회" as I_STT
-  () "I결제토큰저장" as I_STW
-  () "I장비복구기록" as I_EQR
+  () "I장치이상기록" as I_EQA
 }
 
 
-' ---- presentation: 제공 인터페이스와 외부 요청자
-FC_RNV -up- I_UAPP
-FC_OPS -up- I_AAPP
+' ---- presentation 제공
+FC_RN -up- I_UAPP
 FC_DEV -up- I_RDR
 
 ' ---- business logic 제공
 BL_RN -up- I_RN
-BL_RV -up- I_RV
-BL_RV -up- I_RVX
-BL_UP -up- I_UP
-BL_OC -up- I_OPC
-BL_OM -up- I_OPM
 BL_RT -up- I_RT
-BL_PAY -up- I_PAY
 
-FC_RNV -down-( I_RN
-FC_RNV -down-( I_RV
-FC_RNV -down-( I_UP
-FC_OPS -down-( I_OPC
-FC_OPS -down-( I_OPM
+FC_RN -down-( I_RN
 FC_DEV -down-( I_RT
-
-BL_RV -down-( I_PAY
-BL_UP -down-( I_PAY
 
 ' ---- system access 제공
 GW_LK -up- I_LK
 GW_KS -up- I_KS
 GW_MQ -up- I_MQ
-GW_PG -up- I_PGK
-GW_PG -up- I_PG
 GW_PUSH -up- I_PUSH
 
 BL_RT -down-( I_LK
@@ -117,70 +70,41 @@ BL_RN -down-( I_KS
 BL_RC -down-( I_LK
 BL_RC -down-( I_KS
 BL_RC -down-( I_PUSH
-BL_OC -down-( I_LK
-BL_OC -down-( I_KS
-BL_RV -down-( I_PUSH
-BL_UP -down-( I_PGK
-BL_PAY -down-( I_PG
-BL_PAY -down-( I_PUSH
 
 ' ---- data access 제공
 DA_TX -up- I_TXR
 DA_TX -up- I_TXN
-DA_TX -up- I_TXV
-DA_TX -up- I_TXC
-DA_TX -up- I_TXM
 DA_TX -up- I_TXP
-DA_TX -up- I_TXL
-DA_ST -up- I_STP
-DA_ST -up- I_STT
-DA_ST -up- I_STW
-DA_ST -up- I_STU
-DA_EQ -up- I_EQR
+DA_EQ -up- I_EQA
 
 BL_RT -down-( I_TXR
 BL_RC -down-( I_TXR
 BL_RC -down-( I_TXN
 BL_RC -down-( I_TXP
 BL_RN -down-( I_TXN
-BL_RV -down-( I_TXV
-BL_OC -down-( I_TXC
-BL_OM -down-( I_TXM
-BL_UP -down-( I_TXL
-BL_UP -down-( I_STW
-BL_UP -down-( I_STU
-BL_PAY -down-( I_STP
-BL_PAY -down-( I_STT
-BL_OC -down-( I_EQR
+BL_RT -down-( I_EQA
+BL_RN -down-( I_EQA
+BL_RC -down-( I_EQA
 
 ' 배치 순서 힌트
-BL_UP -[hidden]right- BL_RV
-G_RP -[hidden]right- G_OP
-G_OP -[hidden]right- G_RR
 BL_RN -[hidden]right- BL_RT
 BL_RT -[hidden]right- BL_RC
-FC_RNV -[hidden]right- FC_OPS
-FC_OPS -[hidden]right- FC_DEV
-L4 -[hidden]right- L3
+FC_RN -[hidden]right- FC_DEV
+L3 -[hidden]right- L4
 
-' ---- 노드 밖
 ' ---- 노드 밖 요소는 인터페이스로만 둔다
 () "I잠금장치" as XI_0
 () "I키오스크" as XI_1
 () "I판정작업큐" as XI_2
-() "I결제대행시스템" as XI_3
 () "I앱푸시" as XI_4
 () "I거래DB" as XI_5
-() "I정산DB" as XI_6
 () "I장비상태DB" as XI_7
 
 GW_LK -down-( XI_0
 GW_KS -down-( XI_1
 GW_MQ -down-( XI_2
-GW_PG -down-( XI_3
 GW_PUSH -down-( XI_4
 DA_TX -down-( XI_5
-DA_ST -down-( XI_6
 DA_EQ -down-( XI_7
 
 ' ---- Layer 의존(Module View의 depends-on)
