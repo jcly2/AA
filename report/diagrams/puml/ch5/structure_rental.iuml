@@ -55,7 +55,8 @@ package "system access" as L3 {
   () "I잠금제어" as I_LK
   () "I표시" as I_KS
   () "I판정작업등록" as I_MQ
-  () "I결제대행" as I_PG
+  () "I빌링키발급" as I_PGK
+  () "I결제승인" as I_PG
   () "I알림발송" as I_PUSH
 }
 
@@ -65,11 +66,15 @@ package "data access" as L4 {
   component "장비상태DAC" as DA_EQ
   () "I반납기록" as I_TXR
   () "I대여기록" as I_TXN
+  () "I처리행인수" as I_TXP
   () "I예약기록" as I_TXV
-  () "I운영조치기록" as I_TXO
+  () "I관제조치기록" as I_TXC
+  () "I정비완료기록" as I_TXM
   () "I대여제한기록" as I_TXL
   () "I결제기록" as I_STP
-  () "I결제토큰" as I_STT
+  () "I미결제조회" as I_STU
+  () "I결제토큰조회" as I_STT
+  () "I결제토큰저장" as I_STW
   () "I장비복구기록" as I_EQR
 }
 
@@ -115,6 +120,7 @@ BL_UP -down-( I_PAY
 GW_LK -up- I_LK
 GW_KS -up- I_KS
 GW_MQ -up- I_MQ
+GW_PG -up- I_PGK
 GW_PG -up- I_PG
 GW_PUSH -up- I_PUSH
 
@@ -130,7 +136,7 @@ BL_RC -down-( I_PUSH
 BL_OC -down-( I_LK
 BL_OC -down-( I_KS
 BL_RV -down-( I_PUSH
-BL_UP -down-( I_PG
+BL_UP -down-( I_PGK
 BL_PAY -down-( I_PG
 BL_PAY -down-( I_PUSH
 
@@ -138,22 +144,27 @@ BL_PAY -down-( I_PUSH
 DA_TX -up- I_TXR
 DA_TX -up- I_TXN
 DA_TX -up- I_TXV
-DA_TX -up- I_TXO
+DA_TX -up- I_TXC
+DA_TX -up- I_TXM
+DA_TX -up- I_TXP
 DA_TX -up- I_TXL
 DA_ST -up- I_STP
 DA_ST -up- I_STT
+DA_ST -up- I_STW
+DA_ST -up- I_STU
 DA_EQ -up- I_EQR
 
 BL_RT -down-( I_TXR
 BL_RC -down-( I_TXR
 BL_RC -down-( I_TXN
+BL_RC -down-( I_TXP
 BL_RN -down-( I_TXN
 BL_RV -down-( I_TXV
-BL_OC -down-( I_TXO
-BL_OM -down-( I_TXO
+BL_OC -down-( I_TXC
+BL_OM -down-( I_TXM
 BL_UP -down-( I_TXL
-BL_UP -down-( I_STT
-BL_UP -down-( I_STP
+BL_UP -down-( I_STW
+BL_UP -down-( I_STU
 BL_PAY -down-( I_STP
 BL_PAY -down-( I_STT
 BL_OC -down-( I_EQR

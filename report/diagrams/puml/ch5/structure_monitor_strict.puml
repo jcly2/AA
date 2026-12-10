@@ -9,34 +9,35 @@ skinparam nodesep 25
 skinparam ranksep 60
 skinparam packageStyle rectangle
 skinparam portFontSize 9
+title 장비 감시 노드 [3] (16 vCPU, 2대 + 예비 1대, 구간 lease)
 
 component "장비점검Timer" as TM <<timer>>
 
 package "business logic" as L2 {
   component "장비상태조회" as BL_HC {
-    portin "p점검주기" as BL_HC_T
-    portout "r조회요청" as BL_HC_Q
-    portout "r장비상태기록" as BL_HC_D
-    portout "r거치대서비스기록" as BL_HC_S
-    portout "r알림" as BL_HC_N
+    portin "p점검주기\n«call»" as BL_HC_T
+    portout "r조회요청\n«call»" as BL_HC_Q
+    portout "r장비상태기록\n«call»" as BL_HC_D
+    portout "r거치대서비스기록\n«call»" as BL_HC_S
+    portout "r알림\n«call»" as BL_HC_N
     component "주기스케줄러\n(200초에 구간 장치 배치,\n구간 lease)" as SC {
-      portin "p점검주기" as SC_P
-      portout "r조회요청" as SC_Q
-      portout "r조회결과" as SC_R
-      portout "r장비상태기록" as SC_D
+      portin "p점검주기\n«call»" as SC_P
+      portout "r조회요청\n«call»" as SC_Q
+      portout "r조회결과\n«call»" as SC_R
+      portout "r장비상태기록\n«call»" as SC_D
     }
     component "판정\n(고장 응답 / 연속 3회 무응답,\n서비스 조정·알림 마무리)" as JD {
-      portin "p조회결과" as JD_P
-      portout "r재조회등록" as JD_RQ
-      portout "r장비상태기록" as JD_D
-      portout "r거치대서비스기록" as JD_S
-      portout "r알림" as JD_N
+      portin "p조회결과\n«call»" as JD_P
+      portout "r재조회등록\n«call»" as JD_RQ
+      portout "r장비상태기록\n«call»" as JD_D
+      portout "r거치대서비스기록\n«call»" as JD_S
+      portout "r알림\n«call»" as JD_N
     }
     component "재조회큐\n(의심·복구 확인 30초,\n복구 감시 60초)" as RQ {
-      portin "p재조회등록" as RQ_P
-      portout "r조회요청" as RQ_Q
-      portout "r조회결과" as RQ_R
-      portout "r장비상태기록" as RQ_D
+      portin "p재조회등록\n«call»" as RQ_P
+      portout "r조회요청\n«call»" as RQ_Q
+      portout "r조회결과\n«call»" as RQ_R
+      portout "r장비상태기록\n«call»" as RQ_D
     }
     () "I재조회등록" as I_RQ
     () "I조회결과" as I_RES
@@ -46,11 +47,11 @@ package "business logic" as L2 {
 
 package "system access" as L3 {
   component "상태조회GW" as GW_DS {
-    portin "p조회요청" as GW_DS_I
+    portin "p조회요청\n«call»" as GW_DS_I
     portout "pDevice «TCP» [*]" as GW_DS_P
   }
   component "알림GW" as GW_PUSH {
-    portin "p알림" as GW_PUSH_I
+    portin "p알림\n«call»" as GW_PUSH_I
     portout "pPush «HTTPS» [1]" as GW_PUSH_P
   }
   () "I조회요청" as I_DS
@@ -59,11 +60,11 @@ package "system access" as L3 {
 
 package "data access" as L4 {
   component "장비상태DAC" as DA_EQ {
-    portin "p장비상태기록" as DA_EQ_I
+    portin "p장비상태기록\n«call»" as DA_EQ_I
     portout "pEqDB «SQL» [1]" as DA_EQ_P
   }
   component "거래DAC" as DA_TX {
-    portin "p거치대서비스기록" as DA_TX_I
+    portin "p거치대서비스기록\n«call»" as DA_TX_I
     portout "pTxDB «SQL» [1]" as DA_TX_P
   }
   () "I장비상태기록" as I_EQS

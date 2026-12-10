@@ -37,7 +37,7 @@ package "system access" as L3 {
   () "I표시" as I_KS
   () "I판정작업등록" as I_MQ
   () "I알림발송" as I_PUSH
-  () "I결제대행" as I_PG
+  () "I결제승인" as I_PG
 }
 
 package "data access" as L4 {
@@ -53,7 +53,7 @@ package "data access" as L4 {
   () "I현황조회" as I_RPC
   () "I정산기록" as I_STS
   () "I결제기록" as I_STP
-  () "I결제토큰" as I_STT
+  () "I결제토큰조회" as I_STT
   () "I재배치추천기록" as I_EQB
 }
 

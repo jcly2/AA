@@ -7,15 +7,16 @@ skinparam nodesep 25
 skinparam ranksep 60
 skinparam packageStyle rectangle
 skinparam portFontSize 9
+title 조회 노드 [3] (16 vCPU, 2대 + 예비 1대)
 
 component "이용자 앱" as EXT_UAPP <<external>>
 component "관리자 앱" as EXT_AAPP <<external>>
 package "presentation" as L1 {
   component "현황이력조회FC" as FC_Q {
     portin "pApp «HTTP»" as FC_Q_p0
-    portout "r대여소조회" as FC_Q_r0
-    portout "r관제현황" as FC_Q_r1
-    portout "r이력조회" as FC_Q_r2
+    portout "r대여소조회\n«call»" as FC_Q_r0
+    portout "r관제현황\n«call»" as FC_Q_r1
+    portout "r이력조회\n«call»" as FC_Q_r2
   }
   () "I대여소조회요청" as I_UQ
   () "I관제현황조회요청" as I_AQ
@@ -23,19 +24,19 @@ package "presentation" as L1 {
 }
 package "business logic" as L2 {
   component "대여소조회" as BL_SQ {
-    portin "p대여소조회" as BL_SQ_p0
-    portout "r현황조회" as BL_SQ_r0
+    portin "p대여소조회\n«call»" as BL_SQ_p0
+    portout "r현황조회\n«call»" as BL_SQ_r0
   }
   component "관제현황조회" as BL_CQ {
-    portin "p관제현황" as BL_CQ_p0
-    portout "r현황조회" as BL_CQ_r0
-    portout "r장비현황읽기" as BL_CQ_r1
-    portout "r결제이력읽기" as BL_CQ_r2
+    portin "p관제현황\n«call»" as BL_CQ_p0
+    portout "r현황조회\n«call»" as BL_CQ_r0
+    portout "r장비현황읽기\n«call»" as BL_CQ_r1
+    portout "r결제이력읽기\n«call»" as BL_CQ_r2
   }
   component "이력조회" as BL_HQ {
-    portin "p이력조회" as BL_HQ_p0
-    portout "r이력읽기" as BL_HQ_r0
-    portout "r결제이력읽기" as BL_HQ_r1
+    portin "p이력조회\n«call»" as BL_HQ_p0
+    portout "r이력읽기\n«call»" as BL_HQ_r0
+    portout "r결제이력읽기\n«call»" as BL_HQ_r1
   }
   () "I대여소조회" as I_SQ
   () "I관제현황" as I_CQ
@@ -43,16 +44,16 @@ package "business logic" as L2 {
 }
 package "data access" as L4 {
   component "거래복제본DAC" as DA_RP {
-    portin "p현황조회" as DA_RP_p0
-    portin "p이력읽기" as DA_RP_p1
+    portin "p현황조회\n«call»" as DA_RP_p0
+    portin "p이력읽기\n«call»" as DA_RP_p1
     portout "pReplica «SQL» [2]" as DA_RP_r0
   }
   component "장비상태DAC" as DA_EQ {
-    portin "p장비현황읽기" as DA_EQ_p0
+    portin "p장비현황읽기\n«call»" as DA_EQ_p0
     portout "pEqDB «SQL» [1]" as DA_EQ_r0
   }
   component "정산DAC" as DA_ST {
-    portin "p결제이력읽기" as DA_ST_p0
+    portin "p결제이력읽기\n«call»" as DA_ST_p0
     portout "pStDB «SQL» [1]" as DA_ST_r0
   }
   () "I현황조회" as I_RPC

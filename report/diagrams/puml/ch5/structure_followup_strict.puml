@@ -7,6 +7,7 @@ skinparam nodesep 25
 skinparam ranksep 60
 skinparam packageStyle rectangle
 skinparam portFontSize 9
+title 후속 처리 노드 [6] (16 vCPU, 5대 + 예비 1대, 모두 처리)
 
 component "판정작업전달\n(후속 작업 큐 브로커)" as EXT_MQIN <<external>>
 component "결제처리Timer" as TM_ST <<timer>>
@@ -14,41 +15,41 @@ component "재배치추천Timer" as TM_RB <<timer>>
 package "presentation" as L1 {
   component "파손판정FC" as FC_MQ {
     portin "pQueue «AMQP» [3]" as FC_MQ_p0
-    portout "r판정실행" as FC_MQ_r0
+    portout "r판정실행\n«call»" as FC_MQ_r0
   }
 }
 package "business logic" as L2 {
   component "파손판정" as BL_DM {
-    portin "p판정실행" as BL_DM_p0
-    portout "r촬영" as BL_DM_r0
-    portout "r표시" as BL_DM_r1
-    portout "r알림" as BL_DM_r2
-    portout "r영상기록" as BL_DM_r3
-    portout "r판정결과기록" as BL_DM_r4
+    portin "p판정실행\n«call»" as BL_DM_p0
+    portout "r촬영\n«call»" as BL_DM_r0
+    portout "r표시\n«call»" as BL_DM_r1
+    portout "r알림\n«call»" as BL_DM_r2
+    portout "r영상기록\n«call»" as BL_DM_r3
+    portout "r판정결과기록\n«call»" as BL_DM_r4
   }
   component "판정재확인" as BL_RQ {
-    portout "r판정작업" as BL_RQ_r0
-    portout "r판정결과기록" as BL_RQ_r1
+    portout "r판정작업\n«call»" as BL_RQ_r0
+    portout "r판정결과기록\n«call»" as BL_RQ_r1
   }
   component "정산결제" as BL_ST {
-    portin "p정산주기" as BL_ST_p0
-    portout "r요금결제" as BL_ST_r0
-    portout "r정산대상읽기" as BL_ST_r1
-    portout "r정산기록" as BL_ST_r2
-    portout "r대여제한기록" as BL_ST_r3
+    portin "p정산주기\n«call»" as BL_ST_p0
+    portout "r요금결제\n«call»" as BL_ST_r0
+    portout "r정산대상읽기\n«call»" as BL_ST_r1
+    portout "r정산기록\n«call»" as BL_ST_r2
+    portout "r대여제한기록\n«call»" as BL_ST_r3
   }
   component "요금결제" as BL_PAY {
-    portin "p요금결제" as BL_PAY_p0
-    portout "r결제대행" as BL_PAY_r0
-    portout "r알림" as BL_PAY_r1
-    portout "r결제기록" as BL_PAY_r2
-    portout "r결제토큰" as BL_PAY_r3
+    portin "p요금결제\n«call»" as BL_PAY_p0
+    portout "r결제승인\n«call»" as BL_PAY_r0
+    portout "r알림\n«call»" as BL_PAY_r1
+    portout "r결제기록\n«call»" as BL_PAY_r2
+    portout "r결제토큰조회\n«call»" as BL_PAY_r3
   }
   component "재배치추천" as BL_RB {
-    portin "p추천주기" as BL_RB_p0
-    portout "r알림" as BL_RB_r0
-    portout "r현황조회" as BL_RB_r1
-    portout "r재배치추천기록" as BL_RB_r2
+    portin "p추천주기\n«call»" as BL_RB_p0
+    portout "r알림\n«call»" as BL_RB_r0
+    portout "r현황조회\n«call»" as BL_RB_r1
+    portout "r재배치추천기록\n«call»" as BL_RB_r2
   }
   () "I판정실행" as I_DM
   () "I정산주기" as I_ST
@@ -57,54 +58,54 @@ package "business logic" as L2 {
 }
 package "system access" as L3 {
   component "카메라GW" as GW_CM {
-    portin "p촬영" as GW_CM_p0
+    portin "p촬영\n«call»" as GW_CM_p0
     portout "pCamera «TCP» [*]" as GW_CM_r0
   }
   component "키오스크GW" as GW_KS {
-    portin "p표시" as GW_KS_p0
+    portin "p표시\n«call»" as GW_KS_p0
     portout "pKiosk «TCP» [*]" as GW_KS_r0
   }
   component "알림GW" as GW_PUSH {
-    portin "p알림" as GW_PUSH_p0
+    portin "p알림\n«call»" as GW_PUSH_p0
     portout "pPush «HTTPS» [1]" as GW_PUSH_r0
   }
   component "판정작업전달GW" as GW_MQ {
-    portin "p판정작업" as GW_MQ_p0
+    portin "p판정작업\n«call»" as GW_MQ_p0
     portout "pQueue «AMQP» [3]" as GW_MQ_r0
   }
   component "결제GW" as GW_PG {
-    portin "p결제대행" as GW_PG_p0
+    portin "p결제승인\n«call»" as GW_PG_p0
     portout "pPG «HTTPS» [1]" as GW_PG_r0
   }
   () "I촬영" as I_CM
   () "I표시" as I_KS
   () "I판정작업등록" as I_MQ
   () "I알림발송" as I_PUSH
-  () "I결제대행" as I_PG
+  () "I결제승인" as I_PG
 }
 package "data access" as L4 {
   component "반납영상DAC" as DA_IMG {
-    portin "p영상기록" as DA_IMG_p0
+    portin "p영상기록\n«call»" as DA_IMG_p0
     portout "pImage «HTTPS» [1]" as DA_IMG_r0
   }
   component "거래DAC" as DA_TX {
-    portin "p판정결과기록" as DA_TX_p0
-    portin "p대여제한기록" as DA_TX_p1
+    portin "p판정결과기록\n«call»" as DA_TX_p0
+    portin "p대여제한기록\n«call»" as DA_TX_p1
     portout "pTxDB «SQL» [1]" as DA_TX_r0
   }
   component "거래복제본DAC" as DA_RP {
-    portin "p정산대상읽기" as DA_RP_p0
-    portin "p현황조회" as DA_RP_p1
+    portin "p정산대상읽기\n«call»" as DA_RP_p0
+    portin "p현황조회\n«call»" as DA_RP_p1
     portout "pReplica «SQL» [2]" as DA_RP_r0
   }
   component "정산DAC" as DA_ST {
-    portin "p정산기록" as DA_ST_p0
-    portin "p결제기록" as DA_ST_p1
-    portin "p결제토큰" as DA_ST_p2
+    portin "p정산기록\n«call»" as DA_ST_p0
+    portin "p결제기록\n«call»" as DA_ST_p1
+    portin "p결제토큰조회\n«call»" as DA_ST_p2
     portout "pStDB «SQL» [1]" as DA_ST_r0
   }
   component "장비상태DAC" as DA_EQ {
-    portin "p재배치추천기록" as DA_EQ_p0
+    portin "p재배치추천기록\n«call»" as DA_EQ_p0
     portout "pEqDB «SQL» [1]" as DA_EQ_r0
   }
   () "I영상기록" as I_IMG
@@ -114,7 +115,7 @@ package "data access" as L4 {
   () "I현황조회" as I_RPC
   () "I정산기록" as I_STS
   () "I결제기록" as I_STP
-  () "I결제토큰" as I_STT
+  () "I결제토큰조회" as I_STT
   () "I재배치추천기록" as I_EQB
 }
 component "거치대카메라" as X_CM <<external>>

@@ -2,7 +2,8 @@
 
 사용: python gen_structure_strict.py   (같은 폴더에 structure_{rental,followup,query}_strict.puml을 쓴다)
 모든 컴포넌트에 Port를 둔다. 제공 Port는 p, 요구 Port는 r로 시작하고, 인터페이스마다 Port 1개다.
-노드 밖과 통신하는 Port에는 통신 방식 stereotype과 상대 수 [n]을 붙인다.
+노드 밖과 통신하는 Port에는 통신 방식 stereotype과 상대 수 [n]을, 노드 안 Port에는 «call»을 붙인다.
+그림 제목은 노드 이름과 대수(Multiplicity)다.
 Simplified 그림은 structure_*.iuml(Simplified 본문)과 structure_*_simple.puml이 그린다.
 장비 감시 노드(그림 5-6)는 복합 컴포넌트라 structure_monitor_strict.puml에 직접 쓴다.
 """
@@ -23,13 +24,16 @@ LAYERS = [("L1", "presentation"), ("L2", "business logic"), ("L3", "system acces
 #  groups: layer 안의 «package» 업무 묶음 (별칭, 이름, [컴포넌트 별칭])
 NODES = {
     "rental": dict(
+        title="대여·반납 노드 [3] (16 vCPU, 1대 + 예비 2대, 모두 처리)",
         ifaces={
             "I_UAPP": "I대여예약결제요청", "I_AAPP": "I운영조치요청", "I_RDR": "I태그인식통보",
             "I_RN": "I대여요청", "I_RV": "I예약요청", "I_RVX": "I예약만료", "I_UP": "I이용자결제", "I_OPC": "I관제조치",
             "I_OPM": "I정비조치", "I_RT": "I반납통보", "I_PAY": "I요금결제",
-            "I_LK": "I잠금제어", "I_KS": "I표시", "I_MQ": "I판정작업등록", "I_PG": "I결제대행", "I_PUSH": "I알림발송",
-            "I_TXR": "I반납기록", "I_TXN": "I대여기록", "I_TXV": "I예약기록", "I_TXO": "I운영조치기록",
-            "I_TXL": "I대여제한기록", "I_STP": "I결제기록", "I_STT": "I결제토큰", "I_EQR": "I장비복구기록"},
+            "I_LK": "I잠금제어", "I_KS": "I표시", "I_MQ": "I판정작업등록", "I_PGK": "I빌링키발급", "I_PG": "I결제승인",
+            "I_PUSH": "I알림발송",
+            "I_TXR": "I반납기록", "I_TXN": "I대여기록", "I_TXP": "I처리행인수", "I_TXV": "I예약기록",
+            "I_TXC": "I관제조치기록", "I_TXM": "I정비완료기록", "I_TXL": "I대여제한기록", "I_STP": "I결제기록",
+            "I_STU": "I미결제조회", "I_STT": "I결제토큰조회", "I_STW": "I결제토큰저장", "I_EQR": "I장비복구기록"},
         ext_in=[("EXT_UAPP", "이용자 앱", "I_UAPP"), ("EXT_AAPP", "관리자 앱", "I_AAPP"),
                 ("EXT_RDR", "인식리더기", "I_RDR")],
         timers=[("TM", "예약만료Timer", "I_RVX")],
@@ -40,34 +44,36 @@ NODES = {
              [("r관제조치", "I_OPC"), ("r정비조치", "I_OPM")]),
             ("FC_DEV", "반납통보FC", "L1", [("pReader «TCP»", ["I_RDR"])], [("r반납통보", "I_RT")]),
             ("BL_RC", "복구스캐너", "L2", [],
-             [("r잠금", "I_LK"), ("r표시", "I_KS"), ("r알림", "I_PUSH"), ("r반납기록", "I_TXR"),
-              ("r대여기록", "I_TXN")]),
+             [("r잠금", "I_LK"), ("r표시", "I_KS"), ("r알림", "I_PUSH"), ("r처리행인수", "I_TXP"),
+              ("r반납기록", "I_TXR"), ("r대여기록", "I_TXN")]),
             ("BL_RN", "대여처리", "L2", [("p대여요청", ["I_RN"])],
              [("r잠금", "I_LK"), ("r표시", "I_KS"), ("r대여기록", "I_TXN")]),
             ("BL_RT", "반납처리", "L2", [("p반납통보", ["I_RT"])],
              [("r잠금", "I_LK"), ("r표시", "I_KS"), ("r판정작업", "I_MQ"), ("r알림", "I_PUSH"),
               ("r반납기록", "I_TXR")]),
             ("BL_OC", "관제조치처리", "L2", [("p관제조치", ["I_OPC"])],
-             [("r잠금", "I_LK"), ("r표시", "I_KS"), ("r운영조치기록", "I_TXO"), ("r장비복구기록", "I_EQR")]),
-            ("BL_OM", "정비완료처리", "L2", [("p정비조치", ["I_OPM"])], [("r운영조치기록", "I_TXO")]),
+             [("r잠금", "I_LK"), ("r표시", "I_KS"), ("r관제조치기록", "I_TXC"), ("r장비복구기록", "I_EQR")]),
+            ("BL_OM", "정비완료처리", "L2", [("p정비조치", ["I_OPM"])], [("r정비완료기록", "I_TXM")]),
             ("BL_RV", "예약처리", "L2", [("p예약요청", ["I_RV"]), ("p예약만료", ["I_RVX"])],
              [("r요금결제", "I_PAY"), ("r알림", "I_PUSH"), ("r예약기록", "I_TXV")]),
             ("BL_UP", "이용자결제관리", "L2", [("p이용자결제", ["I_UP"])],
-             [("r요금결제", "I_PAY"), ("r결제대행", "I_PG"), ("r대여제한기록", "I_TXL"), ("r결제토큰", "I_STT"),
-              ("r결제기록", "I_STP")]),
+             [("r요금결제", "I_PAY"), ("r빌링키발급", "I_PGK"), ("r대여제한기록", "I_TXL"), ("r결제토큰저장", "I_STW"),
+              ("r미결제조회", "I_STU")]),
             ("BL_PAY", "요금결제", "L2", [("p요금결제", ["I_PAY"])],
-             [("r결제대행", "I_PG"), ("r알림", "I_PUSH"), ("r결제기록", "I_STP"), ("r결제토큰", "I_STT")]),
+             [("r결제승인", "I_PG"), ("r알림", "I_PUSH"), ("r결제기록", "I_STP"), ("r결제토큰조회", "I_STT")]),
             ("GW_MQ", "판정작업전달GW", "L3", [("p판정작업", ["I_MQ"])], [("pQueue «AMQP» [3]", "X_MQ")]),
             ("GW_PUSH", "알림GW", "L3", [("p알림", ["I_PUSH"])], [("pPush «HTTPS» [1]", "X_PUSH")]),
             ("GW_LK", "잠금장치GW", "L3", [("p잠금", ["I_LK"])], [("pLock «TCP» [*]", "X_LK")]),
             ("GW_KS", "키오스크GW", "L3", [("p표시", ["I_KS"])], [("pKiosk «TCP» [*]", "X_KS")]),
-            ("GW_PG", "결제GW", "L3", [("p결제대행", ["I_PG"])], [("pPG «HTTPS» [1]", "X_PG")]),
-            ("DA_ST", "정산DAC", "L4", [("p결제토큰", ["I_STT"]), ("p결제기록", ["I_STP"])],
+            ("GW_PG", "결제GW", "L3", [("p빌링키발급", ["I_PGK"]), ("p결제승인", ["I_PG"])], [("pPG «HTTPS» [1]", "X_PG")]),
+            ("DA_ST", "정산DAC", "L4", [("p결제토큰조회", ["I_STT"]), ("p결제토큰저장", ["I_STW"]), ("p결제기록", ["I_STP"]),
+                                       ("p미결제조회", ["I_STU"])],
              [("pStDB «SQL» [1]", "X_ST")]),
             ("DA_EQ", "장비상태DAC", "L4", [("p장비복구기록", ["I_EQR"])], [("pEqDB «SQL» [1]", "X_EQ")]),
             ("DA_TX", "거래DAC", "L4",
-             [("p운영조치기록", ["I_TXO"]), ("p예약기록", ["I_TXV"]), ("p반납기록", ["I_TXR"]),
-              ("p대여기록", ["I_TXN"]), ("p대여제한기록", ["I_TXL"])], [("pTxDB «SQL» [1]", "X_TX")]),
+             [("p관제조치기록", ["I_TXC"]), ("p정비완료기록", ["I_TXM"]), ("p예약기록", ["I_TXV"]),
+              ("p반납기록", ["I_TXR"]), ("p처리행인수", ["I_TXP"]), ("p대여기록", ["I_TXN"]),
+              ("p대여제한기록", ["I_TXL"])], [("pTxDB «SQL» [1]", "X_TX")]),
         ],
         ext_out={"X_MQ": "판정작업전달\\n(후속 작업 큐 브로커)", "X_PUSH": "앱 푸시 서버", "X_LK": "잠금장치", "X_KS": "키오스크",
                  "X_PG": "결제 대행 시스템", "X_ST": "정산 DB", "X_EQ": "장비 상태 DB", "X_TX": "거래 DB"},
@@ -76,11 +82,12 @@ NODES = {
                 ("G_OP", "운영 조치", ["BL_OC", "BL_OM"])],
         hints=["L3 -[hidden]right- L4"]),
     "followup": dict(
+        title="후속 처리 노드 [6] (16 vCPU, 5대 + 예비 1대, 모두 처리)",
         ifaces={
             "I_DM": "I판정실행", "I_ST": "I정산주기", "I_PAY": "I요금결제", "I_RB": "I추천주기",
-            "I_CM": "I촬영", "I_KS": "I표시", "I_MQ": "I판정작업등록", "I_PUSH": "I알림발송", "I_PG": "I결제대행",
+            "I_CM": "I촬영", "I_KS": "I표시", "I_MQ": "I판정작업등록", "I_PUSH": "I알림발송", "I_PG": "I결제승인",
             "I_IMG": "I영상기록", "I_TXJ": "I판정결과기록", "I_TXL": "I대여제한기록", "I_RPS": "I정산대상읽기",
-            "I_RPC": "I현황조회", "I_STS": "I정산기록", "I_STP": "I결제기록", "I_STT": "I결제토큰",
+            "I_RPC": "I현황조회", "I_STS": "I정산기록", "I_STP": "I결제기록", "I_STT": "I결제토큰조회",
             "I_EQB": "I재배치추천기록"},
         ext_in=[("EXT_MQIN", "판정작업전달\\n(후속 작업 큐 브로커)", "port:FC_MQ")],
         timers=[("TM_ST", "결제처리Timer", "I_ST"), ("TM_RB", "재배치추천Timer", "I_RB")],
@@ -93,21 +100,21 @@ NODES = {
             ("BL_ST", "정산결제", "L2", [("p정산주기", ["I_ST"])],
              [("r요금결제", "I_PAY"), ("r정산대상읽기", "I_RPS"), ("r정산기록", "I_STS"), ("r대여제한기록", "I_TXL")]),
             ("BL_PAY", "요금결제", "L2", [("p요금결제", ["I_PAY"])],
-             [("r결제대행", "I_PG"), ("r알림", "I_PUSH"), ("r결제기록", "I_STP"), ("r결제토큰", "I_STT")]),
+             [("r결제승인", "I_PG"), ("r알림", "I_PUSH"), ("r결제기록", "I_STP"), ("r결제토큰조회", "I_STT")]),
             ("BL_RB", "재배치추천", "L2", [("p추천주기", ["I_RB"])],
              [("r알림", "I_PUSH"), ("r현황조회", "I_RPC"), ("r재배치추천기록", "I_EQB")]),
             ("GW_CM", "카메라GW", "L3", [("p촬영", ["I_CM"])], [("pCamera «TCP» [*]", "X_CM")]),
             ("GW_KS", "키오스크GW", "L3", [("p표시", ["I_KS"])], [("pKiosk «TCP» [*]", "X_KS")]),
             ("GW_PUSH", "알림GW", "L3", [("p알림", ["I_PUSH"])], [("pPush «HTTPS» [1]", "X_PUSH")]),
             ("GW_MQ", "판정작업전달GW", "L3", [("p판정작업", ["I_MQ"])], [("pQueue «AMQP» [3]", "X_MQ")]),
-            ("GW_PG", "결제GW", "L3", [("p결제대행", ["I_PG"])], [("pPG «HTTPS» [1]", "X_PG")]),
+            ("GW_PG", "결제GW", "L3", [("p결제승인", ["I_PG"])], [("pPG «HTTPS» [1]", "X_PG")]),
             ("DA_IMG", "반납영상DAC", "L4", [("p영상기록", ["I_IMG"])], [("pImage «HTTPS» [1]", "X_IMG")]),
             ("DA_TX", "거래DAC", "L4", [("p판정결과기록", ["I_TXJ"]), ("p대여제한기록", ["I_TXL"])],
              [("pTxDB «SQL» [1]", "X_TX")]),
             ("DA_RP", "거래복제본DAC", "L4", [("p정산대상읽기", ["I_RPS"]), ("p현황조회", ["I_RPC"])],
              [("pReplica «SQL» [2]", "X_RP")]),
             ("DA_ST", "정산DAC", "L4",
-             [("p정산기록", ["I_STS"]), ("p결제기록", ["I_STP"]), ("p결제토큰", ["I_STT"])],
+             [("p정산기록", ["I_STS"]), ("p결제기록", ["I_STP"]), ("p결제토큰조회", ["I_STT"])],
              [("pStDB «SQL» [1]", "X_ST")]),
             ("DA_EQ", "장비상태DAC", "L4", [("p재배치추천기록", ["I_EQB"])], [("pEqDB «SQL» [1]", "X_EQ")]),
         ],
@@ -116,6 +123,7 @@ NODES = {
                  "X_ST": "정산 DB", "X_EQ": "장비 상태 DB"},
         hints=["L3 -[hidden]right- L4"]),
     "query": dict(
+        title="조회 노드 [3] (16 vCPU, 2대 + 예비 1대)",
         ifaces={"I_UQ": "I대여소조회요청", "I_AQ": "I관제현황조회요청", "I_HR": "I이력조회요청", "I_SQ": "I대여소조회", "I_CQ": "I관제현황",
                 "I_HQ": "I이력조회", "I_RPC": "I현황조회", "I_RPH": "I이력읽기", "I_EQV": "I장비현황읽기",
                 "I_STH": "I결제이력읽기"},
@@ -145,7 +153,10 @@ def build(spec):
             for i in ifs:
                 owner[i] = layer
     used_layers = {c[2] for c in spec["comps"]}
-    out = ["@startuml"] + HEADER + [""]
+    out = ["@startuml"] + HEADER + ["title " + spec["title"], ""]
+
+    def pname(n):  # 노드 안 Port는 «call»(같은 프로세스 안의 메서드 호출)
+        return n if "«" in n else n + "\\n«call»"
     for alias, name, _ in spec["ext_in"]:
         out.append('component "%s" as %s <<external>>' % (name, alias))
     for alias, name, _ in spec["timers"]:
@@ -160,9 +171,9 @@ def build(spec):
             alias, name, _, prov, req = c
             out.append('%scomponent "%s" as %s {' % (ind, name, alias))
             for k, (pn, _) in enumerate(prov):
-                out.append('%s  portin "%s" as %s_p%d' % (ind, pn, alias, k))
+                out.append('%s  portin "%s" as %s_p%d' % (ind, pname(pn), alias, k))
             for k, (rn, _) in enumerate(req):
-                out.append('%s  portout "%s" as %s_r%d' % (ind, rn, alias, k))
+                out.append('%s  portout "%s" as %s_r%d' % (ind, pname(rn), alias, k))
             out.append(ind + "}")
         for gid, gname, members in spec.get("groups", []):
             cs = [c for c in spec["comps"] if c[0] in members and c[2] == lid]

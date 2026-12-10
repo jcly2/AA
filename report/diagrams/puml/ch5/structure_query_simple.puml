@@ -1,4 +1,5 @@
 @startuml
+title 조회 노드 [3] (16 vCPU, 2대 + 예비 1대)
 !$STRICT = 0
 !include structure_query.iuml
 @enduml

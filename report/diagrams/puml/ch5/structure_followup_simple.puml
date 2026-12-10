@@ -1,4 +1,5 @@
 @startuml
+title 후속 처리 노드 [6] (16 vCPU, 5대 + 예비 1대, 모두 처리)
 !$STRICT = 0
 !include structure_followup.iuml
 @enduml
