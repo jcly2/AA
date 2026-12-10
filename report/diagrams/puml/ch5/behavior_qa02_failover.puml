@@ -9,18 +9,18 @@ title sd QA-02 대여·반납 노드 장애 시 처리 인수 (반납 처리 중
 participant ":인식 리더기" as RDR <<external>>
 participant ":Load Balancer" as LB <<load balancer>>
 box ":대여·반납 노드 1" #F7F7F7
-  participant "fc1: ReturnFC" as FC1
-  participant "rt1: ProcessReturn" as RT1
-  participant "lg1: LockGW" as LG1
-  participant "td1: TransactionDAC" as TD1
+  participant ":ReturnFC" as FC1
+  participant ":ProcessReturn" as RT1
+  participant ":LockGW" as LG1
+  participant ":TransactionDAC" as TD1
 end box
 box ":대여·반납 노드 2" #F7F7F7
-  participant "fc2: ReturnFC" as FC2
-  participant "rt2: ProcessReturn" as RT2
-  participant "rc2: RecoverInterrupted" as RC2
-  participant "lg2: LockGW" as LG2
-  participant "td2: TransactionDAC" as TD2
-  participant "ed2: EquipmentStatusDAC" as ED2
+  participant ":ReturnFC" as FC2
+  participant ":ProcessReturn" as RT2
+  participant ":RecoverInterrupted" as RC2
+  participant ":LockGW" as LG2
+  participant ":TransactionDAC" as TD2
+  participant ":EquipmentStatusDAC" as ED2
 end box
 participant ":잠금 장치" as LK <<external>>
 

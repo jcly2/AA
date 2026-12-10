@@ -9,14 +9,14 @@ title sd UC-01 자전거 반납 (반납 확정: 단계 1~9, A1, A2, E1~E4)
 
 participant ":인식 리더기" as RDR <<external>>
 box ":대여·반납 노드" #F7F7F7
-  participant "fc: ReturnFC" as FC
-  participant "rt: ProcessReturn" as RT
-  participant "td: TransactionDAC" as TD
-  participant "ed: EquipmentStatusDAC" as ED
-  participant "lg: LockGW" as LG
-  participant "kg: KioskGW" as KG
-  participant "ng: PushGW" as NG
-  participant "qg: InspectionQueueGW" as QG
+  participant ":ReturnFC" as FC
+  participant ":ProcessReturn" as RT
+  participant ":TransactionDAC" as TD
+  participant ":EquipmentStatusDAC" as ED
+  participant ":LockGW" as LG
+  participant ":KioskGW" as KG
+  participant ":PushGW" as NG
+  participant ":InspectionQueueGW" as QG
 end box
 participant ":잠금 장치" as LK <<external>>
 participant ":키오스크" as KS <<external>>

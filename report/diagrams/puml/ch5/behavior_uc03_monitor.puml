@@ -9,13 +9,13 @@ title sd UC-03 장비 고장 감지 (기본 흐름, A1~A3, E1~E3)
 
 participant ":장비점검Timer" as TM <<timer>>
 box ":장비 감시 노드" #F7F7F7
-  participant "sc: MonitorEquipment\n/ScheduleCheck" as SC
-  participant "rq: MonitorEquipment\n/RecheckDevice" as RQ
-  participant "jd: MonitorEquipment\n/JudgeFault" as JD
-  participant "dg: StatusQueryGW" as DG
-  participant "ed: EquipmentStatusDAC" as ED
-  participant "td: TransactionDAC" as TD
-  participant "ng: PushGW" as NG
+  participant ":MonitorEquipment\n/ScheduleCheck" as SC
+  participant ":MonitorEquipment\n/RecheckDevice" as RQ
+  participant ":MonitorEquipment\n/JudgeFault" as JD
+  participant ":StatusQueryGW" as DG
+  participant ":EquipmentStatusDAC" as ED
+  participant ":TransactionDAC" as TD
+  participant ":PushGW" as NG
 end box
 participant ":대여소 장치\n(리더기·잠금 장치·\n카메라·키오스크)" as DEV <<external>>
 participant ":앱 푸시 서버" as PUSH <<external>>
@@ -64,7 +64,7 @@ loop 장치목록의 장치마다 (200초에 고르게 배치, 비동기)
     alt 연속 무응답 1~2회 ("의심")
       JD ->> RQ : registerRecheck(deviceId, 30초, 2)
       RQ ->> DG : queryStatus(deviceId, deviceType, 2초)
-      note right of RQ : 30초 뒤 다시 조회(Manage Sampling Rate).\n결과는 rq가 받아 같은 notifyStatus·notifyTimeout으로 jd에 넘긴다
+      note right of RQ : 30초 뒤 다시 조회(Manage Sampling Rate).\n결과는 RecheckDevice가 받아 같은 notifyStatus·notifyTimeout으로 JudgeFault에 넘긴다
     else 연속 무응답 3회
       JD -> JD : 판정 "통신 단절"
     end
@@ -96,5 +96,5 @@ opt E2: 다음 주기까지 조회하지 못한 장치가 남음
   SC -> ED : markIncomplete(devices)
 end
 deactivate SC
-note over SC, TD : 예약 수수료 환불(취소 기록 "환불 대기")은 후속 처리 노드의 등록 노드가\n조회용 복제본에서 이 취소를 읽어 만든다 (QA-03, 그림 5-11)
+note over SC, TD : 예약 수수료 환불(취소 기록 "환불 대기")은 후속 처리 노드의 등록 노드가\n조회용 복제본에서 이 취소를 읽어 만든다 (QA-03, 그림 5-12)
 @enduml

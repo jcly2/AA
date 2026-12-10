@@ -1,4 +1,4 @@
-"""5장 Deployment Model(그림 5-14)을 draw.io 파일로 만든다.
+"""5장 Deployment Model(그림 5-15)을 draw.io 파일로 만든다.
 
 사용: python gen_ch5_deployment.py   → ../draw_io/ch5_deployment.drawio
 노드 위치는 40 격자로 직접 정한다(자동 배치는 연결이 많아 읽기 어렵다).

@@ -8,9 +8,9 @@ hide footbox
 title sd UC-01 미완료 판정 작업 재투입 (QA-05)
 
 box ":후속 처리 노드" #F7F7F7
-  participant "rc: RecheckInspection" as RC
-  participant "td: TransactionDAC" as TD
-  participant "qg: InspectionQueueGW" as QG
+  participant ":RecheckInspection" as RC
+  participant ":TransactionDAC" as TD
+  participant ":InspectionQueueGW" as QG
 end box
 box ":후속 작업 큐 브로커" #F7F7F7
   participant ":후속작업큐" as MQ

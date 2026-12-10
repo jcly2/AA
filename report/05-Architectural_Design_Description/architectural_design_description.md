@@ -6,9 +6,9 @@
 | 4장 결정 | 이 장에 반영한 곳 |
 | --- | --- |
 | QA-01 DA #1 처리 유형별 전용 자원 분리 | UC-01~05를 처리하는 노드 3종(대여·반납, 후속 처리, 장비 감시)마다 Structure View를 두고, 조회 노드는 Deployment View에 둔다. 장치 요청은 응답을 받을 노드의 Gateway가 보낸다. 거래·정산·장비 상태 DB와 조회용 복제본에는 노드별 DAC가 따로 붙는다 |
-| QA-02 DA #1 다중 처리 노드와 DB lease 재배정 | 대여·반납 노드 3대가 Load Balancer [2] 뒤에서 모두 처리한다. RecoverInterrupted 컴포넌트가 있고, DB 서버는 원본과 동기 대기를 함께 둔다(그림 5-14). 장애 시 처리 인수는 그림 5-13 |
-| QA-03 DA #1 정산 노드들이 대상을 나누어 가져감 | 후속 처리 노드 6대의 SettleFees가 정산 DB에서 대상을 가져간다. PayFee는 write-ahead 결제 기록을 쓴다(그림 5-11·5-12) |
-| QA-04 DA #2 적응형 조회 주기 | MonitorEquipment는 안에 ScheduleCheck·RecheckDevice·JudgeFault를 둔 복합 컴포넌트다(그림 5-5·5-6·5-10) |
+| QA-02 DA #1 다중 처리 노드와 DB lease 재배정 | 대여·반납 노드 3대가 Load Balancer [2] 뒤에서 모두 처리한다. RecoverInterrupted 컴포넌트가 있고, DB 서버는 원본과 동기 대기를 함께 둔다(그림 5-15). 장애 시 처리 인수는 그림 5-14 |
+| QA-03 DA #1 정산 노드들이 대상을 나누어 가져감 | 후속 처리 노드 6대의 SettleFees가 정산 DB에서 대상을 가져간다. PayFee는 write-ahead 결제 기록을 쓴다(그림 5-12·5-13) |
+| QA-04 DA #2 적응형 조회 주기 | MonitorEquipment는 안에 ScheduleCheck·RecheckDevice·JudgeFault를 둔 복합 컴포넌트다(그림 5-5·5-6·5-11) |
 | QA-05 DA #1 복제된 메시지 큐와 판정 작업자 풀 | 후속 작업 큐 브로커 [3]을 둔다. 대여·반납 노드는 InspectionQueueGW로 적재하고, 후속 처리 노드는 InspectionFC로 받는다. RecheckInspection이 재투입한다(그림 5-7·5-8·5-9) |
 
 **컴포넌트 식별 규칙**: 컴포넌트 유형은 입출력 위치로 정한다. 층은 위에서 아래로만 호출한다(Layer).
@@ -72,7 +72,7 @@ SW 컴포넌트가 배치되는 노드는 대여·반납, 후속 처리, 장비 
 - **Gateway와 DAC**: 장치·외부 시스템·브로커는 Gateway로, DB는 DAC로만 접근한다.
 - **대여·반납 경로 격리 (QA-01)**: 반납·대여 처리에 전용 노드를 두고(Increase Resources), TransactionDAC은 이 노드에서 연결 풀 100을 따로 쓴다. 같은 거래 DB를 쓰는 후속 처리·장비 감시 노드의 TransactionDAC에는 그룹 연결 상한(20·10)을 두어 반납·대여 쓰기를 밀어내지 않게 한다(Limit Event Response). ProcessReturn·ProcessRental은 다른 노드를 동기로 호출하지 않고, 판정 작업은 InspectionQueueGW로 비동기 적재만 한다(그림 5-7).
 - **노드 장애 정리 (QA-02)**: RecoverInterrupted가 lease가 지난 처리 행을 소유 노드가 멈춘 것으로 보고(Exception detection: Timeout), ITakeover로 넘겨받아(Reconfiguration), 잠금 상태를 조회한 뒤 처리를 이어 간다(Retry). TransactionDAC은 처리 행 버전으로 늦은 확정을 거부한다(Time stamp). ProcessReturn은 중복·재전송 통보에 기존 결과를 돌려주고(Increase competence set), 잠금 장치가 응답하지 않으면 "확인 필요"로 두고 EquipmentStatusDAC으로 그 장치의 "응답 없음"을 기록한다(Exception handling). 노드는 처리 상태를 메모리에 두지 않는다.
-- **DB 이중화 (QA-02)**: TransactionDAC은 원본에만 쓴다. 원본과 동기 대기(Passive Redundancy 전술. 4장과 같이 구성은 Master-Slave 패턴)는 그림 5-14에 있다.
+- **DB 이중화 (QA-02)**: TransactionDAC은 원본에만 쓴다. 원본과 동기 대기(Passive Redundancy 전술. 4장과 같이 구성은 Master-Slave 패턴)는 그림 5-15에 있다.
 
 **Multiplicity**: 그림 제목의 [3]처럼 컴포넌트마다 인스턴스 3개(노드마다 1개)를 둔다. 처리량만 보면 1대로 충분하지만(4장: 약 2.3 core), 노드 장애에도 처리를 이어 가도록 3대가 모두 처리한다(QA-02). 노드 안에서는 동시 처리 약 360건을 받고, TransactionDAC 연결 풀 100이면 연결을 기다리지 않는다(QA-01). ReturnFC는 인식 리더기의 상시 TCP 연결을 3대가 나누어 받고, 1대가 멈추면 리더기가 남은 노드로 다시 연결한다.
 
@@ -92,7 +92,7 @@ SW 컴포넌트가 배치되는 노드는 대여·반납, 후속 처리, 장비 
 | system access | InspectionQueueGW | 후속 작업 큐 브로커(AMQP)에 판정 작업을 적재한다. 브로커 2대 이상에 기록된 뒤 성공을 응답한다 | IInspectionJob | 판정 작업을 일반 큐에 등록 (ProcessReturn이 씀)<br>· enqueueJob(jobId, rentalId, bikeId, dockId): EnqueueResult |
 | system access | PushGW | 앱 푸시 인터페이스(HTTPS)로 알림 발송을 요청한다. 알림 키로 중복을 거른다 | INotification | 수신자·알림 유형·알림 키로 발송 요청<br>· sendNotification(recipient, notificationType, notificationKey): AcceptResult |
 | data access | TransactionDAC | 거래 DB 접근. 처리 행 lease·버전 조건부 갱신, 부분 고유 제약, 연결 풀(대여·반납 100, 후속 처리 20, 장비 감시 10) | IReturnRecord | 반납 처리 행 시작·확정·해제, lease 연장. startReturn은 같은 자전거가 "반납 처리 중"이거나 이미 처리한 통보면 새 행을 만들지 않고 기존 결과를 담아 돌려준다(A2). extendLease는 잠금 명령을 다시 보내기 전에 lease를 연장한다(4장 QA-02). recordAbnormalTag는 [확인 필요 목록]에 이상 태그를 기록하고, 등록된 자전거면 [자전거 상태]를 "확인 필요"로 바꾼다(E1). RecoverInterrupted는 넘겨받은 행의 confirmReturn·releaseReturn·markReturnNeedsCheck만 쓰지만, 한 처리 행의 시작부터 확정·해제까지를 같은 lease·버전 규칙으로 바꾸는 한 묶음이라 나누지 않는다<br>· startReturn(bikeId, dockId, tagTime, noticeSeq, nodeId): WorkItem (새 처리 행, 또는 기존 결과)<br>· confirmReturn(rentalId, version, lockedAt, returnDockId): ConfirmResult<br>· confirmRedeployDocking(bikeId, version, dockId): ConfirmResult<br>· releaseReturn(rentalId, version): WorkResult<br>· markReturnNeedsCheck(rentalId, version, reason): WorkResult<br>· recordAbnormalTag(dockId, bikeId, reason): void<br>· extendLease(rentalId, version): ExpiresAt |
-|  |  |  | IRentalRecord | 대여 처리 행 시작·확정·취소, lease 연장. extendLease는 해제 명령을 다시 보내기 전에 lease를 연장한다(4장 QA-02). 반납·대여 처리 행마다 쓰는 컴포넌트가 달라 IReturnRecord와 같은 이름의 operation을 각각 둔다. startRental은 한 트랜잭션에서 이용자의 대여 제한 표시(결제수단·미결제 요금·진행 중인 대여·예약), [자전거 상태], 거치대 서비스 상태를 확인한다. 대여할 수 있으면 본인 예약 자전거의 예약을 "대여 전환"하고(A1) 자전거를 선점해 처리 행을 만든다. 대여할 수 없으면 행을 만들지 않고 거절 사유·해결 방법과 같은 대여소의 대여 가능 자전거 수를 돌려준다(A2·A3). 같은 요청 ID면 이전 결과를 돌려준다(E3). cancelRental은 [대여 정보]를 취소하고 [자전거 상태]를 "정비 필요" 또는 "확인 필요"(이때 [확인 필요 목록]에도 기록)로 바꾸며, 예약 자전거면 예약을 "취소(시스템 귀책)"로 바꾼다(E1·E2). RecoverInterrupted는 넘겨받은 행의 confirmRental·cancelRental만 쓰지만, 한 처리 행의 시작부터 확정·취소까지를 같은 lease·버전 규칙으로 바꾸는 한 묶음이라 나누지 않는다<br>· startRental(userId, bikeId, requestId, nodeId): StartResult (처리행, 또는 거절 사유·해결 방법·대여 가능 자전거 수)<br>· confirmRental(rentalId, version, unlockedAt): ConfirmResult<br>· cancelRental(rentalId, version, reason): WorkResult<br>· extendLease(workId, version): ExpiresAt |
+|  |  |  | IRentalRecord | 대여 처리 행 시작·확정·취소, lease 연장. extendLease는 해제 명령을 다시 보내기 전에 lease를 연장한다(4장 QA-02). 반납·대여 처리 행마다 쓰는 컴포넌트가 달라 IReturnRecord와 같은 이름의 operation을 각각 둔다. startRental은 한 트랜잭션에서 이용자의 대여 제한 표시(결제수단·미결제 요금·진행 중인 대여·예약), [자전거 상태], 거치대 서비스 상태를 확인한다. 대여할 수 있으면 본인 예약 자전거의 예약을 "대여 전환"하고(A1) 자전거를 선점해 처리 행을 만든다. 대여할 수 없으면 행을 만들지 않고 거절 사유·해결 방법과 같은 대여소의 대여 가능 자전거 수를 돌려준다(A2·A3). 같은 요청 ID면 이전 결과를 돌려준다(E3). cancelRental은 [대여 정보]를 취소하고 [자전거 상태]를 "정비 필요" 또는 "확인 필요"(이때 [확인 필요 목록]에도 기록)로 바꾸며, 예약 자전거면 예약을 "취소(시스템 귀책)"로 바꾼다(E1·E2). RecoverInterrupted는 넘겨받은 행의 confirmRental·cancelRental만 쓰지만, 한 처리 행의 시작부터 확정·취소까지를 같은 lease·버전 규칙으로 바꾸는 한 묶음이라 나누지 않는다<br>· startRental(userId, bikeId, requestId, nodeId): StartResult (처리행, 또는 거절 사유·해결 방법·대여 가능 자전거 수)<br>· confirmRental(rentalId, version, unlockedAt): ConfirmResult<br>· cancelRental(rentalId, version, reason): WorkResult<br>· extendLease(rentalId, version): ExpiresAt |
 |  |  |  | ITakeover | lease가 지난 반납·대여 처리 행 넘겨받기<br>· takeOverExpired(nodeId, maxCount): WorkItemList (반납·대여 처리 행) |
 | data access | EquipmentStatusDAC | 장비 상태 DB 접근 (장비 감시 노드에도 같은 컴포넌트를 둔다) | IDeviceFault | 반납·대여 중 잠금 장치의 실패·무응답 기록 (드묾)<br>· recordDeviceFault(deviceId, fault, recordedAt): void |
 
@@ -170,7 +170,7 @@ SW 컴포넌트가 배치되는 노드는 대여·반납, 후속 처리, 장비 
 | data access | TransactionDAC | 대여·반납 노드와 같은 컴포넌트(이 노드가 쓰는 인터페이스만 표시). 그룹 연결 상한 10 | IDockService | 거치대 서비스 상태 조건부 변경과 그 거치대 예약의 시스템 귀책 취소<br>· changeServiceStatus(dockIds, serviceStatus, judgedAt): CancelledReservations |
 
 ## Behavior View
-상세 UC 5개 중 QA와 가장 많이 이어지는 UC 3개를 그린다. UC-01은 QA-01·02·05, UC-03은 QA-04, UC-05는 QA-03이다. QA-02의 노드 장애 처리는 UC 흐름 안에서 보이지 않으므로 장애 시나리오를 따로 그린다(그림 5-13). lifeline은 Structure View 컴포넌트의 인스턴스(인스턴스 이름: 컴포넌트)다. 노드 구획(box)은 Deployment View의 노드와 같다. MonitorEquipment의 부품은 "MonitorEquipment/부품"으로 적었다. 각 노드의 DB·저장소는 DAC 뒤에 있어 lifeline으로 그리지 않는다.
+상세 UC 5개 중 QA와 이어지는 UC 4개를 그린다. UC-01은 QA-01·02·05, UC-02는 QA-02·06, UC-03은 QA-04, UC-05는 QA-03이다. UC-04는 UC-05가 포함(«include»)하는 결제 부분만 그린다. QA-02의 노드 장애 처리는 UC 흐름 안에서 보이지 않으므로 장애 시나리오를 따로 그린다(그림 5-14). lifeline은 Structure View 컴포넌트의 인스턴스다. 한 그림에 같은 컴포넌트의 인스턴스가 하나뿐이므로 인스턴스 이름은 생략하고 ":컴포넌트"로 적는다(그림 5-14의 두 노드 인스턴스는 노드 구획으로 구분한다). 노드 구획(box)은 Deployment View의 노드와 같다. MonitorEquipment의 부품은 "MonitorEquipment/부품"으로 적었다. 각 노드의 DB·저장소는 DAC 뒤에 있어 lifeline으로 그리지 않는다.
 
 ## UC-01 자전거 반납
 UC-01은 반납 확정(단계 1~9)과 파손 점검(단계 10~13)을 다른 노드에서 처리한다. 그래서 두 그림으로 나누었다. 그림 5-7은 잠금에 성공해 반납이 확정된 경우에만, 판정 작업을 적재한 바로 뒤에서 Interaction Use(ref)로 파손 점검(그림 5-8)을 가리킨다. 적재에 실패했거나 판정 중 작업자가 멈춘 작업을 다시 넣는 재투입(QA-05)은 그림 5-9에 따로 그렸다.
@@ -190,9 +190,20 @@ UC-01은 반납 확정(단계 1~9)과 파손 점검(단계 10~13)을 다른 노�
 - **QA-02**: startReturn이 lease와 버전을 기록한다. confirmReturn은 버전이 같을 때만 성공하고, 잠금 명령 직전에 lease를 확인한다.
 - **QA-05**: 적재 실패나 작업자 장애는 RecheckInspection과 큐 재전달이 처리한다. RecheckInspection은 5초마다 기준 시간(처음 40초, 재투입 뒤 60초)이 지난 미완료 작업을 고르고, 투입 시각 조건부 갱신(updateEnqueuedAt)에 성공한 노드만 재투입 큐에 넣는다(그림 5-9). 결과는 조건부 갱신이라 한 번만 반영된다.
 
+## UC-02 자전거 대여
+UC-02는 대여·반납 노드 안에서 끝난다. 대여 승인 응답 뒤의 키오스크 표시까지 한 그림에 그렸다.
+
+**그림 5-10. UC-02 자전거 대여 Sequence Diagram**
+![UC-02 자전거 대여 Sequence](../diagrams/puml/png/behavior_uc02_rental.png)
+
+4장 결정과 3장 QA는 다음 위치에 나타난다.
+- **QA-02**: startRental이 처리 행에 lease와 버전을 기록하고, confirmRental·cancelRental은 버전이 같을 때만 성공한다. 해제 명령 직전에 lease를 확인하고, 다시 보내기 전에 extendLease로 연장한다. 처리 중에 노드가 멈추면 RecoverInterrupted가 lease 만료 뒤 행을 넘겨받는다(반납의 예: 그림 5-14).
+- **QA-06**: 대여 승인 응답에는 대여 제한 확인·선점(startRental), 잠금 해제, 대여 확정(confirmRental)만 든다. 키오스크 표시는 승인 응답 뒤에 이어서 하므로 응답 시간에 들지 않는다. 대여 제한·자전거 상태·거치대 서비스 상태는 한 트랜잭션에서 확인해 이용자당 진행 중인 대여·예약이 1건을 넘지 않는다(UC-02 사후 조건 4).
+- **E1 환불**: 예약 수수료 환불 대기 등록은 대여 경로에서 하지 않고, 후속 처리 노드의 SettleFees가 취소된 예약을 읽어 등록한다(그림 5-12).
+
 ## UC-03 장비 고장 감지
 
-**그림 5-10. UC-03 장비 고장 감지 Sequence Diagram**
+**그림 5-11. UC-03 장비 고장 감지 Sequence Diagram**
 ![UC-03 장비 고장 감지 Sequence](../diagrams/puml/png/behavior_uc03_monitor.png)
 범례: 그림 5-7과 같다. loop = 반복. 장치 4종은 같은 순서로 조회하므로 :대여소장치 하나로 그렸고, StatusQueryGW가 장치 종류에 맞는 인터페이스(리더기 상태조회·잠금 장치·카메라·키오스크)로 보낸다.<!-- 원본: `../diagrams/puml/ch5/behavior_uc03_monitor.puml`, PNG: `../diagrams/puml/png/behavior_uc03_monitor.png` -->
 
@@ -202,14 +213,14 @@ QA-04 DA #2는 다음 위치에 나타난다.
 - **알림 마무리**: recordJudgement가 "요청 전"을 남기고, 알림이 끝나면 "요청함"으로 바꾼다.
 
 ## UC-05 요금 정산·결제 후속 처리
-UC-05는 UC-04 요금 결제를 «include»한다. 그림 5-11은 이를 Interaction Use(ref)로 표현하고, 참조하는 UC-04는 그림 5-12에 그린다.
+UC-05는 UC-04 요금 결제를 «include»한다. 그림 5-12는 이를 Interaction Use(ref)로 표현하고, 참조하는 UC-04는 그림 5-13에 그린다.
 
-**그림 5-11. UC-05 요금 정산·결제 후속 처리 Sequence Diagram**
+**그림 5-12. UC-05 요금 정산·결제 후속 처리 Sequence Diagram**
 ![UC-05 요금 정산 Sequence](../diagrams/puml/png/behavior_uc05_settle.png)
 
-**그림 5-12. UC-04 요금 결제 Sequence Diagram (그림 5-11의 ref)**
+**그림 5-13. UC-04 요금 결제 Sequence Diagram (그림 5-12의 ref)**
 ![UC-04 요금 결제 Sequence](../diagrams/puml/png/behavior_uc04_payment.png)
-범례: 그림 5-7과 같다. 그림 5-12의 "호출자"는 Interaction Use를 부르는 쪽(SettleFees)이다.<!-- 원본: `../diagrams/puml/ch5/behavior_uc05_settle.puml`, `behavior_uc04_payment.puml`, PNG: `../diagrams/puml/png/behavior_uc05_settle.png`, `behavior_uc04_payment.png` -->
+범례: 그림 5-7과 같다. 그림 5-13의 "호출자"는 Interaction Use를 부르는 쪽(SettleFees)이다.<!-- 원본: `../diagrams/puml/ch5/behavior_uc05_settle.puml`, `behavior_uc04_payment.puml`, PNG: `../diagrams/puml/png/behavior_uc05_settle.png`, `behavior_uc04_payment.png` -->
 
 QA-03 DA #1은 다음 위치에 나타난다.
 - **대상 가져가기**: claimTargets가 lease 30초로 100건씩 가져간다. 노드가 멈추면 lease가 지난 행을 다른 노드가 먼저 가져간다.
@@ -219,7 +230,7 @@ QA-03 DA #1은 다음 위치에 나타난다.
 ## QA-02 대여·반납 노드 장애 시 처리 인수
 반납 처리 중(잠금 명령을 보낸 직후) 대여·반납 노드 1이 멈춘 경우다. 4장 그림 4-8(QA-02 DA #1 Behavior)과 같은 흐름을 5장 컴포넌트 인스턴스와 Interface operation으로 그렸다.
 
-**그림 5-13. QA-02 대여·반납 노드 장애 시 처리 인수 Sequence Diagram**
+**그림 5-14. QA-02 대여·반납 노드 장애 시 처리 인수 Sequence Diagram**
 ![QA-02 장애 인수 Sequence](../diagrams/puml/png/behavior_qa02_failover.png)
 범례: 그림 5-7과 같다. × = 노드 중단으로 끝난 인스턴스, loop = 반복.<!-- 원본: `../diagrams/puml/ch5/behavior_qa02_failover.puml`, PNG: `../diagrams/puml/png/behavior_qa02_failover.png` -->
 
@@ -231,7 +242,7 @@ QA-02 DA #1은 다음 위치에 나타난다.
 ## Deployment View
 ## Deployment Model
 
-**그림 5-14. Deployment Model**
+**그림 5-15. Deployment Model**
 ![Deployment Model](../diagrams/draw_io/png/ch5_deployment.png)
 범례: 입체 상자 = Node(«application server» = 애플리케이션 서버, «database server» = DB 서버, «load balancer» = Load Balancer, «message server» = 메시지 브로커 서버, «storage server» = 영상 저장소, «external device» = 시스템 밖 장치·이용자 단말, «external system» = 외부 시스템, «executionEnvironment» = 노드 안의 실행 환경(SW 플랫폼 / OS), [n] = 노드·장치 수, {…} = 사양·역할), «artifact» = 배포 단위(컴포넌트 1개 = 아티팩트 1개. 같은 이름은 같은 컴포넌트의 복사본. 후속 작업 큐 브로커의 InspectionQueue는 브로커에 배포하는 큐 정의), 원통 = DB·큐·저장소, 실선 화살표 = 통신 경로(화살표 = Client → Server 방향, 라벨 = 경로 번호·Protocol·Multiplicity(Client 쪽 수 → Server 쪽 수)), 점선 화살표 = 복제·감시. 경로 내용은 아래 표에 있다.<!-- 원본: `../diagrams/tools/gen_ch5_deployment.py`(실행하면 `../diagrams/draw_io/ch5_deployment.drawio` 생성), PNG: `../diagrams/draw_io/png/ch5_deployment.png` -->
 
@@ -293,4 +304,4 @@ QA-02 DA #1은 다음 위치에 나타난다.
 | 결제 대행 시스템 [1] | 외부 PG. 빌링키 발급, 승인, 거래 결과 조회, 취소. 가맹점 허용량 초당 500건 | 없음 |
 | 앱 푸시 서버 [1] | 외부 알림 서비스. 발송 요청을 받아 이용자 앱·관리자 앱에 전달한다(단말 전달은 best-effort) | 없음 |
 
-Deployed BL Components는 Structure View의 business logic 층 컴포넌트와 같다. 대여·반납 3개, 후속 처리 4개, 장비 감시 1개다. 같은 노드의 범위 밖 기능(UC-06~15)과 조회 노드의 컴포넌트는 그리지 않는다. 각 노드에는 이 밖에 같은 노드 Structure View의 FC·GW·DAC 아티팩트가 함께 배치된다(그림 5-14).
+Deployed BL Components는 Structure View의 business logic 층 컴포넌트와 같다. 대여·반납 3개, 후속 처리 4개, 장비 감시 1개다. 같은 노드의 범위 밖 기능(UC-06~15)과 조회 노드의 컴포넌트는 그리지 않는다. 각 노드에는 이 밖에 같은 노드 Structure View의 FC·GW·DAC 아티팩트가 함께 배치된다(그림 5-15).

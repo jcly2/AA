@@ -9,10 +9,10 @@ title sd UC-04 요금 결제 (Interaction Use 대상: 기본 흐름, A1~A4, E1·
 
 participant "호출자\n(SettleFees)" as CL
 box ":후속 처리 노드" #F7F7F7
-  participant "py: PayFee" as PY
-  participant "sd: SettlementDAC" as SD
-  participant "pg: PaymentGW" as PGW
-  participant "ng: PushGW" as NG
+  participant ":PayFee" as PY
+  participant ":SettlementDAC" as SD
+  participant ":PaymentGW" as PGW
+  participant ":PushGW" as NG
 end box
 participant ":결제 대행 시스템" as PG <<external>>
 participant ":앱 푸시 서버" as PUSH <<external>>

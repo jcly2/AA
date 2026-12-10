@@ -11,13 +11,13 @@ box ":후속 작업 큐 브로커" #F7F7F7
   participant ":후속작업큐" as MQ
 end box
 box ":후속 처리 노드" #F7F7F7
-  participant "qf: InspectionFC" as QF
-  participant "dm: InspectDamage" as DM
-  participant "td: TransactionDAC" as TD
-  participant "cg: CameraGW" as CG
-  participant "vd: ReturnImageDAC" as VD
-  participant "kg: KioskGW" as KG
-  participant "ng: PushGW" as NG
+  participant ":InspectionFC" as QF
+  participant ":InspectDamage" as DM
+  participant ":TransactionDAC" as TD
+  participant ":CameraGW" as CG
+  participant ":ReturnImageDAC" as VD
+  participant ":KioskGW" as KG
+  participant ":PushGW" as NG
 end box
 participant ":거치대 카메라" as CM <<external>>
 participant ":키오스크" as KS <<external>>
