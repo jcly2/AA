@@ -1,4 +1,4 @@
-' 대여·반납 노드 Structure View 본문. $STRICT = 1이면 Port와 통신 stereotype을 그린다.
+' 대여·반납 노드 Structure View 본문. Simplified 그림 전용. Strict 그림은 gen_structure_strict.py(장비 감시 노드는 structure_monitor_strict.puml)가 그린다.
 skinparam componentStyle uml2
 skinparam defaultFontName "Malgun Gothic"
 skinparam shadowing false
@@ -13,17 +13,8 @@ component "인식리더기" as EXT_RDR <<external>>
 component "예약만료Timer" as TM <<timer>>
 
 package "presentation" as L1 {
-!if ($STRICT == 1)
-  component "앱요청FC" as FC_APP {
-    portin "pApp «HTTP»" as FC_APP_P
-  }
-  component "장치통보FC" as FC_DEV {
-    portin "pReader «TCP»" as FC_DEV_P
-  }
-!else
   component "앱요청FC" as FC_APP
   component "장치통보FC" as FC_DEV
-!endif
   () "I이용자앱요청" as I_UAPP
   () "I관리자앱조치" as I_AAPP
   () "I리더기통보" as I_RDR
@@ -48,34 +39,11 @@ package "business logic" as L2 {
 }
 
 package "system access" as L3 {
-!if ($STRICT == 1)
-  component "잠금장치GW" as GW_LK {
-    portin " " as GW_LK_I
-    portout "pLock «TCP»" as GW_LK_P
-  }
-  component "키오스크GW" as GW_KS {
-    portin " " as GW_KS_I
-    portout "pKiosk «TCP»" as GW_KS_P
-  }
-  component "판정작업큐GW" as GW_MQ {
-    portin " " as GW_MQ_I
-    portout "pQueue «AMQP»" as GW_MQ_P
-  }
-  component "결제GW" as GW_PG {
-    portin " " as GW_PG_I
-    portout "pPG «HTTPS»" as GW_PG_P
-  }
-  component "알림GW" as GW_PUSH {
-    portin " " as GW_PUSH_I
-    portout "pPush «HTTPS»" as GW_PUSH_P
-  }
-!else
   component "잠금장치GW" as GW_LK
   component "키오스크GW" as GW_KS
   component "판정작업큐GW" as GW_MQ
   component "결제GW" as GW_PG
   component "알림GW" as GW_PUSH
-!endif
   () "I잠금제어" as I_LK
   () "I표시" as I_KS
   () "I판정작업등록" as I_MQ
@@ -84,24 +52,9 @@ package "system access" as L3 {
 }
 
 package "data access" as L4 {
-!if ($STRICT == 1)
-  component "거래데이터관리" as DA_TX {
-    portin " " as DA_TX_I
-    portout "pTxDB «SQL»" as DA_TX_P
-  }
-  component "정산데이터관리" as DA_ST {
-    portin " " as DA_ST_I
-    portout "pStDB «SQL»" as DA_ST_P
-  }
-  component "장비상태데이터관리" as DA_EQ {
-    portin " " as DA_EQ_I
-    portout "pEqDB «SQL»" as DA_EQ_P
-  }
-!else
   component "거래데이터관리" as DA_TX
   component "정산데이터관리" as DA_ST
   component "장비상태데이터관리" as DA_EQ
-!endif
   () "I반납기록" as I_TXR
   () "I대여기록" as I_TXN
   () "I예약기록" as I_TXV
@@ -122,15 +75,9 @@ component "정산 DB" as EXT_STDB <<external>>
 component "장비 상태 DB" as EXT_EQDB <<external>>
 
 ' ---- presentation: 제공 인터페이스와 외부 요청자
-!if ($STRICT == 1)
-FC_APP_P -up- I_UAPP
-FC_APP_P -up- I_AAPP
-FC_DEV_P -up- I_RDR
-!else
 FC_APP -up- I_UAPP
 FC_APP -up- I_AAPP
 FC_DEV -up- I_RDR
-!endif
 EXT_UAPP -down-( I_UAPP
 EXT_AAPP -down-( I_AAPP
 EXT_RDR -down-( I_RDR
@@ -157,31 +104,11 @@ BL_RV -down-( I_PAY
 BL_UP -down-( I_PAY
 
 ' ---- system access 제공
-!if ($STRICT == 1)
-GW_LK_I -up- I_LK
-!else
 GW_LK -up- I_LK
-!endif
-!if ($STRICT == 1)
-GW_KS_I -up- I_KS
-!else
 GW_KS -up- I_KS
-!endif
-!if ($STRICT == 1)
-GW_MQ_I -up- I_MQ
-!else
 GW_MQ -up- I_MQ
-!endif
-!if ($STRICT == 1)
-GW_PG_I -up- I_PG
-!else
 GW_PG -up- I_PG
-!endif
-!if ($STRICT == 1)
-GW_PUSH_I -up- I_PUSH
-!else
 GW_PUSH -up- I_PUSH
-!endif
 
 BL_RT -down-( I_LK
 BL_RT -down-( I_KS
@@ -200,46 +127,14 @@ BL_PAY -down-( I_PG
 BL_PAY -down-( I_PUSH
 
 ' ---- data access 제공
-!if ($STRICT == 1)
-DA_TX_I -up- I_TXR
-!else
 DA_TX -up- I_TXR
-!endif
-!if ($STRICT == 1)
-DA_TX_I -up- I_TXN
-!else
 DA_TX -up- I_TXN
-!endif
-!if ($STRICT == 1)
-DA_TX_I -up- I_TXV
-!else
 DA_TX -up- I_TXV
-!endif
-!if ($STRICT == 1)
-DA_TX_I -up- I_TXO
-!else
 DA_TX -up- I_TXO
-!endif
-!if ($STRICT == 1)
-DA_TX_I -up- I_TXL
-!else
 DA_TX -up- I_TXL
-!endif
-!if ($STRICT == 1)
-DA_ST_I -up- I_STP
-!else
 DA_ST -up- I_STP
-!endif
-!if ($STRICT == 1)
-DA_ST_I -up- I_STT
-!else
 DA_ST -up- I_STT
-!endif
-!if ($STRICT == 1)
-DA_EQ_I -up- I_EQR
-!else
 DA_EQ -up- I_EQR
-!endif
 
 BL_RT -down-( I_TXR
 BL_RC -down-( I_TXR
@@ -264,16 +159,6 @@ FC_APP -[hidden]right- FC_DEV
 L4 -[hidden]right- L3
 
 ' ---- 노드 밖
-!if ($STRICT == 1)
-GW_LK_P -down- EXT_LK
-GW_KS_P -down- EXT_KS
-GW_MQ_P -down- EXT_MQ
-GW_PG_P -down- EXT_PG
-GW_PUSH_P -down- EXT_PUSH
-DA_TX_P -down- EXT_TXDB
-DA_ST_P -down- EXT_STDB
-DA_EQ_P -down- EXT_EQDB
-!else
 GW_LK -down- EXT_LK
 GW_KS -down- EXT_KS
 GW_MQ -down- EXT_MQ
@@ -282,4 +167,3 @@ GW_PUSH -down- EXT_PUSH
 DA_TX -down- EXT_TXDB
 DA_ST -down- EXT_STDB
 DA_EQ -down- EXT_EQDB
-!endif

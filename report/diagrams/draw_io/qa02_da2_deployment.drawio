@@ -167,14 +167,8 @@
         <mxCell id="N_DW" parent="1" style="shape=cube;size=10;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;fillColor=none;verticalAlign=top;align=left;spacingLeft=6;spacingTop=4;fontStyle=1;" value="&lt;i&gt;«device»&lt;/i&gt;&lt;br&gt;DB 감시 노드 [3]" vertex="1">
           <mxGeometry height="189" width="231" x="791" y="1052" as="geometry" />
         </mxCell>
-        <mxCell id="N_DW_EE" parent="N_DW" style="shape=cube;size=8;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;fillColor=none;verticalAlign=top;align=left;spacingLeft=6;spacingTop=2;labelBackgroundColor=#FFFFFF;" value="&lt;i&gt;«executionEnvironment»&lt;/i&gt;&lt;br&gt;애플리케이션 런타임" vertex="1">
+        <mxCell id="N_DW_EE" parent="N_DW" style="shape=cube;size=8;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;fillColor=none;verticalAlign=top;align=left;spacingLeft=6;spacingTop=2;labelBackgroundColor=#FFFFFF;" value="&lt;i&gt;«executionEnvironment»&lt;/i&gt;&lt;br&gt;DB 고가용성 관리&lt;br&gt;소프트웨어&lt;br&gt;(다수결 감시·자동 승격)" vertex="1">
           <mxGeometry x="27" y="50" width="176" height="105.6" as="geometry" />
-        </mxCell>
-        <mxCell id="A_DW" parent="N_DW_EE" style="html=1;whiteSpace=wrap;rounded=1;arcSize=6;absoluteArcSize=1;fillColor=#F1F1F1;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;" value="&lt;i&gt;«artifact»&lt;/i&gt;&lt;br&gt;DB감시자" vertex="1">
-          <mxGeometry height="41.6" width="106.0" x="43" y="52" as="geometry" />
-        </mxCell>
-        <mxCell id="A_DW__icon" parent="A_DW" style="shape=note;size=5;html=1;fillColor=#F1F1F1;strokeColor=#181818;" value="" vertex="1">
-          <mxGeometry height="14" width="12" x="88.0" y="5" as="geometry" />
         </mxCell>
         <mxCell id="D_TX" parent="1" style="shape=cube;size=10;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;fillColor=none;verticalAlign=top;align=left;spacingLeft=6;spacingTop=4;fontStyle=1;" value="&lt;i&gt;«device»&lt;/i&gt;&lt;br&gt;거래 DB 원본 서버" vertex="1">
           <mxGeometry height="169.6" width="200.5" x="1321.5" y="998" as="geometry" />

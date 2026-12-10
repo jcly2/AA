@@ -1,4 +1,228 @@
 @startuml
-!$STRICT = 1
-!include structure_rental.iuml
+skinparam componentStyle uml2
+skinparam defaultFontName "Malgun Gothic"
+skinparam shadowing false
+skinparam linetype ortho
+skinparam nodesep 25
+skinparam ranksep 60
+skinparam packageStyle rectangle
+skinparam portFontSize 9
+
+component "이용자 앱" as EXT_UAPP <<external>>
+component "관리자 앱" as EXT_AAPP <<external>>
+component "인식리더기" as EXT_RDR <<external>>
+component "예약만료Timer" as TM <<timer>>
+package "presentation" as L1 {
+  component "앱요청FC" as FC_APP {
+    portin "pApp «HTTP»" as FC_APP_p0
+    portout "r대여" as FC_APP_r0
+    portout "r예약" as FC_APP_r1
+    portout "r이용자결제" as FC_APP_r2
+    portout "r관제조치" as FC_APP_r3
+    portout "r정비조치" as FC_APP_r4
+  }
+  component "장치통보FC" as FC_DEV {
+    portin "pReader «TCP»" as FC_DEV_p0
+    portout "r반납" as FC_DEV_r0
+  }
+  () "I이용자앱요청" as I_UAPP
+  () "I관리자앱조치" as I_AAPP
+  () "I리더기통보" as I_RDR
+}
+package "business logic" as L2 {
+  component "복구스캐너" as BL_RC {
+    portout "r잠금" as BL_RC_r0
+    portout "r표시" as BL_RC_r1
+    portout "r알림" as BL_RC_r2
+    portout "r반납기록" as BL_RC_r3
+    portout "r대여기록" as BL_RC_r4
+  }
+  component "대여처리" as BL_RN {
+    portin "p대여" as BL_RN_p0
+    portout "r잠금" as BL_RN_r0
+    portout "r표시" as BL_RN_r1
+    portout "r대여기록" as BL_RN_r2
+  }
+  component "반납처리" as BL_RT {
+    portin "p반납" as BL_RT_p0
+    portout "r잠금" as BL_RT_r0
+    portout "r표시" as BL_RT_r1
+    portout "r판정작업" as BL_RT_r2
+    portout "r알림" as BL_RT_r3
+    portout "r반납기록" as BL_RT_r4
+  }
+  component "운영조치처리" as BL_OP {
+    portin "p관제조치" as BL_OP_p0
+    portin "p정비조치" as BL_OP_p1
+    portout "r잠금" as BL_OP_r0
+    portout "r표시" as BL_OP_r1
+    portout "r운영조치기록" as BL_OP_r2
+    portout "r장비복구기록" as BL_OP_r3
+  }
+  component "예약처리" as BL_RV {
+    portin "p예약" as BL_RV_p0
+    portin "p예약만료" as BL_RV_p1
+    portout "r요금결제" as BL_RV_r0
+    portout "r알림" as BL_RV_r1
+    portout "r예약기록" as BL_RV_r2
+  }
+  component "이용자결제관리" as BL_UP {
+    portin "p이용자결제" as BL_UP_p0
+    portout "r요금결제" as BL_UP_r0
+    portout "r결제대행" as BL_UP_r1
+    portout "r대여제한기록" as BL_UP_r2
+    portout "r결제토큰" as BL_UP_r3
+    portout "r결제기록" as BL_UP_r4
+  }
+  component "요금결제" as BL_PAY {
+    portin "p요금결제" as BL_PAY_p0
+    portout "r결제대행" as BL_PAY_r0
+    portout "r알림" as BL_PAY_r1
+    portout "r결제기록" as BL_PAY_r2
+    portout "r결제토큰" as BL_PAY_r3
+  }
+  () "I대여" as I_RN
+  () "I예약" as I_RV
+  () "I예약만료" as I_RVX
+  () "I이용자결제" as I_UP
+  () "I관제조치" as I_OPC
+  () "I정비조치" as I_OPM
+  () "I반납" as I_RT
+  () "I요금결제" as I_PAY
+}
+package "system access" as L3 {
+  component "판정작업큐GW" as GW_MQ {
+    portin "p판정작업" as GW_MQ_p0
+    portout "pQueue «AMQP» [3]" as GW_MQ_r0
+  }
+  component "알림GW" as GW_PUSH {
+    portin "p알림" as GW_PUSH_p0
+    portout "pPush «HTTPS» [1]" as GW_PUSH_r0
+  }
+  component "잠금장치GW" as GW_LK {
+    portin "p잠금" as GW_LK_p0
+    portout "pLock «TCP» [*]" as GW_LK_r0
+  }
+  component "키오스크GW" as GW_KS {
+    portin "p표시" as GW_KS_p0
+    portout "pKiosk «TCP» [*]" as GW_KS_r0
+  }
+  component "결제GW" as GW_PG {
+    portin "p결제대행" as GW_PG_p0
+    portout "pPG «HTTPS» [1]" as GW_PG_r0
+  }
+  () "I잠금제어" as I_LK
+  () "I표시" as I_KS
+  () "I판정작업등록" as I_MQ
+  () "I결제대행" as I_PG
+  () "I알림발송" as I_PUSH
+}
+package "data access" as L4 {
+  component "정산데이터관리" as DA_ST {
+    portin "p결제토큰" as DA_ST_p0
+    portin "p결제기록" as DA_ST_p1
+    portout "pStDB «SQL» [1]" as DA_ST_r0
+  }
+  component "장비상태데이터관리" as DA_EQ {
+    portin "p장비복구기록" as DA_EQ_p0
+    portout "pEqDB «SQL» [1]" as DA_EQ_r0
+  }
+  component "거래데이터관리" as DA_TX {
+    portin "p운영조치기록" as DA_TX_p0
+    portin "p예약기록" as DA_TX_p1
+    portin "p반납기록" as DA_TX_p2
+    portin "p대여기록" as DA_TX_p3
+    portin "p대여제한기록" as DA_TX_p4
+    portout "pTxDB «SQL» [1]" as DA_TX_r0
+  }
+  () "I반납기록" as I_TXR
+  () "I대여기록" as I_TXN
+  () "I예약기록" as I_TXV
+  () "I운영조치기록" as I_TXO
+  () "I대여제한기록" as I_TXL
+  () "I결제기록" as I_STP
+  () "I결제토큰" as I_STT
+  () "I장비복구기록" as I_EQR
+}
+component "후속 작업 큐\n(브로커 노드)" as X_MQ <<external>>
+component "앱 푸시 서버" as X_PUSH <<external>>
+component "잠금장치" as X_LK <<external>>
+component "키오스크" as X_KS <<external>>
+component "결제 대행 시스템" as X_PG <<external>>
+component "정산 DB" as X_ST <<external>>
+component "장비 상태 DB" as X_EQ <<external>>
+component "거래 DB" as X_TX <<external>>
+
+FC_APP_p0 -up- I_UAPP
+FC_APP_p0 -up- I_AAPP
+FC_APP_r0 -down-( I_RN
+FC_APP_r1 -down-( I_RV
+FC_APP_r2 -down-( I_UP
+FC_APP_r3 -down-( I_OPC
+FC_APP_r4 -down-( I_OPM
+FC_DEV_p0 -up- I_RDR
+FC_DEV_r0 -down-( I_RT
+BL_RC_r0 -down-( I_LK
+BL_RC_r1 -down-( I_KS
+BL_RC_r2 -down-( I_PUSH
+BL_RC_r3 -down-( I_TXR
+BL_RC_r4 -down-( I_TXN
+BL_RN_p0 -up- I_RN
+BL_RN_r0 -down-( I_LK
+BL_RN_r1 -down-( I_KS
+BL_RN_r2 -down-( I_TXN
+BL_RT_p0 -up- I_RT
+BL_RT_r0 -down-( I_LK
+BL_RT_r1 -down-( I_KS
+BL_RT_r2 -down-( I_MQ
+BL_RT_r3 -down-( I_PUSH
+BL_RT_r4 -down-( I_TXR
+BL_OP_p0 -up- I_OPC
+BL_OP_p1 -up- I_OPM
+BL_OP_r0 -down-( I_LK
+BL_OP_r1 -down-( I_KS
+BL_OP_r2 -down-( I_TXO
+BL_OP_r3 -down-( I_EQR
+BL_RV_p0 -up- I_RV
+BL_RV_p1 -up- I_RVX
+BL_RV_r0 -down-( I_PAY
+BL_RV_r1 -down-( I_PUSH
+BL_RV_r2 -down-( I_TXV
+BL_UP_p0 -up- I_UP
+BL_UP_r0 -down-( I_PAY
+BL_UP_r1 -down-( I_PG
+BL_UP_r2 -down-( I_TXL
+BL_UP_r3 -down-( I_STT
+BL_UP_r4 -down-( I_STP
+BL_PAY_p0 -up- I_PAY
+BL_PAY_r0 -down-( I_PG
+BL_PAY_r1 -down-( I_PUSH
+BL_PAY_r2 -down-( I_STP
+BL_PAY_r3 -down-( I_STT
+GW_MQ_p0 -up- I_MQ
+GW_MQ_r0 -down- X_MQ
+GW_PUSH_p0 -up- I_PUSH
+GW_PUSH_r0 -down- X_PUSH
+GW_LK_p0 -up- I_LK
+GW_LK_r0 -down- X_LK
+GW_KS_p0 -up- I_KS
+GW_KS_r0 -down- X_KS
+GW_PG_p0 -up- I_PG
+GW_PG_r0 -down- X_PG
+DA_ST_p0 -up- I_STT
+DA_ST_p1 -up- I_STP
+DA_ST_r0 -down- X_ST
+DA_EQ_p0 -up- I_EQR
+DA_EQ_r0 -down- X_EQ
+DA_TX_p0 -up- I_TXO
+DA_TX_p1 -up- I_TXV
+DA_TX_p2 -up- I_TXR
+DA_TX_p3 -up- I_TXN
+DA_TX_p4 -up- I_TXL
+DA_TX_r0 -down- X_TX
+EXT_UAPP -down-( I_UAPP
+EXT_AAPP -down-( I_AAPP
+EXT_RDR -down-( I_RDR
+TM -down-> I_RVX
+L3 -[hidden]right- L4
 @enduml

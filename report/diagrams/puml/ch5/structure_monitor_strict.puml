@@ -1,4 +1,114 @@
 @startuml
-!$STRICT = 1
-!include structure_monitor.iuml
+' 장비 감시 노드 Structure View (Strict). 장비상태조회는 부품 3개를 가진 복합 컴포넌트다.
+' 바깥 Port(p점검주기·p조회결과·r장치상태·r장비상태기록·r거치대서비스기록·r알림)가 부품의 Port로 이어진다(Delegation).
+skinparam componentStyle uml2
+skinparam defaultFontName "Malgun Gothic"
+skinparam shadowing false
+skinparam linetype ortho
+skinparam nodesep 25
+skinparam ranksep 60
+skinparam packageStyle rectangle
+skinparam portFontSize 9
+
+component "장비점검Timer" as TM <<timer>>
+
+package "business logic" as L2 {
+  component "장비상태조회" as BL_HC {
+    portin "p점검주기" as BL_HC_T
+    portin "p조회결과" as BL_HC_R
+    portout "r장치상태" as BL_HC_Q
+    portout "r장비상태기록" as BL_HC_D
+    portout "r거치대서비스기록" as BL_HC_S
+    portout "r알림" as BL_HC_N
+    component "주기스케줄러\n(200초에 구간 장치 배치,\n구간 lease)" as SC {
+      portin "p점검주기" as SC_P
+      portout "r장치상태" as SC_Q
+      portout "r장비상태기록" as SC_D
+    }
+    component "고장판정\n(고장 응답 / 연속 3회 무응답,\n서비스 조정·알림 마무리)" as JD {
+      portin "p조회결과" as JD_P
+      portout "r재조회등록" as JD_RQ
+      portout "r장비상태기록" as JD_D
+      portout "r거치대서비스기록" as JD_S
+      portout "r알림" as JD_N
+    }
+    component "재조회큐\n(의심·복구 확인 30초,\n복구 감시 60초)" as RQ {
+      portin "p재조회등록" as RQ_P
+      portout "r장치상태" as RQ_Q
+      portout "r장비상태기록" as RQ_D
+    }
+    () "I재조회등록" as I_RQ
+  }
+  () "I점검주기" as I_HC
+  () "I조회결과" as I_RES
+}
+
+package "system access" as L3 {
+  component "장치상태GW" as GW_DS {
+    portin "p장치상태" as GW_DS_I
+    portout "pDevice «TCP» [*]" as GW_DS_P
+    portin "r조회결과" as GW_DS_C
+  }
+  component "알림GW" as GW_PUSH {
+    portin "p알림" as GW_PUSH_I
+    portout "pPush «HTTPS» [1]" as GW_PUSH_P
+  }
+  () "I장치상태" as I_DS
+  () "I알림발송" as I_PUSH
+}
+
+package "data access" as L4 {
+  component "장비상태데이터관리" as DA_EQ {
+    portin "p장비상태기록" as DA_EQ_I
+    portout "pEqDB «SQL» [1]" as DA_EQ_P
+  }
+  component "거래데이터관리" as DA_TX {
+    portin "p거치대서비스기록" as DA_TX_I
+    portout "pTxDB «SQL» [1]" as DA_TX_P
+  }
+  () "I장비상태기록" as I_EQS
+  () "I거치대서비스기록" as I_TXS
+}
+
+component "인식리더기" as EXT_RDR <<external>>
+component "잠금장치" as EXT_LK <<external>>
+component "키오스크" as EXT_KS <<external>>
+component "거치대카메라" as EXT_CM <<external>>
+component "앱 푸시 서버" as EXT_PUSH <<external>>
+component "장비 상태 DB" as EXT_EQDB <<external>>
+component "거래 DB" as EXT_TXDB <<external>>
+
+TM -down-> I_HC
+BL_HC_T -up- I_HC
+BL_HC_R -up- I_RES
+' Delegation: 바깥 Port ↔ 부품 Port
+BL_HC_T -down- SC_P
+BL_HC_R -down- JD_P
+SC_Q -down- BL_HC_Q
+RQ_Q -down- BL_HC_Q
+SC_D -down- BL_HC_D
+RQ_D -down- BL_HC_D
+JD_D -down- BL_HC_D
+JD_S -down- BL_HC_S
+JD_N -down- BL_HC_N
+RQ_P -up- I_RQ
+JD_RQ -down-( I_RQ
+' 바깥 요구 Port → 제공 인터페이스
+BL_HC_Q -down-( I_DS
+BL_HC_D -down-( I_EQS
+BL_HC_S -down-( I_TXS
+BL_HC_N -down-( I_PUSH
+GW_DS_I -up- I_DS
+GW_DS_C -up-( I_RES
+GW_PUSH_I -up- I_PUSH
+DA_EQ_I -up- I_EQS
+DA_TX_I -up- I_TXS
+GW_DS_P -down- EXT_RDR
+GW_DS_P -down- EXT_LK
+GW_DS_P -down- EXT_KS
+GW_DS_P -down- EXT_CM
+GW_PUSH_P -down- EXT_PUSH
+DA_EQ_P -down- EXT_EQDB
+DA_TX_P -down- EXT_TXDB
+L3 -[hidden]right- L4
 @enduml

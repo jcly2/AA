@@ -37,9 +37,7 @@ node "대여·반납 조 [1] {처리 1대 + 대기 2대}" as PAIR {
 }
 
 node "DB 감시 노드 [3]" as N_DW <<device>> {
-  node "애플리케이션 런타임" as N_DW_EE <<executionEnvironment>> {
-    artifact "DB감시자" as A_DW <<artifact>>
-  }
+  node "DB 고가용성 관리 소프트웨어\n(다수결 감시·자동 승격)" as N_DW_EE <<executionEnvironment>>
 }
 node "거래 DB 원본 서버" as D_TX <<device>> {
   node "DBMS" as D_TX_EE <<executionEnvironment>> {

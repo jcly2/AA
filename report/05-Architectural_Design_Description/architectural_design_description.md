@@ -26,7 +26,7 @@
 - **판정작업전달**: 4장의 판정작업전달은 브로커 노드의 후속 작업 큐다. 대여·반납 노드는 판정작업큐GW로 적재하고, 후속 처리 노드는 판정작업큐FC로 받는다.
 
 ## Structure View
-SW 컴포넌트가 배치되는 노드는 대여·반납, 후속 처리, 장비 감시, 조회, DB 감시 노드다. DB 감시 노드는 DB감시자 하나뿐이고 업무 기능이 없다. 그래서 4장 QA-02 Design Decision으로 갈음하고, 나머지 4개 노드의 구조를 아래에 그린다. 여러 노드에 같은 이름으로 있는 컴포넌트(요금결제, GW, DAC)는 같은 컴포넌트의 복사본이다. 제공 인터페이스도 같다.
+SW 컴포넌트가 배치되는 노드는 대여·반납, 후속 처리, 장비 감시, 조회 노드이며, 이 4개 노드의 구조를 아래에 그린다. DB 감시 노드에는 상용 DB 고가용성 관리 소프트웨어(다수결 감시·자동 승격, 4장 QA-02)만 두고 직접 만드는 컴포넌트가 없으므로 Structure View를 그리지 않는다. 여러 노드에 같은 이름으로 있는 컴포넌트(요금결제, GW, DAC)는 같은 컴포넌트의 복사본이다. 제공 인터페이스도 같다.
 
 **Multiplicity**: 컴포넌트는 노드마다 1개씩 배치하므로, 인스턴스 수는 그 노드 그룹의 대수와 같다. 대여·반납 3, 후속 처리 6, 장비 감시 3, 조회 3이다. 인스턴스끼리는 상태를 나누지 않고 DB의 lease·조건부 갱신으로 일을 나눈다(QA-02·QA-03·QA-04). 그래서 몇 대가 함께 떠 있어도 처리가 둘로 갈라지지 않는다.
 
@@ -41,7 +41,7 @@ SW 컴포넌트가 배치되는 노드는 대여·반납, 후속 처리, 장비 
 
 **그림 5-2. 대여·반납 노드 Structure View (Strict)**
 ![대여·반납 노드 Structure View Strict](../diagrams/puml/png/structure_rental_strict.png)
-범례: 사각형 묶음 = Layer(package), 아이콘이 있는 사각형 = Component(«external» = 노드 밖의 앱·장치·외부 시스템·저장소, «timer» = 주기 신호를 보내는 Timer Actor), 원(ball) = 제공 인터페이스, 반원(socket) = 요구 인터페이스, 경계의 작은 사각형 = Port(«HTTP»·«TCP»·«AMQP»·«HTTPS»·«SQL» = 통신 방식. stereotype이 없는 Port는 노드 안의 메서드 호출), 화살표 = Timer의 주기 신호. 요구 인터페이스는 Port를 거쳐 나가며, 그림에서는 선을 컴포넌트에 바로 이었다.<!-- 원본: `../diagrams/puml/ch5/structure_rental.iuml`(Simplified·Strict 공통 본문), `structure_rental_simple.puml`, `structure_rental_strict.puml`, PNG: `../diagrams/puml/png/structure_rental_*.png` -->
+범례: 사각형 묶음 = Layer(package), 아이콘이 있는 사각형 = Component(«external» = 노드 밖의 앱·장치·외부 시스템·저장소, «timer» = 주기 신호를 보내는 Timer Actor), 원(ball) = 제공 인터페이스, 반원(socket) = 요구 인터페이스, 경계의 작은 사각형 = Port(Strict. p로 시작 = 제공 Port, r로 시작 = 요구 Port, 인터페이스마다 1개. «HTTP»·«TCP»·«AMQP»·«HTTPS»·«SQL» = 노드 밖과의 통신 방식, [n] = 상대 노드·장치 수. stereotype이 없는 Port는 노드 안의 메서드 호출), 화살표 = Timer의 주기 신호.<!-- 원본: Simplified `../diagrams/puml/ch5/structure_rental.iuml`·`structure_rental_simple.puml`, Strict `gen_structure_strict.py`(실행하면 `structure_rental_strict.puml` 생성), PNG: `../diagrams/puml/png/structure_rental_*.png` -->
 
 설계 기법은 다음과 같이 적용했다.
 - **Layer**: 층은 아래로만 호출한다. 앱 요청과 장치 통보는 Front Controller가 받아 업무 컴포넌트를 부른다.
@@ -91,7 +91,7 @@ SW 컴포넌트가 배치되는 노드는 대여·반납, 후속 처리, 장비 
 
 **그림 5-4. 후속 처리 노드 Structure View (Strict)**
 ![후속 처리 노드 Structure View Strict](../diagrams/puml/png/structure_followup_strict.png)
-범례: 그림 5-2와 같다. "후속 작업 큐(브로커 노드)"는 같은 브로커 노드를 받는 쪽(위)과 보내는 쪽(아래)에 나누어 그렸다.<!-- 원본: `../diagrams/puml/ch5/structure_followup.iuml`, `structure_followup_simple.puml`, `structure_followup_strict.puml`, PNG: `../diagrams/puml/png/structure_followup_*.png` -->
+범례: 그림 5-2와 같다. "후속 작업 큐(브로커 노드)"는 같은 브로커 노드를 받는 쪽(위)과 보내는 쪽(아래)에 나누어 그렸다.<!-- 원본: Simplified `../diagrams/puml/ch5/structure_followup.iuml`·`structure_followup_simple.puml`, Strict `gen_structure_strict.py`(→ `structure_followup_strict.puml`), PNG: `../diagrams/puml/png/structure_followup_*.png` -->
 
 설계 기법은 다음과 같이 적용했다.
 - **판정 작업자 풀 (QA-05)**: 판정작업큐FC가 브로커에서 작업을 받는다(Point-to-Point Messaging). 노드당 미리 받는 작업은 150건, 판정 동시 실행은 32건이다. 파손판정은 결과 커밋과 알림 요청을 마친 뒤 처리 완료를 돌려주고, 그때 FC가 ack를 보낸다. 판정재확인은 5초마다 미완료 작업을 재투입 큐에 다시 넣는다(Retry).
@@ -134,7 +134,7 @@ SW 컴포넌트가 배치되는 노드는 대여·반납, 후속 처리, 장비 
 
 **그림 5-6. 장비 감시 노드 Structure View (Strict)**
 ![장비 감시 노드 Structure View Strict](../diagrams/puml/png/structure_monitor_strict.png)
-범례: 그림 5-2와 같다. 큰 컴포넌트 안의 컴포넌트는 장비상태조회의 부품이며, Strict 버전에서는 장비상태조회의 Port(pTimer·pResult·pQuery·pRecord)가 부품과 외부 인터페이스를 잇는다(Delegation). 장치상태GW의 pCallback은 비동기 조회 결과를 I조회결과로 돌려준다.<!-- 원본: `../diagrams/puml/ch5/structure_monitor.iuml`, `structure_monitor_simple.puml`, `structure_monitor_strict.puml`, PNG: `../diagrams/puml/png/structure_monitor_*.png` -->
+범례: 그림 5-2와 같다. 큰 컴포넌트 안의 컴포넌트는 장비상태조회의 부품이며, Strict 버전에서는 장비상태조회의 바깥 Port(p점검주기·p조회결과·r장치상태·r장비상태기록·r거치대서비스기록·r알림)가 같은 이름의 부품 Port와 외부 인터페이스를 잇는다(Delegation). 고장판정은 r재조회등록으로 재조회큐의 I재조회등록을 부른다. 장치상태GW의 r조회결과는 비동기 조회 결과를 I조회결과로 돌려준다.<!-- 원본: Simplified `../diagrams/puml/ch5/structure_monitor.iuml`·`structure_monitor_simple.puml`, Strict `structure_monitor_strict.puml`, PNG: `../diagrams/puml/png/structure_monitor_*.png` -->
 
 설계 기법은 다음과 같이 적용했다.
 - **적응형 조회 (QA-04)**: 주기스케줄러가 200초에 맡은 구간의 장치를 고르게 배치한다(Ping/Echo). 무응답 장치는 재조회큐가 30초 간격으로 2회 다시 조회한다(Manage Sampling Rate, Retry).
@@ -163,7 +163,7 @@ SW 컴포넌트가 배치되는 노드는 대여·반납, 후속 처리, 장비 
 
 **그림 5-8. 조회 노드 Structure View (Strict)**
 ![조회 노드 Structure View Strict](../diagrams/puml/png/structure_query_strict.png)
-범례: 그림 5-2와 같다.<!-- 원본: `../diagrams/puml/ch5/structure_query.iuml`, `structure_query_simple.puml`, `structure_query_strict.puml`, PNG: `../diagrams/puml/png/structure_query_*.png` -->
+범례: 그림 5-2와 같다.<!-- 원본: Simplified `../diagrams/puml/ch5/structure_query.iuml`·`structure_query_simple.puml`, Strict `gen_structure_strict.py`(→ `structure_query_strict.puml`), PNG: `../diagrams/puml/png/structure_query_*.png` -->
 
 설계 기법은 다음과 같이 적용했다.
 - **조회 격리 (QA-01, QA-11)**: 읽기 위주 요청만 받는 노드라 상태가 없고, 거래 DB 대신 조회용 복제본을 읽는다(Maintain Multiple Copies of Data).
@@ -251,7 +251,7 @@ QA-03 DA #1은 다음 위치에 나타난다.
 
 **그림 5-18. Deployment Model**
 ![Deployment Model](../diagrams/draw_io/png/ch5_deployment.png)
-범례: 입체 상자 = Node(«device» = 시스템의 서버, «external device» = 시스템 밖 장치·이용자 단말, «external system» = 외부 시스템, «executionEnvironment» = 노드 안의 실행 환경, [n] = 노드·장치 수, {…} = 사양·역할), «artifact» = 배포 단위(컴포넌트 1개 = 아티팩트 1개. 같은 이름은 같은 컴포넌트의 복사본), 원통 = DB·큐·저장소, 실선 화살표 = 통신 경로(화살표 = Client → Server 방향, 라벨 = 경로 번호·Protocol·Multiplicity(Client 쪽 수 → Server 쪽 수)), 점선 화살표 = 복제·감시. 경로 내용은 아래 표에 있다.<!-- 원본: `../diagrams/tools/gen_ch5_deployment.py`(실행하면 `../diagrams/draw_io/ch5_deployment.drawio` 생성), PNG: `../diagrams/draw_io/png/ch5_deployment.png` -->
+범례: 입체 상자 = Node(«application server» = 애플리케이션 서버, «database server» = DB 서버, «load balancer» = 부하 분산기, «message server» = 메시지 브로커 서버, «storage server» = 영상 저장소, «external device» = 시스템 밖 장치·이용자 단말, «external system» = 외부 시스템, «executionEnvironment» = 노드 안의 실행 환경(SW 플랫폼 / OS), [n] = 노드·장치 수, {…} = 사양·역할), «artifact» = 배포 단위(컴포넌트 1개 = 아티팩트 1개. 같은 이름은 같은 컴포넌트의 복사본), 원통 = DB·큐·저장소, 실선 화살표 = 통신 경로(화살표 = Client → Server 방향, 라벨 = 경로 번호·Protocol·Multiplicity(Client 쪽 수 → Server 쪽 수)), 점선 화살표 = 복제·감시. 경로 내용은 아래 표에 있다.<!-- 원본: `../diagrams/tools/gen_ch5_deployment.py`(실행하면 `../diagrams/draw_io/ch5_deployment.drawio` 생성), PNG: `../diagrams/draw_io/png/ch5_deployment.png` -->
 
 | 경로 | Client → Server | Protocol | Multiplicity | 내용 (피크 양) | 2장 External Interface |
 | --- | --- | --- | --- | --- | --- |
@@ -281,7 +281,12 @@ QA-03 DA #1은 다음 위치에 나타난다.
   - 브로커 [3]: 브로커 클라이언트가 고른다.
   - DB: 노드는 원본에만 쓰고, 승격 뒤 세대 번호를 확인해 새 원본으로 다시 연결한다(QA-02). 조회용 복제본 [2]는 DAC가 연결 풀에서 나누어 읽는다.
 - **장치 쪽 경로**: 응답은 요청을 보낸 노드로 돌아온다(QA-01 메시지 경로 분리). 장치마다 고정된 서버가 없어 부하 분산기가 필요 없다.
-- **실행 환경과 Protocol**: HTTP 요청을 받는 대여·반납·조회 노드의 실행 환경은 웹 애플리케이션 서버다. 대여·반납 노드는 리더기의 TCP 연결도 받는다. 후속 처리·장비 감시 노드는 받는 HTTP 요청이 없고(브로커·DB·장치로 먼저 연결), 실행 환경은 애플리케이션 런타임이다.
+- **실행 환경과 Protocol**: 실행 환경은 그 노드가 받는 Protocol에 맞춘 SW 플랫폼이다.
+  - 대여·반납·조회 노드: HTTP 요청을 받으므로 JRE 17 위의 Tomcat 10을 둔다. 대여·반납 노드는 리더기의 상시 TCP 연결도 받으므로 Netty를 함께 둔다.
+  - 후속 처리·장비 감시 노드: 받는 요청이 없고 브로커·DB·장치로 먼저 연결하므로 JRE 17만 둔다.
+  - DB 서버 4종: PostgreSQL 16. 4장의 부분 고유 제약·부분 인덱스와 "동기 대기 1대 이상 기록 후 커밋"(RPO 0)을 그대로 쓴다.
+  - 부하 분산기: HAProxy(L4/L7)와 keepalived(VRRP 가상 IP)로 Active-Standby를 구성한다.
+  - 브로커 노드는 AMQP 메시지 브로커(3중 복제 큐), 영상 저장소는 S3 호환 객체 저장소, DB 감시 노드는 상용 DB 고가용성 관리 소프트웨어다. 모든 노드의 OS는 Linux다.
 - **Gateway Port와의 일관성**: 각 경로의 Protocol은 Structure View에서 그 경로를 쓰는 Port의 stereotype과 같다. 예를 들어 C6은 잠금장치GW의 pLock «TCP», C11은 판정작업큐GW·FC의 pQueue «AMQP»다.
 
 ## Deployment Specification
@@ -297,7 +302,7 @@ QA-03 DA #1은 다음 위치에 나타난다.
 | 장비 감시 노드 [3] | 장치 상태 조회(UC-03)를 처리한다. 응답 대기가 많은 조회를 반납 노드와 나눈다(QA-01).<br>· 필요 용량은 적응형 조회 주기(200초)에서 약 20 core로 2대분이고, 예비 1대를 더해 3대가 모두 처리한다.<br>· 대여소 해시 구간을 lease로 나누어 맡고, 1대가 멈추면 남은 노드가 lease 만료(10초) 뒤 그 구간을 넘겨받는다(QA-04) | 장비상태조회 |
 | 조회 노드 [3] | 대여소 조회, 관제 현황, 이력 조회를 처리한다. 조회용 복제본을 읽어 거래 DB에 부하를 주지 않는다(QA-01, QA-11).<br>· 필요 용량은 약 15 core로 2대분이고, 예비 1대를 더해 3대가 모두 처리한다.<br>· 상태가 없어 1대가 멈추면 부하 분산기가 경로에서 빼기만 하면 된다 | 대여소조회<br>관제현황조회<br>이력조회 |
 | 브로커 노드 [3] | 후속 작업 큐(일반 큐, 재투입 큐)를 3대에 복제해 두고, 2대 이상 기록되면 적재를 확인한다. 1대가 멈춰도 메시지를 잃지 않고 전달을 이어간다. 2대 이상이 멈추면 자동 재시작으로 60초 안에 복구하고, 그동안의 작업은 판정재확인이 재투입한다(QA-05) | 없음 |
-| DB 감시 노드 [3] | 거래·정산 DB 원본을 1초마다 확인하고 원본에 10초 lease를 준다. 2대 이상이 3회 연속 응답 없음을 확인하면 lease 만료 뒤 로그가 가장 앞선 대기 DB를 승격한다(Voting, QA-02). 업무 기능은 없다 | 없음 |
+| DB 감시 노드 [3] | 상용 DB 고가용성 관리 소프트웨어를 3대에 둔다. 거래·정산 DB 원본을 1초마다 확인하고 원본에 10초 lease를 준다. 2대 이상이 3회 연속 응답 없음을 확인하면 lease 만료 뒤 로그가 가장 앞선 대기 DB를 승격한다(Voting, QA-02). 3대 중 1대가 멈춰도 남은 2대로 다수결을 유지한다. 업무 기능이 없고 직접 만드는 컴포넌트가 없다 | 없음 |
 | 거래 DB 서버 [3] | [대여 정보](반납 확정까지), [자전거 상태], [대여소 현황], [예약 정보], [판정 작업] 등을 둔다.<br>· 원본 1대: 모든 쓰기를 받는다(피크 초당 약 560건).<br>· 동기 대기 2대(다른 랙): 1대 이상이 커밋 로그를 영구 기록해야 커밋된다(RPO 0). 원본이 멈추면 1대가 승격된다(QA-02) | 없음 |
 | 조회용 복제본 서버 [2] | 거래 DB의 비동기 복제본(지연 목표 1초). 2대가 읽기(초당 약 3,000건)를 나누어 받고, 1대가 멈춰도 조회를 계속한다(QA-01, QA-11) | 없음 |
 | 정산 DB 서버 [3] | [정산], [결제 기록], [취소 기록], [미결제 요금], [결제 토큰]을 둔다. 원본 1대와 동기 대기 2대로 거래 DB와 같은 규칙이다. 먼저 기록한 "승인 요청"을 잃지 않아 이중 청구가 없다(QA-03) | 없음 |

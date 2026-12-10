@@ -3,6 +3,7 @@
 사용: python gen_ch5_deployment.py   → ../draw_io/ch5_deployment.drawio
 노드 위치는 40 격자로 직접 정한다(자동 배치는 연결이 많아 읽기 어렵다).
 연결선 라벨은 Comm. Path 번호와 Protocol·Multiplicity만 두고, 내용은 5장 본문의 Comm. Path 표에 적는다.
+애플리케이션 노드에서 아래 줄(DB·브로커·저장소)로 가는 선은 선마다 자기 높이(lane)를 주어 라벨이 겹치지 않게 한다.
 """
 import html
 import os
@@ -15,6 +16,7 @@ CUBE = ('shape=cube;size=10;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;containe
         'recursiveResize=0;strokeColor=#181818;' + FONT)
 
 cells = []
+GEO = {}  # 맨 위 수준 노드의 (x, y, w, h). lane 선의 꺾이는 점 계산에 쓴다
 
 
 def esc(s):
@@ -27,6 +29,8 @@ def vertex(cid, value, style, x, y, w, h, parent='1'):
 
 
 def node(cid, stereo, name, x, y, w, h, parent='1', filled=False):
+    if parent == '1':
+        GEO[cid] = (x, y, w, h)
     val = '<i>«%s»</i><br>%s' % (esc(stereo), esc(name))
     st = CUBE + ('fillColor=#F1F1F1;' if filled else
                  'fillColor=none;verticalAlign=top;align=left;spacingLeft=6;spacingTop=4;fontStyle=1;')
@@ -49,15 +53,15 @@ def app_node(cid, name, ee, arts, x, y, w):
     """애플리케이션 노드: 실행 환경 안에 아티팩트를 2열로 둔다."""
     rows = (len(arts) + 1) // 2
     ee_w, ee_h = w - 40, 60 + rows * 60
-    node(cid, 'device', name, x, y, w, ee_h + 80)
+    node(cid, 'application server', name, x, y, w, ee_h + 80)
     node(cid + '_ee', 'executionEnvironment', ee, 20, 60, ee_w, ee_h, parent=cid)
     aw = (ee_w - 60) // 2
     for k, a in enumerate(arts):
         artifact('%s_a%d' % (cid, k), a, 20 + (k % 2) * (aw + 20), 60 + (k // 2) * 60, aw, cid + '_ee')
 
 
-def store_node(cid, name, ee, db, x, y, w):
-    node(cid, 'device', name, x, y, w, 200)
+def store_node(cid, stereo, name, ee, db, x, y, w):
+    node(cid, stereo, name, x, y, w, 200)
     node(cid + '_ee', 'executionEnvironment', ee, 20, 60, w - 40, 120, parent=cid)
     database(cid + '_db', db, 40, 50, w - 120, 60, cid + '_ee')
 
@@ -79,6 +83,20 @@ def edge(src, dst, label, dashed=False, exit_=None, entry=None, pts=None):
                     if pts else ''))
 
 
+def lane_edges(specs, top, step=40):
+    """아래쪽(exitY=1)에서 위쪽(entryY=0)으로 가는 선들에 lane 높이를 하나씩 준다.
+    가로로 짧은 선을 위쪽 lane에 둬 교차를 줄인다."""
+    rows = []
+    for src, dst, label, ex, en in specs:
+        sx = GEO[src][0] + float(ex) * GEO[src][2]
+        tx = GEO[dst][0] + float(en) * GEO[dst][2]
+        rows.append((abs(sx - tx), sx, tx, src, dst, label, ex, en))
+    rows.sort(key=lambda r: r[0])
+    for k, (_, sx, tx, src, dst, label, ex, en) in enumerate(rows):
+        y = top + k * step
+        edge(src, dst, label, exit_=(ex, '1'), entry=(en, '0'), pts=[(sx, y), (tx, y)])
+
+
 # ---- 외부 장치·시스템
 node('UAPP', 'external device', '이용자 단말 [*]\n{이용자 앱, 동시 접속 최대 10만}'.replace('\n', ' '), 0, 0, 320, 80,
      filled=True)
@@ -90,38 +108,42 @@ node('PG', 'external system', '결제 대행 시스템 [1]', 2560, 0, 320, 80, f
 node('PUSH', 'external system', '앱 푸시 서버 [1]', 2560, 160, 320, 80, filled=True)
 
 # ---- 부하 분산기
-node('LB', 'device', '부하 분산기 [2] {Active-Standby, 가상 IP}', 160, 160, 560, 140)
-node('LB_ee', 'executionEnvironment', 'L4/L7 부하 분산 소프트웨어', 20, 60, 520, 60, parent='LB')
+node('LB', 'load balancer', '부하 분산기 [2] {Active-Standby, 가상 IP}', 160, 160, 560, 140)
+node('LB_ee', 'executionEnvironment', 'HAProxy(L4/L7) · keepalived(VRRP) / Linux', 20, 60, 520, 60, parent='LB')
 
 # ---- 애플리케이션 노드
-app_node('QR', '조회 노드 [3] {16 vCPU, 2대 + 예비 1대}', '웹 애플리케이션 서버 (HTTP 수신)',
+app_node('QR', '조회 노드 [3] {16 vCPU, 2대 + 예비 1대}', 'JRE 17 · Tomcat 10(«HTTP») / Linux',
          ['조회요청FC', '대여소조회', '관제현황조회', '이력조회', '현황조회', '장비상태데이터관리', '정산데이터관리'],
          0, 400, 520)
-app_node('TX', '대여·반납 노드 [3] {16 vCPU, 1대 + 예비 2대, 모두 처리}', '웹 애플리케이션 서버 (HTTP·TCP 수신)',
+app_node('TX', '대여·반납 노드 [3] {16 vCPU, 1대 + 예비 2대, 모두 처리}', 'JRE 17 · Tomcat 10(«HTTP») · Netty(«TCP») / Linux',
          ['앱요청FC', '장치통보FC', '반납처리', '대여처리', '예약처리', '이용자결제관리', '요금결제', '운영조치처리',
           '복구스캐너', '잠금장치GW', '키오스크GW', '결제GW', '알림GW', '판정작업큐GW',
           '거래데이터관리', '정산데이터관리', '장비상태데이터관리'],
          600, 400, 560)
-app_node('AF', '후속 처리 노드 [6] {16 vCPU, 5대 + 예비 1대, 모두 처리}', '애플리케이션 런타임',
+app_node('AF', '후속 처리 노드 [6] {16 vCPU, 5대 + 예비 1대, 모두 처리}', 'JRE 17 / Linux',
          ['판정작업큐FC', '파손판정', '판정재확인', '정산결제', '요금결제', '재배치추천', '카메라GW', '키오스크GW',
           '판정작업큐GW', '결제GW', '알림GW', '거래데이터관리', '정산데이터관리', '영상저장관리', '현황조회',
           '장비상태데이터관리'],
          1240, 400, 560)
-app_node('MON', '장비 감시 노드 [3] {16 vCPU, 2대 + 예비 1대, 구간 lease}', '애플리케이션 런타임',
+app_node('MON', '장비 감시 노드 [3] {16 vCPU, 2대 + 예비 1대, 구간 lease}', 'JRE 17 / Linux',
          ['장비상태조회', '장치상태GW', '알림GW', '장비상태데이터관리', '거래데이터관리'],
          1880, 400, 560)
 
-# ---- 저장소·브로커·감시 (아래 줄)
-Y = 1200
-store_node('RP', '조회용 복제본 서버 [2] {비동기 복제}', 'DBMS', '거래 DB 복제본', 0, Y, 400)
-store_node('TDB', '거래 DB 서버 [3] {원본 1, 동기 대기 2}', 'DBMS', '거래 DB', 480, Y, 400)
-store_node('MQ', '브로커 노드 [3] {3대 중 2대 기록}', '메시지 브로커', '후속 작업 큐 (일반·재투입)', 960, Y, 400)
-store_node('SDB', '정산 DB 서버 [3] {원본 1, 동기 대기 2}', 'DBMS', '정산 DB', 1440, Y, 400)
-store_node('IMG', '영상 저장소 [1식] {3중 복제, 약 130TB}', '저장소 소프트웨어', '반납 영상 (30일)', 1920, Y, 400)
-store_node('EDB', '장비 상태 DB 서버 [2] {원본 1, 비동기 대기 1}', 'DBMS', '장비 상태 DB', 2400, Y, 480)
-node('DW', 'device', 'DB 감시 노드 [3] {다수결}', 960, 1520, 400, 200)
-node('DW_ee', 'executionEnvironment', '애플리케이션 런타임', 20, 60, 360, 120, parent='DW')
-artifact('DW_a0', 'DB감시자', 100, 60, 160, 'DW_ee')
+# ---- 저장소·브로커·감시 (아래 줄). 위 노드와의 사이에 lane 15개를 둔다
+Y = 1760
+DBMS = 'PostgreSQL 16 / Linux'
+store_node('RP', 'database server', '조회용 복제본 서버 [2] {비동기 복제}', DBMS, '거래 DB 복제본', 0, Y, 400)
+store_node('TDB', 'database server', '거래 DB 서버 [3] {원본 1, 동기 대기 2}', DBMS, '거래 DB', 480, Y, 400)
+store_node('MQ', 'message server', '브로커 노드 [3] {3대 중 2대 기록}', 'AMQP 메시지 브로커(3중 복제 큐) / Linux',
+           '후속 작업 큐 (일반·재투입)', 960, Y, 400)
+store_node('SDB', 'database server', '정산 DB 서버 [3] {원본 1, 동기 대기 2}', DBMS, '정산 DB', 1440, Y, 400)
+store_node('IMG', 'storage server', '영상 저장소 [1식] {3중 복제, 약 130TB}', 'S3 호환 객체 저장소 / Linux',
+           '반납 영상 (30일)', 1920, Y, 400)
+store_node('EDB', 'database server', '장비 상태 DB 서버 [2] {원본 1, 비동기 대기 1}', DBMS, '장비 상태 DB', 2400, Y, 480)
+# DB 감시 노드: 상용 DB 고가용성 관리 소프트웨어만 두므로 아티팩트가 없다(Structure View 대상 아님)
+node('DW', 'application server', 'DB 감시 노드 [3] {다수결}', 960, Y + 320, 400, 160)
+node('DW_ee', 'executionEnvironment', 'DB 고가용성 관리 소프트웨어 (다수결 감시·자동 승격) / Linux',
+     20, 60, 360, 80, parent='DW')
 
 # ---- Comm. Path (번호는 본문 표와 같다)
 edge('UAPP', 'LB', 'C1 «HTTPS» * → 1', exit_=('0.5', '1'), entry=('0.2', '0'))
@@ -137,21 +159,23 @@ edge('AF', 'PG', 'C9 «HTTPS» 6 → 1', exit_=('0.9', '0'), entry=('0.4', '1'),
 edge('TX', 'PUSH', 'C10 «HTTPS» 3 → 1', exit_=('0.99', '0'), entry=('0.3', '1'), pts=[(1154, 360), (2656, 360)])
 edge('AF', 'PUSH', 'C10 «HTTPS» 6 → 1', exit_=('0.95', '0'), entry=('0.55', '1'), pts=[(1772, 360), (2736, 360)])
 edge('MON', 'PUSH', 'C10 «HTTPS» 3 → 1', exit_=('0.9', '0'), entry=('0.8', '1'), pts=[(2384, 360), (2816, 360)])
-edge('TX', 'MQ', 'C11 «AMQP» 3 → 3', exit_=('0.8', '1'), entry=('0.2', '0'))
-edge('AF', 'MQ', 'C11 «AMQP» 6 → 3', exit_=('0.1', '1'), entry=('0.8', '0'))
-edge('TX', 'TDB', 'C12 «SQL» 3 → 1', exit_=('0.2', '1'), entry=('0.5', '0'))
-edge('AF', 'TDB', 'C12 «SQL» 6 → 1', exit_=('0.3', '1'), entry=('0.8', '0'))
-edge('MON', 'TDB', 'C12 «SQL» 3 → 1', exit_=('0.1', '1'), entry=('0.75', '0'), pts=[(1936, 1160), (780, 1160)])
-edge('TX', 'SDB', 'C13 «SQL» 3 → 1', exit_=('0.6', '1'), entry=('0.2', '0'))
-edge('AF', 'SDB', 'C13 «SQL» 6 → 1', exit_=('0.5', '1'), entry=('0.5', '0'))
-edge('QR', 'SDB', 'C13 «SQL» 3 → 1', exit_=('0.9', '1'), entry=('0.1', '0'), pts=[(468, 1100), (1480, 1100)])
-edge('TX', 'EDB', 'C14 «SQL» 3 → 1', exit_=('0.4', '1'), entry=('0.1', '0'))
-edge('AF', 'EDB', 'C14 «SQL» 6 → 1', exit_=('0.9', '1'), entry=('0.3', '0'))
-edge('MON', 'EDB', 'C14 «SQL» 3 → 1', exit_=('0.8', '1'), entry=('0.6', '0'))
-edge('QR', 'EDB', 'C14 «SQL» 3 → 1', exit_=('0.7', '1'), entry=('0.9', '0'), pts=[(364, 1120), (2832, 1120)])
-edge('QR', 'RP', 'C15 «SQL» 3 → 2', exit_=('0.3', '1'), entry=('0.5', '0'))
-edge('AF', 'RP', 'C15 «SQL» 6 → 2', exit_=('0.2', '1'), entry=('0.8', '0'))
-edge('AF', 'IMG', 'C16 «HTTPS» 6 → 1', exit_=('0.7', '1'), entry=('0.5', '0'))
+lane_edges([
+    ('TX', 'MQ', 'C11 «AMQP» 3 → 3', '0.8', '0.2'),
+    ('AF', 'MQ', 'C11 «AMQP» 6 → 3', '0.1', '0.8'),
+    ('TX', 'TDB', 'C12 «SQL» 3 → 1', '0.2', '0.5'),
+    ('AF', 'TDB', 'C12 «SQL» 6 → 1', '0.3', '0.8'),
+    ('MON', 'TDB', 'C12 «SQL» 3 → 1', '0.1', '0.75'),
+    ('TX', 'SDB', 'C13 «SQL» 3 → 1', '0.6', '0.2'),
+    ('AF', 'SDB', 'C13 «SQL» 6 → 1', '0.5', '0.5'),
+    ('QR', 'SDB', 'C13 «SQL» 3 → 1', '0.9', '0.1'),
+    ('TX', 'EDB', 'C14 «SQL» 3 → 1', '0.4', '0.1'),
+    ('AF', 'EDB', 'C14 «SQL» 6 → 1', '0.9', '0.3'),
+    ('MON', 'EDB', 'C14 «SQL» 3 → 1', '0.8', '0.6'),
+    ('QR', 'EDB', 'C14 «SQL» 3 → 1', '0.7', '0.9'),
+    ('QR', 'RP', 'C15 «SQL» 3 → 2', '0.3', '0.5'),
+    ('AF', 'RP', 'C15 «SQL» 6 → 2', '0.2', '0.8'),
+    ('AF', 'IMG', 'C16 «HTTPS» 6 → 1', '0.7', '0.5'),
+], top=1120)
 edge('TDB', 'RP', 'C17 비동기 복제', dashed=True, exit_=('0', '0.6'), entry=('1', '0.6'))
 edge('DW', 'TDB', 'C18 «TCP» 3 → 3', dashed=True, exit_=('0', '0.5'), entry=('0.5', '1'))
 edge('DW', 'SDB', 'C18 «TCP» 3 → 3', dashed=True, exit_=('1', '0.5'), entry=('0.5', '1'))
