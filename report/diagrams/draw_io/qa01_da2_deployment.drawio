@@ -66,13 +66,13 @@
         <mxCell id="A_Q__icon" value="" style="shape=note;size=5;html=1;fillColor=#F1F1F1;strokeColor=#181818;" vertex="1" parent="A_Q">
           <mxGeometry x="142" y="5" width="12" height="14" as="geometry" />
         </mxCell>
-        <mxCell id="A_OD" value="&lt;i&gt;«artifact»&lt;/i&gt;&lt;br&gt;원본데이터관리" style="html=1;whiteSpace=wrap;rounded=1;arcSize=6;absoluteArcSize=1;fillColor=#F1F1F1;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="N_EE">
+        <mxCell id="A_OD" value="&lt;i&gt;«artifact»&lt;/i&gt;&lt;br&gt;원본DAC" style="html=1;whiteSpace=wrap;rounded=1;arcSize=6;absoluteArcSize=1;fillColor=#F1F1F1;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="N_EE">
           <mxGeometry x="12" y="222" width="160" height="40" as="geometry" />
         </mxCell>
         <mxCell id="A_OD__icon" value="" style="shape=note;size=5;html=1;fillColor=#F1F1F1;strokeColor=#181818;" vertex="1" parent="A_OD">
           <mxGeometry x="142" y="5" width="12" height="14" as="geometry" />
         </mxCell>
-        <mxCell id="A_VD" value="&lt;i&gt;«artifact»&lt;/i&gt;&lt;br&gt;영상저장관리" style="html=1;whiteSpace=wrap;rounded=1;arcSize=6;absoluteArcSize=1;fillColor=#F1F1F1;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="N_EE">
+        <mxCell id="A_VD" value="&lt;i&gt;«artifact»&lt;/i&gt;&lt;br&gt;반납영상DAC" style="html=1;whiteSpace=wrap;rounded=1;arcSize=6;absoluteArcSize=1;fillColor=#F1F1F1;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="N_EE">
           <mxGeometry x="12" y="286" width="160" height="40" as="geometry" />
         </mxCell>
         <mxCell id="A_VD__icon" value="" style="shape=note;size=5;html=1;fillColor=#F1F1F1;strokeColor=#181818;" vertex="1" parent="A_VD">

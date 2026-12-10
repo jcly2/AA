@@ -20,8 +20,8 @@ node "대여·반납 조 [1] {처리 1대 + 대기 2대}" as PAIR {
       artifact "대여처리" as A_RN <<artifact>>
       artifact "예약처리" as A_RV <<artifact>>
       artifact "상태복제" as A_CP <<artifact>>
-      artifact "거래데이터관리" as A_TD <<artifact>>
-      artifact "정산데이터관리" as A_SD <<artifact>>
+      artifact "거래DAC" as A_TD <<artifact>>
+      artifact "정산DAC" as A_SD <<artifact>>
     }
   }
   node "대기 노드 [2] {16 vCPU}" as N_S <<device>> {
@@ -30,8 +30,8 @@ node "대여·반납 조 [1] {처리 1대 + 대기 2대}" as PAIR {
       artifact "대여처리" as S_RN <<artifact>>
       artifact "예약처리" as S_RV <<artifact>>
       artifact "상태복제" as S_CP <<artifact>>
-      artifact "거래데이터관리" as S_TD <<artifact>>
-      artifact "정산데이터관리" as S_SD <<artifact>>
+      artifact "거래DAC" as S_TD <<artifact>>
+      artifact "정산DAC" as S_SD <<artifact>>
     }
   }
 }

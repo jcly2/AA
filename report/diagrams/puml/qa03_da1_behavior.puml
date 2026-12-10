@@ -16,7 +16,7 @@ hide footbox
 participant ":결제처리Timer" as TM
 participant ":정산결제\n(노드 1)" as S1
 participant ":정산결제\n(노드 2)" as S2
-participant ":정산데이터관리\n(각 노드)" as SDB
+participant ":정산DAC\n(각 노드)" as SDB
 participant ":결제대행시스템" as PG
 TM -> S1 : 주기 도래
 S1 -> SDB : 대상 100건 가져감(소유 S1, lease 30초)

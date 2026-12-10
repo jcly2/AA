@@ -12,9 +12,9 @@ box ":장비 감시 노드" #F7F7F7
   participant "sc: 장비상태조회\n/주기스케줄러" as SC
   participant "rq: 장비상태조회\n/재조회큐" as RQ
   participant "jd: 장비상태조회\n/판정" as JD
-  participant "dg: 조회송신" as DG
-  participant "ed: 장비상태데이터관리" as ED
-  participant "td: 거래데이터관리" as TD
+  participant "dg: 상태조회GW" as DG
+  participant "ed: 장비상태DAC" as ED
+  participant "td: 거래DAC" as TD
   participant "ng: 알림GW" as NG
 end box
 participant ":대여소장치\n(리더기·잠금장치·\n카메라·키오스크)" as DEV <<external>>
@@ -31,7 +31,8 @@ loop 장치목록의 장치마다 (200초에 고르게 배치, 비동기)
   DG -> DEV : 상태 조회(장치 ID)
   alt 2초 안에 응답
     DEV --> DG : 상태 응답(기능별 상태, 자가 진단 결과)
-    DG ->> JD : 상태응답통보(장치ID, 상태응답, 응답시각)
+    DG -->> SC : 조회결과(상태응답, 응답시각)
+    SC ->> JD : 상태응답통보(장치ID, 상태응답, 응답시각)
     JD -> ED : 점검결과기록(장치ID, 결과, 점검시각)
     ED --> JD : 장치판정입력(이전 상태, 연속 정상·무응답 횟수)
     alt A1: 고장 기능이 포함된 응답
@@ -49,13 +50,14 @@ loop 장치목록의 장치마다 (200초에 고르게 배치, 비동기)
       end
     end
   else E1: 응답 없음
-    DG ->> JD : 시간초과통보(장치ID, 조회시각)
+    DG -->> SC : 조회결과(시간 초과)
+    SC ->> JD : 시간초과통보(장치ID, 조회시각)
     JD -> ED : 점검결과기록(장치ID, "무응답", 점검시각)
     ED --> JD : 장치판정입력(연속 무응답 횟수)
     alt 연속 무응답 1~2회 ("의심")
       JD ->> RQ : 재조회등록(장치ID, 30초, 2)
       RQ ->> DG : 상태조회(장치ID, 장치종류, 2초)
-      note right of RQ : 30초 뒤 다시 조회(Manage Sampling Rate).\n결과는 같은 상태응답통보·시간초과통보로 온다
+      note right of RQ : 30초 뒤 다시 조회(Manage Sampling Rate).\n결과는 rq가 받아 같은 상태응답통보·시간초과통보로 jd에 넘긴다
     else 연속 무응답 3회
       JD -> JD : 판정 "통신 단절"
     end

@@ -13,7 +13,7 @@ hide footbox
 
 participant ":인식리더기" as RD
 participant ":반납처리\n(대여·반납 그룹)" as RT
-participant ":거래데이터관리\n(대여·반납 그룹)" as TDB
+participant ":거래DAC\n(대여·반납 그룹)" as TDB
 participant ":잠금장치" as LK
 participant ":키오스크" as KS
 participant ":판정작업전달\n(QA-05에서 결정)" as MQ

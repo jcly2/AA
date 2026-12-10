@@ -10,9 +10,9 @@ title sd UC-05 요금 정산·결제 후속 처리 (기본 흐름, A1~A5, E1~E4)
 participant ":결제처리Timer" as TM <<timer>>
 box ":후속 처리 노드" #F7F7F7
   participant "st: 정산결제" as ST
-  participant "rp: 현황조회" as RP
-  participant "sd: 정산데이터관리" as SD
-  participant "td: 거래데이터관리" as TD
+  participant "rp: 거래복제본DAC" as RP
+  participant "sd: 정산DAC" as SD
+  participant "td: 거래DAC" as TD
   participant "py: 요금결제" as PY
   participant "pg: 결제GW" as PGW
   participant "ng: 알림GW" as NG

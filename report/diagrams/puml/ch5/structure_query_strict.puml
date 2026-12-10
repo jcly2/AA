@@ -11,14 +11,15 @@ skinparam portFontSize 9
 component "이용자 앱" as EXT_UAPP <<external>>
 component "관리자 앱" as EXT_AAPP <<external>>
 package "presentation" as L1 {
-  component "조회요청FC" as FC_Q {
+  component "현황이력조회FC" as FC_Q {
     portin "pApp «HTTP»" as FC_Q_p0
     portout "r대여소조회" as FC_Q_r0
     portout "r관제현황" as FC_Q_r1
     portout "r이력조회" as FC_Q_r2
   }
-  () "I이용자앱조회" as I_UQ
-  () "I관리자앱조회" as I_AQ
+  () "I대여소조회요청" as I_UQ
+  () "I관제현황조회요청" as I_AQ
+  () "I이력조회요청" as I_HR
 }
 package "business logic" as L2 {
   component "대여소조회" as BL_SQ {
@@ -41,16 +42,16 @@ package "business logic" as L2 {
   () "I이력조회" as I_HQ
 }
 package "data access" as L4 {
-  component "현황조회" as DA_RP {
+  component "거래복제본DAC" as DA_RP {
     portin "p현황조회" as DA_RP_p0
     portin "p이력읽기" as DA_RP_p1
     portout "pReplica «SQL» [2]" as DA_RP_r0
   }
-  component "장비상태데이터관리" as DA_EQ {
+  component "장비상태DAC" as DA_EQ {
     portin "p장비현황읽기" as DA_EQ_p0
     portout "pEqDB «SQL» [1]" as DA_EQ_r0
   }
-  component "정산데이터관리" as DA_ST {
+  component "정산DAC" as DA_ST {
     portin "p결제이력읽기" as DA_ST_p0
     portout "pStDB «SQL» [1]" as DA_ST_r0
   }
@@ -65,6 +66,7 @@ component "정산 DB" as X_ST <<external>>
 
 FC_Q_p0 -up- I_UQ
 FC_Q_p0 -up- I_AQ
+FC_Q_p0 -up- I_HR
 FC_Q_r0 -down-( I_SQ
 FC_Q_r1 -down-( I_CQ
 FC_Q_r2 -down-( I_HQ
@@ -85,5 +87,7 @@ DA_EQ_r0 -down- X_EQ
 DA_ST_p0 -up- I_STH
 DA_ST_r0 -down- X_ST
 EXT_UAPP -down-( I_UQ
+EXT_UAPP -down-( I_HR
 EXT_AAPP -down-( I_AQ
+EXT_AAPP -down-( I_HR
 @enduml

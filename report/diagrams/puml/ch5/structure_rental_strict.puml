@@ -13,21 +13,24 @@ component "관리자 앱" as EXT_AAPP <<external>>
 component "인식리더기" as EXT_RDR <<external>>
 component "예약만료Timer" as TM <<timer>>
 package "presentation" as L1 {
-  component "앱요청FC" as FC_APP {
-    portin "pApp «HTTP»" as FC_APP_p0
-    portout "r대여요청" as FC_APP_r0
-    portout "r예약요청" as FC_APP_r1
-    portout "r이용자결제" as FC_APP_r2
-    portout "r관제조치" as FC_APP_r3
-    portout "r정비조치" as FC_APP_r4
+  component "대여예약FC" as FC_RNV {
+    portin "pUserApp «HTTP»" as FC_RNV_p0
+    portout "r대여요청" as FC_RNV_r0
+    portout "r예약요청" as FC_RNV_r1
+    portout "r이용자결제" as FC_RNV_r2
   }
-  component "장치통보FC" as FC_DEV {
+  component "운영조치FC" as FC_OPS {
+    portin "pAdminApp «HTTP»" as FC_OPS_p0
+    portout "r관제조치" as FC_OPS_r0
+    portout "r정비조치" as FC_OPS_r1
+  }
+  component "반납통보FC" as FC_DEV {
     portin "pReader «TCP»" as FC_DEV_p0
     portout "r반납통보" as FC_DEV_r0
   }
-  () "I이용자앱요청" as I_UAPP
-  () "I관리자앱조치" as I_AAPP
-  () "I리더기통보" as I_RDR
+  () "I대여예약결제요청" as I_UAPP
+  () "I운영조치요청" as I_AAPP
+  () "I태그인식통보" as I_RDR
 }
 package "business logic" as L2 {
   component "복구스캐너" as BL_RC {
@@ -51,13 +54,16 @@ package "business logic" as L2 {
     portout "r알림" as BL_RT_r3
     portout "r반납기록" as BL_RT_r4
   }
-  component "운영조치처리" as BL_OP {
-    portin "p관제조치" as BL_OP_p0
-    portin "p정비조치" as BL_OP_p1
-    portout "r잠금" as BL_OP_r0
-    portout "r표시" as BL_OP_r1
-    portout "r운영조치기록" as BL_OP_r2
-    portout "r장비복구기록" as BL_OP_r3
+  component "관제조치처리" as BL_OC {
+    portin "p관제조치" as BL_OC_p0
+    portout "r잠금" as BL_OC_r0
+    portout "r표시" as BL_OC_r1
+    portout "r운영조치기록" as BL_OC_r2
+    portout "r장비복구기록" as BL_OC_r3
+  }
+  component "정비완료처리" as BL_OM {
+    portin "p정비조치" as BL_OM_p0
+    portout "r운영조치기록" as BL_OM_r0
   }
   component "예약처리" as BL_RV {
     portin "p예약요청" as BL_RV_p0
@@ -118,16 +124,16 @@ package "system access" as L3 {
   () "I알림발송" as I_PUSH
 }
 package "data access" as L4 {
-  component "정산데이터관리" as DA_ST {
+  component "정산DAC" as DA_ST {
     portin "p결제토큰" as DA_ST_p0
     portin "p결제기록" as DA_ST_p1
     portout "pStDB «SQL» [1]" as DA_ST_r0
   }
-  component "장비상태데이터관리" as DA_EQ {
+  component "장비상태DAC" as DA_EQ {
     portin "p장비복구기록" as DA_EQ_p0
     portout "pEqDB «SQL» [1]" as DA_EQ_r0
   }
-  component "거래데이터관리" as DA_TX {
+  component "거래DAC" as DA_TX {
     portin "p운영조치기록" as DA_TX_p0
     portin "p예약기록" as DA_TX_p1
     portin "p반납기록" as DA_TX_p2
@@ -153,13 +159,13 @@ component "정산 DB" as X_ST <<external>>
 component "장비 상태 DB" as X_EQ <<external>>
 component "거래 DB" as X_TX <<external>>
 
-FC_APP_p0 -up- I_UAPP
-FC_APP_p0 -up- I_AAPP
-FC_APP_r0 -down-( I_RN
-FC_APP_r1 -down-( I_RV
-FC_APP_r2 -down-( I_UP
-FC_APP_r3 -down-( I_OPC
-FC_APP_r4 -down-( I_OPM
+FC_RNV_p0 -up- I_UAPP
+FC_RNV_r0 -down-( I_RN
+FC_RNV_r1 -down-( I_RV
+FC_RNV_r2 -down-( I_UP
+FC_OPS_p0 -up- I_AAPP
+FC_OPS_r0 -down-( I_OPC
+FC_OPS_r1 -down-( I_OPM
 FC_DEV_p0 -up- I_RDR
 FC_DEV_r0 -down-( I_RT
 BL_RC_r0 -down-( I_LK
@@ -177,12 +183,13 @@ BL_RT_r1 -down-( I_KS
 BL_RT_r2 -down-( I_MQ
 BL_RT_r3 -down-( I_PUSH
 BL_RT_r4 -down-( I_TXR
-BL_OP_p0 -up- I_OPC
-BL_OP_p1 -up- I_OPM
-BL_OP_r0 -down-( I_LK
-BL_OP_r1 -down-( I_KS
-BL_OP_r2 -down-( I_TXO
-BL_OP_r3 -down-( I_EQR
+BL_OC_p0 -up- I_OPC
+BL_OC_r0 -down-( I_LK
+BL_OC_r1 -down-( I_KS
+BL_OC_r2 -down-( I_TXO
+BL_OC_r3 -down-( I_EQR
+BL_OM_p0 -up- I_OPM
+BL_OM_r0 -down-( I_TXO
 BL_RV_p0 -up- I_RV
 BL_RV_p1 -up- I_RVX
 BL_RV_r0 -down-( I_PAY

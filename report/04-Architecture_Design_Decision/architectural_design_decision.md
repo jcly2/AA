@@ -77,7 +77,7 @@ QA-01은 종단 간 P95 2.5초·최대 4초를 요구한다. 잠금 장치(1초)
 
 **그림 4-2. QA-01 DA #1 Behavior View (피크에 판정·상태 조회와 반납 통보가 겹칠 때, UC-01 단계 1~7과 판정 요청)**
 ![QA-01 DA #1 Behavior View](../diagrams/puml/png/qa01_da1_behavior.png)
-범례: 세로선 = 그림 4-1 컴포넌트의 인스턴스(:타입, 괄호 안은 배치된 노드 그룹. 거래 DB는 :거래데이터관리 뒤의 저장소라 따로 그리지 않음), 실선·채워진 화살촉 = 요청·메시지, 점선 화살표 = 응답, 열린 화살촉 = 비동기 전달(응답을 기다리지 않음), 세로 막대 = 처리 중, 노트 = 상태·조건 설명.<!-- 원본: `../diagrams/puml/qa01_da1_behavior.puml`, PNG: `../diagrams/puml/png/qa01_da1_behavior.png` -->
+범례: 세로선 = 그림 4-1 컴포넌트의 인스턴스(:타입, 괄호 안은 배치된 노드 그룹. 거래 DB는 :거래DAC 뒤의 저장소라 따로 그리지 않음), 실선·채워진 화살촉 = 요청·메시지, 점선 화살표 = 응답, 열린 화살촉 = 비동기 전달(응답을 기다리지 않음), 세로 막대 = 처리 중, 노트 = 상태·조건 설명.<!-- 원본: `../diagrams/puml/qa01_da1_behavior.puml`, PNG: `../diagrams/puml/png/qa01_da1_behavior.png` -->
 
 **반납 서버 처리 시간 추정 (P95·최대)**: 대여·반납 그룹은 노드 1대(16 vCPU)에서 약 2.3 core만 쓰므로 CPU 대기는 거의 없다. 다른 그룹의 부하는 이 노드에 들어오지 않고, 거래 DB에는 연결 상한(합계 30) 안의 쓰기로만 들어오므로(설계 세부 결정 ③), 피크가 겹쳐도 아래 값이 그대로 유지된다.
 
@@ -161,11 +161,11 @@ QA-01은 종단 간 P95 2.5초·최대 4초를 요구한다. 잠금 장치(1초)
 ![QA-01 DA #2 Structure View](../diagrams/draw_io/png/qa01_da2_structure.png)
 범례: 폴더 모양 묶음 = package("공용 노드 (13대)"는 13대 모두 같은 구성인 노드 1대, "대여소 장치"는 외부 장치, "데이터 접근"은 저장소 접근 컴포넌트를 묶은 것), 컴포넌트 아이콘 사각형 = Component(공유작업자풀 안의 컴포넌트는 작업자가 실행하는 처리), «external» = 외부 장치, 컴포넌트 경계의 작은 사각형 = Port, 원(ball)과 반원(socket)의 맞물림 = 인터페이스의 제공·요구(assembly), 반원 없는 원 = 시스템 밖 이용자 앱(생략)의 요청을 받는 제공 인터페이스.<!-- 원본: `../diagrams/draw_io/qa01_da2_structure.drawio`, PNG: `../diagrams/draw_io/png/qa01_da2_structure.png` -->
 
-그림에서 DA #1과 달리 모든 처리가 한 노드의 공유작업자풀에 있고, 장치와는 p장치 Port 하나로(I잠금제어·I표시·I촬영·I장치상태 모두), 저장소와는 원본데이터관리 하나로 이어지는 것을 확인할 수 있다. 반납 처리를 지키는 것은 작업스케줄러와 우선순위큐(P1 우선, P1 전용 core)와 원본데이터관리의 P1 예약 연결이다.
+그림에서 DA #1과 달리 모든 처리가 한 노드의 공유작업자풀에 있고, 장치와는 p장치 Port 하나로(I잠금제어·I표시·I촬영·I장치상태 모두), 저장소와는 원본DAC 하나로 이어지는 것을 확인할 수 있다. 반납 처리를 지키는 것은 작업스케줄러와 우선순위큐(P1 우선, P1 전용 core)와 원본DAC의 P1 예약 연결이다.
 
 **그림 4-5. QA-01 DA #2 Behavior View (피크에 판정 작업과 반납 통보가 겹칠 때)**
 ![QA-01 DA #2 Behavior View](../diagrams/puml/png/qa01_da2_behavior.png)
-범례: 세로선 = 그림 4-4 컴포넌트의 인스턴스(:타입. 원본 DB는 :원본데이터관리 뒤의 저장소라 따로 그리지 않음), 실선·채워진 화살촉 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, 노트 = 상태·조건 설명.<!-- 원본: `../diagrams/puml/qa01_da2_behavior.puml`, PNG: `../diagrams/puml/png/qa01_da2_behavior.png` -->
+범례: 세로선 = 그림 4-4 컴포넌트의 인스턴스(:타입. 원본 DB는 :원본DAC 뒤의 저장소라 따로 그리지 않음), 실선·채워진 화살촉 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, 노트 = 상태·조건 설명.<!-- 원본: `../diagrams/puml/qa01_da2_behavior.puml`, PNG: `../diagrams/puml/png/qa01_da2_behavior.png` -->
 
 **그림 4-6. QA-01 DA #2 Deployment View (UML Deployment)**
 ![QA-01 DA #2 Deployment View](../diagrams/draw_io/png/qa01_da2_deployment.png)
@@ -324,7 +324,7 @@ QA-02는 가용성이라 노드 배치와 인계 경로가 비교 대상이므�
 
 **그림 4-7. QA-02 DA #1 Deployment View (UML Deployment)**
 ![QA-02 DA #1 Deployment View](../diagrams/draw_io/png/qa02_da1_deployment.png)
-범례: 입체 상자 = Node(«device» = 시스템의 서버, «external device» = 시스템 밖 장치·이용자 단말(2장 External Entity), «executionEnvironment» = 장비 안의 실행 환경(애플리케이션 런타임, DBMS), [n] = 노드 수, {…} = 노드 1대 사양·역할), «artifact» 상자 = Artifact(실행 환경에 배치된 아티팩트. 이름은 담긴 컴포넌트이며, 컴포넌트 1개를 아티팩트 1개로 배포), 원통 = DB, 실선 = 통신 경로(글은 내용·양·주기), 점선 = 감시·승격(화살촉 = 방향). 부하 분산기 [2]는 Active-Standby 2대, 노드 안 복구스캐너는 lease가 지난 처리 행을 넘겨받는 컴포넌트. 후속 처리·장비 감시·조회 노드와 정산·장비 상태 DB, 조회용 복제본 [2]는 두 DA가 같아 생략했다(노드 그룹 표). 정산데이터관리는 예약 수수료 결제 기록을 정산 DB에 쓰며, 그 연결도 함께 생략했다.<!-- 원본: `../diagrams/draw_io/qa02_da1_deployment.drawio`(요소·연결 원본 `../diagrams/puml/qa02_da1_deployment.puml`에서 변환), PNG: `../diagrams/draw_io/png/qa02_da1_deployment.png` -->
+범례: 입체 상자 = Node(«device» = 시스템의 서버, «external device» = 시스템 밖 장치·이용자 단말(2장 External Entity), «executionEnvironment» = 장비 안의 실행 환경(애플리케이션 런타임, DBMS), [n] = 노드 수, {…} = 노드 1대 사양·역할), «artifact» 상자 = Artifact(실행 환경에 배치된 아티팩트. 이름은 담긴 컴포넌트이며, 컴포넌트 1개를 아티팩트 1개로 배포), 원통 = DB, 실선 = 통신 경로(글은 내용·양·주기), 점선 = 감시·승격(화살촉 = 방향). 부하 분산기 [2]는 Active-Standby 2대, 노드 안 복구스캐너는 lease가 지난 처리 행을 넘겨받는 컴포넌트. 후속 처리·장비 감시·조회 노드와 정산·장비 상태 DB, 조회용 복제본 [2]는 두 DA가 같아 생략했다(노드 그룹 표). 정산DAC는 예약 수수료 결제 기록을 정산 DB에 쓰며, 그 연결도 함께 생략했다.<!-- 원본: `../diagrams/draw_io/qa02_da1_deployment.drawio`(요소·연결 원본 `../diagrams/puml/qa02_da1_deployment.puml`에서 변환), PNG: `../diagrams/draw_io/png/qa02_da1_deployment.png` -->
 
 | 노드 그룹 | 대수 (가정값) | 1대 장애 시 |
 | --- | --- | --- |
@@ -385,7 +385,7 @@ QA-02는 가용성이라 노드 배치와 인계 경로가 비교 대상이므�
 
 **그림 4-8. QA-02 DA #1 Behavior View (반납 처리 중 노드 1이 멈춤)**
 ![QA-02 DA #1 Behavior View](../diagrams/puml/png/qa02_da1_behavior.png)
-범례: 세로선 = 그림 4-7에 배치된 요소의 인스턴스(:타입, 괄호 안은 배치된 노드. 거래 DB는 :거래데이터관리 뒤의 저장소라 따로 그리지 않고, 각 노드에 있는 :거래데이터관리 복사본을 한 세로선으로 묶음), 실선·채워진 화살촉 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, 노트 = 상태·조건 설명.<!-- 원본: `../diagrams/puml/qa02_da1_behavior.puml`, PNG: `../diagrams/puml/png/qa02_da1_behavior.png` -->
+범례: 세로선 = 그림 4-7에 배치된 요소의 인스턴스(:타입, 괄호 안은 배치된 노드. 거래 DB는 :거래DAC 뒤의 저장소라 따로 그리지 않고, 각 노드에 있는 :거래DAC 복사본을 한 세로선으로 묶음), 실선·채워진 화살촉 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, 노트 = 상태·조건 설명.<!-- 원본: `../diagrams/puml/qa02_da1_behavior.puml`, PNG: `../diagrams/puml/png/qa02_da1_behavior.png` -->
 
 ## Design Approach #2 Description: Active-Passive 구성과 처리 상태 체크포인트
 **핵심 기법**: 대여·반납 처리 노드 1대에 대기 노드 2대를 둔다(Passive Redundancy, warm spare). 처리 노드는 요청의 단계가 바뀔 때마다(처리 시작 → 잠금 명령 보냄 → 결과 받음) 처리 상태를 대기 노드에 동기로 복제한다(State Resynchronization). 처리 노드와 대기 노드 사이 heartbeat가 끊기면 대기 노드 1대가 처리 노드의 주소(가상 IP)를 넘겨받고 체크포인트에서 처리를 이어간다.
@@ -407,7 +407,7 @@ QA-02는 가용성이라 노드 배치와 인계 경로가 비교 대상이므�
 
 **그림 4-10. QA-02 DA #2 Behavior View (반납 처리 중 처리 노드가 멈춤)**
 ![QA-02 DA #2 Behavior View](../diagrams/puml/png/qa02_da2_behavior.png)
-범례: 세로선 = 그림 4-9에 배치된 요소의 인스턴스(:타입, 괄호 안은 배치된 노드. 거래 DB는 :거래데이터관리 뒤의 저장소라 따로 그리지 않고, 각 노드에 있는 :거래데이터관리 복사본을 한 세로선으로 묶음), 실선·채워진 화살촉 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, 노트 = 상태·조건 설명.<!-- 원본: `../diagrams/puml/qa02_da2_behavior.puml`, PNG: `../diagrams/puml/png/qa02_da2_behavior.png` -->
+범례: 세로선 = 그림 4-9에 배치된 요소의 인스턴스(:타입, 괄호 안은 배치된 노드. 거래 DB는 :거래DAC 뒤의 저장소라 따로 그리지 않고, 각 노드에 있는 :거래DAC 복사본을 한 세로선으로 묶음), 실선·채워진 화살촉 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, 노트 = 상태·조건 설명.<!-- 원본: `../diagrams/puml/qa02_da2_behavior.puml`, PNG: `../diagrams/puml/png/qa02_da2_behavior.png` -->
 
 ## Decision (1페이지 이내)
 **QA-02 서버 노드 장애 시 대여·반납 재개**: DA #1 다중 처리 노드와 DB lease 재배정 vs DA #2 Active-Passive 구성과 처리 상태 체크포인트
@@ -557,7 +557,7 @@ QA-03은 결제 대행 시스템이 피크 10분 동안 승인 요청의 5%에 1
 
 **그림 4-12. QA-03 DA #1 Behavior View (승인 요청 뒤 노드 1이 멈춤)**
 ![QA-03 DA #1 Behavior View](../diagrams/puml/png/qa03_da1_behavior.png)
-범례: 세로선 = 그림 4-11에 배치된 요소의 인스턴스(:타입, 괄호 안은 배치된 노드. :결제처리Timer는 UC-05의 Timer Actor. 정산 DB는 :정산데이터관리 뒤의 저장소라 따로 그리지 않고, 각 노드에 있는 :정산데이터관리 복사본을 한 세로선으로 묶음), 실선·채워진 화살촉 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, 노트 = 상태·조건 설명.<!-- 원본: `../diagrams/puml/qa03_da1_behavior.puml`, PNG: `../diagrams/puml/png/qa03_da1_behavior.png` -->
+범례: 세로선 = 그림 4-11에 배치된 요소의 인스턴스(:타입, 괄호 안은 배치된 노드. :결제처리Timer는 UC-05의 Timer Actor. 정산 DB는 :정산DAC 뒤의 저장소라 따로 그리지 않고, 각 노드에 있는 :정산DAC 복사본을 한 세로선으로 묶음), 실선·채워진 화살촉 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, 노트 = 상태·조건 설명.<!-- 원본: `../diagrams/puml/qa03_da1_behavior.puml`, PNG: `../diagrams/puml/png/qa03_da1_behavior.png` -->
 
 ## Design Approach #2 Description: 정산 마스터가 대상을 나누어 줌
 **핵심 기법**: 정산 마스터가 Timer 주기마다 대상을 찾아 결제 작업자 노드에 나누어 주고, 처리 중인 건을 메모리에서 추적한다(Master-Slave). 결제 대행 시스템에 보내는 요청 속도와 처리 순서를 마스터 한 곳에서 정한다. 마스터는 처리 노드와 대기 노드를 둔다(Passive Redundancy).
@@ -572,8 +572,8 @@ QA-03은 결제 대행 시스템이 피크 10분 동안 승인 요청의 5%에 1
 | --- | --- | --- | --- |
 | I결제작업 | 정산결제 | 정산마스터 | 대상 배정(50건, 토큰), heartbeat(1초) |
 | I결제작업보고 | 정산마스터 | 정산결제 | 처리 완료 보고(배정 목록에서 삭제) |
-| I정산기록 | 정산데이터관리 | 정산마스터 | 대상 조회·등록, 마스터 인계 때 배정 목록 재구성 |
-| I현황조회 | 현황조회 | 정산마스터 | 확정 대여 읽기(조회용 복제본) |
+| I정산기록 | 정산DAC | 정산마스터 | 대상 조회·등록, 마스터 인계 때 배정 목록 재구성 |
+| I현황조회 | 거래복제본DAC | 정산마스터 | 확정 대여 읽기(조회용 복제본) |
 
 **설계 세부 결정**
 - **분배**: 마스터는 대상을 오래된 순서로 작업자에게 50건씩 배정하고, 배정 목록(작업자, 결제 대상 ID, 배정 시각)을 메모리에 둔다. 작업자가 결과를 알리면 목록에서 지운다.
@@ -583,7 +583,7 @@ QA-03은 결제 대행 시스템이 피크 10분 동안 승인 요청의 5%에 1
 
 **그림 4-14. QA-03 DA #2 Behavior View (승인 요청 뒤 작업자 1이 멈춤)**
 ![QA-03 DA #2 Behavior View](../diagrams/puml/png/qa03_da2_behavior.png)
-범례: 세로선 = 그림 4-13에 배치된 요소의 인스턴스(:타입, 괄호 안은 배치된 노드. :결제처리Timer는 UC-05의 Timer Actor. 정산 DB는 :정산데이터관리 뒤의 저장소라 따로 그리지 않고, 각 노드에 있는 :정산데이터관리 복사본을 한 세로선으로 묶음), 실선·채워진 화살촉 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, 노트 = 상태·조건 설명.<!-- 원본: `../diagrams/puml/qa03_da2_behavior.puml`, PNG: `../diagrams/puml/png/qa03_da2_behavior.png` -->
+범례: 세로선 = 그림 4-13에 배치된 요소의 인스턴스(:타입, 괄호 안은 배치된 노드. :결제처리Timer는 UC-05의 Timer Actor. 정산 DB는 :정산DAC 뒤의 저장소라 따로 그리지 않고, 각 노드에 있는 :정산DAC 복사본을 한 세로선으로 묶음), 실선·채워진 화살촉 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, 노트 = 상태·조건 설명.<!-- 원본: `../diagrams/puml/qa03_da2_behavior.puml`, PNG: `../diagrams/puml/png/qa03_da2_behavior.png` -->
 
 ## Decision (1페이지 이내)
 **QA-03 결제 대행 시스템 응답 지연 시 결제 정합성**: DA #1 정산 노드들이 대상을 나누어 가져감 vs DA #2 정산 마스터가 대상을 나누어 줌
@@ -697,14 +697,14 @@ QA-04는 두 DA가 장비상태조회의 내부 구성(재조회큐 유무)과 �
 
 **그림 4-15. QA-04 DA #1 Structure View (UML Component Type, 장비상태조회의 내부 구성)**
 ![QA-04 DA #1 Structure View](../diagrams/puml/png/qa04_da1_structure.png)
-범례: 폴더 모양 묶음 = package(괄호 안은 그 그룹의 노드 수), 컴포넌트 아이콘 사각형 = Component, «external» = 외부 장치·시스템, 큰 컴포넌트 안의 컴포넌트 = 그림 4-1의 장비상태조회를 안에서 나눈 부품, 컴포넌트 경계의 작은 사각형 = Port(조회송신이 p장치로 장치와 이어짐), 원(ball)과 반원(socket)의 맞물림 = 인터페이스의 제공·요구, 화살표 = Timer의 주기 신호. I알림발송은 2장의 앱 푸시 인터페이스다.<!-- 원본: `../diagrams/puml/qa04_da1_structure.puml`, PNG: `../diagrams/puml/png/qa04_da1_structure.png` -->
+범례: 폴더 모양 묶음 = package(괄호 안은 그 그룹의 노드 수), 컴포넌트 아이콘 사각형 = Component, «external» = 외부 장치·시스템, 큰 컴포넌트 안의 컴포넌트 = 그림 4-1의 장비상태조회를 안에서 나눈 부품, 컴포넌트 경계의 작은 사각형 = Port(상태조회GW가 p장치로 장치와 이어짐), 원(ball)과 반원(socket)의 맞물림 = 인터페이스의 제공·요구, 화살표 = Timer의 주기 신호. I알림발송은 2장의 앱 푸시 인터페이스다.<!-- 원본: `../diagrams/puml/qa04_da1_structure.puml`, PNG: `../diagrams/puml/png/qa04_da1_structure.png` -->
 
 장비상태조회 안의 부품이 주고받는 인터페이스는 다음과 같다. 장치·데이터 접근과의 인터페이스(I장치상태, I장비상태기록, I거래기록)는 그림 4-1과 같다. 그림 4-1에서 장비상태조회가 요구하던 I장비상태기록은 안에서 주기스케줄러(점검 목록, 구간 lease), 판정(결과, 무응답 횟수), DA #2의 재조회큐(구간을 넘겨받을 때 큐 재구성)가 쓴다.
 
 | 인터페이스 | 제공 | 요구 | 내용 |
 | --- | --- | --- | --- |
-| I조회요청 | 조회송신 | 주기스케줄러 (DA #2는 재조회큐도) | 장치 ID 조회 요청. 조회송신이 비동기로 보내고 대기 제한 2초를 잰다 |
-| I조회결과 | 판정 | 조회송신 | 상태 응답(기능별 상태, 자가 진단 결과) 또는 시간 초과 |
+| I조회요청 | 상태조회GW | 주기스케줄러 (DA #2는 재조회큐도) | 장치 ID 조회 요청. 상태조회GW가 비동기로 보내고 대기 제한 2초를 잰 뒤, 결과(상태 응답 또는 시간 초과)를 요청한 부품에 돌려준다 |
+| I조회결과 | 판정 | 주기스케줄러 (DA #2는 재조회큐도) | 상태 응답(기능별 상태, 자가 진단 결과) 또는 시간 초과 |
 
 **그림 4-16. QA-04 DA #1 Deployment View (UML Deployment)**
 ![QA-04 DA #1 Deployment View](../diagrams/draw_io/png/qa04_da1_deployment.png)
@@ -722,14 +722,14 @@ QA-04는 두 DA가 장비상태조회의 내부 구성(재조회큐 유무)과 �
 
 **그림 4-17. QA-04 DA #1 Behavior View (지역 통신 단절, 장치 1대 기준)**
 ![QA-04 DA #1 Behavior View](../diagrams/puml/png/qa04_da1_behavior.png)
-범례: 세로선 = 그림 4-15·4-16의 요소 인스턴스(:타입, 괄호 안은 배치된 노드. :장비점검Timer는 UC-03의 Timer Actor. 장비 상태 DB와 거래 DB는 각 데이터관리 컴포넌트 뒤의 저장소라 따로 그리지 않음), 실선·채워진 화살촉 = 요청·메시지, 자기 화살표 = 내부 처리, loop 상자 = 반복, 노트 = 상태·조건 설명. 후속 처리 상태("요청 전"→"요청함") 갱신은 본문의 공통 규칙을 따르며 그림에서는 생략함.<!-- 원본: `../diagrams/puml/qa04_da1_behavior.puml`, PNG: `../diagrams/puml/png/qa04_da1_behavior.png` -->
+범례: 세로선 = 그림 4-15·4-16의 요소 인스턴스(:타입, 괄호 안은 배치된 노드. :장비점검Timer는 UC-03의 Timer Actor. 장비 상태 DB와 거래 DB는 각 DAC 뒤의 저장소라 따로 그리지 않음), 실선·채워진 화살촉 = 요청·메시지, 자기 화살표 = 내부 처리, loop 상자 = 반복, 노트 = 상태·조건 설명. 후속 처리 상태("요청 전"→"요청함") 갱신은 본문의 공통 규칙을 따르며 그림에서는 생략함.<!-- 원본: `../diagrams/puml/qa04_da1_behavior.puml`, PNG: `../diagrams/puml/png/qa04_da1_behavior.png` -->
 
 ## Design Approach #2 Description: 적응형 조회 주기
 **핵심 기법**: 평소에는 모든 장치를 200초마다 조회한다. 조회에 한 번 응답하지 않은 장치는 "의심" 상태로 두고 재조회 큐에 넣어 30초 간격으로 두 번 더 조회한다(Manage Sampling Rate). 세 번 모두 응답이 없으면 통신 단절로 판정한다. 통신 단절·고장 상태의 장치는 재조회 큐에서 60초 간격으로 계속 조회하고(복구 감시), 정상을 응답하면 30초 간격으로 두 번 더 조회해 연속 3회 정상(UC-03 A3)을 빨리 확인한다.
 
 **그림 4-18. QA-04 DA #2 Structure View (UML Component Type, 장비상태조회의 내부 구성)**
 ![QA-04 DA #2 Structure View](../diagrams/puml/png/qa04_da2_structure.png)
-범례: 그림 4-15와 같다. DA #2에서는 재조회큐가 더해져, 판정이 요구하는 I재조회등록을 제공하고 조회송신의 I조회요청을 요구한다.<!-- 원본: `../diagrams/puml/qa04_da2_structure.puml`, PNG: `../diagrams/puml/png/qa04_da2_structure.png` -->
+범례: 그림 4-15와 같다. DA #2에서는 재조회큐가 더해져, 판정이 요구하는 I재조회등록을 제공하고 상태조회GW의 I조회요청을 요구한다.<!-- 원본: `../diagrams/puml/qa04_da2_structure.puml`, PNG: `../diagrams/puml/png/qa04_da2_structure.png` -->
 
 | 인터페이스 | 제공 | 요구 | 내용 |
 | --- | --- | --- | --- |
@@ -870,7 +870,7 @@ QA-05의 두 DA는 판정작업전달을 무엇으로 두느냐가 다르다. DA
 | --- | --- | --- | --- |
 | I판정작업등록 | 판정작업전달 | 반납처리, 판정재확인 | 판정 요청 적재. 반납처리는 일반 큐에, 판정재확인은 재투입 큐에 넣는다. 브로커 2대 이상에 기록된 뒤 응답 |
 | I판정실행 | 파손판정 | 판정작업전달 | 작업 전달. 재투입 큐의 작업을 먼저 전달하고, 비어 있으면 일반 큐의 작업을 전달한다. 파손판정은 결과 커밋과 알림 요청(정비 필요·판정 불가일 때) 뒤 ack를 보내고, 처리 중에는 10초마다 연장 |
-| I거래기록 | 거래데이터관리 | 판정재확인 | 40초 넘게 "대기"이거나 알림 상태가 "요청 전"인 [판정 작업] 조회, 투입 시각 조건부 갱신 |
+| I거래기록 | 거래DAC | 판정재확인 | 40초 넘게 "대기"이거나 알림 상태가 "요청 전"인 [판정 작업] 조회, 투입 시각 조건부 갱신 |
 
 **설계 세부 결정**
 - **큐 내구성**: 판정 요청은 브로커 2대 이상에 기록되어야 적재 완료로 응답한다(Maintain Multiple Copies of Data, 3대 중 2대 기록). 브로커 1대가 멈춰도 메시지는 유실되지 않고, 남은 브로커가 수 초 안에 전달을 이어간다.
@@ -895,20 +895,20 @@ QA-05의 두 DA는 판정작업전달을 무엇으로 두느냐가 다르다. DA
 
 **그림 4-22. QA-05 DA #1 Behavior View (판정 중 작업자 1이 멈춤)**
 ![QA-05 DA #1 Behavior View](../diagrams/puml/png/qa05_da1_behavior.png)
-범례: 세로선 = 그림 4-21에 배치된 요소의 인스턴스(:타입, 괄호 안은 배치된 노드. 거래 DB는 :거래데이터관리 뒤의 저장소라 따로 그리지 않고, 각 노드에 있는 :거래데이터관리 복사본을 한 세로선으로 묶음), 실선·채워진 화살촉 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, 노트 = 상태·조건 설명.<!-- 원본: `../diagrams/puml/qa05_da1_behavior.puml`, PNG: `../diagrams/puml/png/qa05_da1_behavior.png` -->
+범례: 세로선 = 그림 4-21에 배치된 요소의 인스턴스(:타입, 괄호 안은 배치된 노드. 거래 DB는 :거래DAC 뒤의 저장소라 따로 그리지 않고, 각 노드에 있는 :거래DAC 복사본을 한 세로선으로 묶음), 실선·채워진 화살촉 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, 노트 = 상태·조건 설명.<!-- 원본: `../diagrams/puml/qa05_da1_behavior.puml`, PNG: `../diagrams/puml/png/qa05_da1_behavior.png` -->
 
 ## Design Approach #2 Description: 거래 DB 직접 폴링
 **핵심 기법**: 큐를 두지 않고, 판정 작업자가 1초마다 거래 DB의 "대기" [판정 작업]을 최대 50건씩 조건부 갱신으로 가져간다(Repository Style, lease 30초로 장애 탐지하는 Timeout). 작업자가 멈추면 lease가 끝난 작업을 다른 작업자가 넘겨받는다. QA-02·QA-03 Design Decision과 같은 lease 규칙이다.
 
 **그림 4-23. QA-05 DA #2 Deployment View (UML Deployment)**
 ![QA-05 DA #2 Deployment View](../diagrams/draw_io/png/qa05_da2_deployment.png)
-범례: 그림 4-21과 같다. 그림 4-1의 판정작업전달은 따로 두지 않고, 거래 DB의 [판정 작업] 행이 그 역할을 한다. 파손판정은 거래데이터관리(I거래기록)로 대기 작업을 가져가고 결과를 쓴다.<!-- 원본: `../diagrams/draw_io/qa05_da2_deployment.drawio`(drawio로 직접 작성), PNG: `../diagrams/draw_io/png/qa05_da2_deployment.png` -->
+범례: 그림 4-21과 같다. 그림 4-1의 판정작업전달은 따로 두지 않고, 거래 DB의 [판정 작업] 행이 그 역할을 한다. 파손판정은 거래DAC(I거래기록)로 대기 작업을 가져가고 결과를 쓴다.<!-- 원본: `../diagrams/draw_io/qa05_da2_deployment.drawio`(drawio로 직접 작성), PNG: `../diagrams/draw_io/png/qa05_da2_deployment.png` -->
 
-파손판정이 거래데이터관리와 주고받는 인터페이스는 다음과 같다.
+파손판정이 거래DAC와 주고받는 인터페이스는 다음과 같다.
 
 | 인터페이스 | 제공 | 요구 | 내용 |
 | --- | --- | --- | --- |
-| I거래기록 | 거래데이터관리 | 파손판정 | "대기"이거나 lease가 끝난 [판정 작업]을 조건부 갱신으로 가져가기(소유 작업자, lease 30초), 판정 결과 조건부 갱신, 알림 상태 갱신 |
+| I거래기록 | 거래DAC | 파손판정 | "대기"이거나 lease가 끝난 [판정 작업]을 조건부 갱신으로 가져가기(소유 작업자, lease 30초), 판정 결과 조건부 갱신, 알림 상태 갱신 |
 
 **설계 세부 결정**
 - **가져가기**: 작업자(노드마다 1개)는 1초마다, 보유 작업이 150건(DA #1과 같은 상한)보다 적으면 모자란 만큼(최대 50건. 노드 최대 처리량 초당 약 32건보다 크게 둔다) "대기"이거나 lease가 끝난 [판정 작업](알림 상태가 "요청 전"인 "완료" 작업 포함)을 오래된 순서로 조건부 갱신으로 가져간다(소유 작업자, lease 30초). 다른 작업자가 잠근 행은 건너뛴다. 그래서 처리량은 폴링이 아니라 CPU로 정해지며 DA #1과 같다(70% 기준 초당 약 130건).

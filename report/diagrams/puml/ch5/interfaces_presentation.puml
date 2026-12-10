@@ -6,20 +6,20 @@ hide empty members
 skinparam nodesep 30
 skinparam ranksep 30
 title presentation·business logic (대여·반납 노드)
-interface "I리더기통보" as IF0 <<interface>> {
-  .. 제공: 장치통보FC ..
+interface "I태그인식통보" as IF0 <<interface>> {
+  .. 제공: 반납통보FC ..
   +태그인식통보(거치대ID, 자전거ID, 인식시각, 통보일련번호): 수신확인
 }
-interface "I이용자앱요청" as IF1 <<interface>> {
-  .. 제공: 앱요청FC ..
+interface "I대여예약결제요청" as IF1 <<interface>> {
+  .. 제공: 대여예약FC ..
   +대여요청(이용자ID, 자전거ID, 요청ID): 대여결과
   +예약요청(이용자ID, 자전거ID, 요청ID): 예약결과
   +예약취소요청(이용자ID, 예약ID): 처리결과
   +결제수단등록요청(이용자ID, 카드인증키): 처리결과
   +미결제결제요청(이용자ID, 요청ID): 결제결과
 }
-interface "I관리자앱조치" as IF2 <<interface>> {
-  .. 제공: 앱요청FC ..
+interface "I운영조치요청" as IF2 <<interface>> {
+  .. 제공: 운영조치FC ..
   +원격잠금요청(관리자ID, 거치대ID, 명령, 재배치지정): 처리결과
   +확인필요처리요청(관리자ID, 항목ID, 처리내용): 처리결과
   +기준값설정요청(관리자ID, 대여소ID, 기준값): 처리결과
@@ -49,14 +49,14 @@ interface "I이용자결제" as IF7 <<interface>> {
   +미결제결제(이용자ID, 요청ID): 결제결과
 }
 interface "I관제조치" as IF8 <<interface>> {
-  .. 제공: 운영조치처리 ..
+  .. 제공: 관제조치처리 ..
   +원격잠금제어(관리자ID, 거치대ID, 명령, 재배치지정): 처리결과
   +확인필요처리(관리자ID, 항목ID, 처리내용): 처리결과
   +기준값설정(관리자ID, 대여소ID, 기준값): 처리결과
   +장비복구확인(관리자ID, 장치ID): 처리결과
 }
 interface "I정비조치" as IF9 <<interface>> {
-  .. 제공: 운영조치처리 ..
+  .. 제공: 정비완료처리 ..
   +정비완료(정비담당자ID, 자전거ID): 처리결과
 }
 interface "I요금결제" as IF10 <<interface>> {

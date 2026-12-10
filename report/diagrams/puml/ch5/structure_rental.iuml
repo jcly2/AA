@@ -13,18 +13,20 @@ component "인식리더기" as EXT_RDR <<external>>
 component "예약만료Timer" as TM <<timer>>
 
 package "presentation" as L1 {
-  component "앱요청FC" as FC_APP
-  component "장치통보FC" as FC_DEV
-  () "I이용자앱요청" as I_UAPP
-  () "I관리자앱조치" as I_AAPP
-  () "I리더기통보" as I_RDR
+  component "대여예약FC" as FC_RNV
+  component "운영조치FC" as FC_OPS
+  component "반납통보FC" as FC_DEV
+  () "I대여예약결제요청" as I_UAPP
+  () "I운영조치요청" as I_AAPP
+  () "I태그인식통보" as I_RDR
 }
 
 package "business logic" as L2 {
   component "이용자결제관리" as BL_UP
   component "예약처리" as BL_RV
   component "요금결제" as BL_PAY
-  component "운영조치처리" as BL_OP
+  component "관제조치처리" as BL_OC
+  component "정비완료처리" as BL_OM
   component "대여처리" as BL_RN
   component "반납처리" as BL_RT
   component "복구스캐너" as BL_RC
@@ -52,9 +54,9 @@ package "system access" as L3 {
 }
 
 package "data access" as L4 {
-  component "거래데이터관리" as DA_TX
-  component "정산데이터관리" as DA_ST
-  component "장비상태데이터관리" as DA_EQ
+  component "거래DAC" as DA_TX
+  component "정산DAC" as DA_ST
+  component "장비상태DAC" as DA_EQ
   () "I반납기록" as I_TXR
   () "I대여기록" as I_TXN
   () "I예약기록" as I_TXV
@@ -75,8 +77,8 @@ component "정산 DB" as EXT_STDB <<external>>
 component "장비 상태 DB" as EXT_EQDB <<external>>
 
 ' ---- presentation: 제공 인터페이스와 외부 요청자
-FC_APP -up- I_UAPP
-FC_APP -up- I_AAPP
+FC_RNV -up- I_UAPP
+FC_OPS -up- I_AAPP
 FC_DEV -up- I_RDR
 EXT_UAPP -down-( I_UAPP
 EXT_AAPP -down-( I_AAPP
@@ -88,16 +90,16 @@ BL_RN -up- I_RN
 BL_RV -up- I_RV
 BL_RV -up- I_RVX
 BL_UP -up- I_UP
-BL_OP -up- I_OPC
-BL_OP -up- I_OPM
+BL_OC -up- I_OPC
+BL_OM -up- I_OPM
 BL_RT -up- I_RT
 BL_PAY -up- I_PAY
 
-FC_APP -down-( I_RN
-FC_APP -down-( I_RV
-FC_APP -down-( I_UP
-FC_APP -down-( I_OPC
-FC_APP -down-( I_OPM
+FC_RNV -down-( I_RN
+FC_RNV -down-( I_RV
+FC_RNV -down-( I_UP
+FC_OPS -down-( I_OPC
+FC_OPS -down-( I_OPM
 FC_DEV -down-( I_RT
 
 BL_RV -down-( I_PAY
@@ -119,8 +121,8 @@ BL_RN -down-( I_KS
 BL_RC -down-( I_LK
 BL_RC -down-( I_KS
 BL_RC -down-( I_PUSH
-BL_OP -down-( I_LK
-BL_OP -down-( I_KS
+BL_OC -down-( I_LK
+BL_OC -down-( I_KS
 BL_RV -down-( I_PUSH
 BL_UP -down-( I_PG
 BL_PAY -down-( I_PG
@@ -141,21 +143,24 @@ BL_RC -down-( I_TXR
 BL_RC -down-( I_TXN
 BL_RN -down-( I_TXN
 BL_RV -down-( I_TXV
-BL_OP -down-( I_TXO
+BL_OC -down-( I_TXO
+BL_OM -down-( I_TXO
 BL_UP -down-( I_TXL
 BL_UP -down-( I_STT
 BL_UP -down-( I_STP
 BL_PAY -down-( I_STP
 BL_PAY -down-( I_STT
-BL_OP -down-( I_EQR
+BL_OC -down-( I_EQR
 
 ' 배치 순서 힌트
 BL_UP -[hidden]right- BL_RV
-BL_RV -[hidden]right- BL_OP
-BL_OP -[hidden]right- BL_RN
+BL_RV -[hidden]right- BL_OC
+BL_OC -[hidden]right- BL_OM
+BL_OM -[hidden]right- BL_RN
 BL_RN -[hidden]right- BL_RT
 BL_RT -[hidden]right- BL_RC
-FC_APP -[hidden]right- FC_DEV
+FC_RNV -[hidden]right- FC_OPS
+FC_OPS -[hidden]right- FC_DEV
 L4 -[hidden]right- L3
 
 ' ---- 노드 밖

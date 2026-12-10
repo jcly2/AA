@@ -14,7 +14,7 @@ package "장비 감시 (노드 9대 + 예비 1대)" as P3 {
     label " " as SP
     component "주기스케줄러\n(80초에 구간 장치 배치)" as SC
     () "I조회요청" as IPQ
-    component "조회송신\n(비동기, 대기 제한 2초)" as PQ
+    component "상태조회GW\n(비동기, 대기 제한 2초,\n결과는 요청한 부품에 돌려줌)" as PQ
     () "I조회결과" as IJD
     component "판정\n(고장 응답 / 연속 3회 무응답)" as JD
   }
@@ -29,9 +29,9 @@ package "대여소 장치" as PX {
 () "I장치상태" as IDS
 
 package "데이터 접근" as PD {
-  component "장비상태데이터관리" as ED
+  component "장비상태DAC" as ED
   () "I장비상태기록" as IED
-  component "거래데이터관리" as TD
+  component "거래DAC" as TD
   () "I거래기록" as ITX
 }
 component "앱푸시서버" as PUSH <<external>>
@@ -41,7 +41,8 @@ TM -down-> SC : 점검 주기 도래
 
 SC -down-( IPQ
 IPQ -down- PQ
-PQ -down-( IJD
+PQ -[hidden]down- IJD
+SC -[norank]-( IJD
 IJD -down- JD
 SP -[hidden]down- SC
 

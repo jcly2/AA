@@ -12,7 +12,7 @@ component "판정작업전달\n(후속 작업 큐 브로커)" as EXT_MQIN <<exte
 component "결제처리Timer" as TM_ST <<timer>>
 component "재배치추천Timer" as TM_RB <<timer>>
 package "presentation" as L1 {
-  component "판정작업전달FC" as FC_MQ {
+  component "파손판정FC" as FC_MQ {
     portin "pQueue «AMQP» [3]" as FC_MQ_p0
     portout "r판정실행" as FC_MQ_r0
   }
@@ -83,27 +83,27 @@ package "system access" as L3 {
   () "I결제대행" as I_PG
 }
 package "data access" as L4 {
-  component "영상저장관리" as DA_IMG {
+  component "반납영상DAC" as DA_IMG {
     portin "p영상기록" as DA_IMG_p0
     portout "pImage «HTTPS» [1]" as DA_IMG_r0
   }
-  component "거래데이터관리" as DA_TX {
+  component "거래DAC" as DA_TX {
     portin "p판정결과기록" as DA_TX_p0
     portin "p대여제한기록" as DA_TX_p1
     portout "pTxDB «SQL» [1]" as DA_TX_r0
   }
-  component "현황조회" as DA_RP {
+  component "거래복제본DAC" as DA_RP {
     portin "p정산대상읽기" as DA_RP_p0
     portin "p현황조회" as DA_RP_p1
     portout "pReplica «SQL» [2]" as DA_RP_r0
   }
-  component "정산데이터관리" as DA_ST {
+  component "정산DAC" as DA_ST {
     portin "p정산기록" as DA_ST_p0
     portin "p결제기록" as DA_ST_p1
     portin "p결제토큰" as DA_ST_p2
     portout "pStDB «SQL» [1]" as DA_ST_r0
   }
-  component "장비상태데이터관리" as DA_EQ {
+  component "장비상태DAC" as DA_EQ {
     portin "p재배치추천기록" as DA_EQ_p0
     portout "pEqDB «SQL» [1]" as DA_EQ_r0
   }

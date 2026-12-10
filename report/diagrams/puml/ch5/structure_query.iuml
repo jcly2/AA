@@ -11,9 +11,10 @@ component "이용자 앱" as EXT_UAPP <<external>>
 component "관리자 앱" as EXT_AAPP <<external>>
 
 package "presentation" as L1 {
-  component "조회요청FC" as FC_Q
-  () "I이용자앱조회" as I_UQ
-  () "I관리자앱조회" as I_AQ
+  component "현황이력조회FC" as FC_Q
+  () "I대여소조회요청" as I_UQ
+  () "I관제현황조회요청" as I_AQ
+  () "I이력조회요청" as I_HR
 }
 
 package "business logic" as L2 {
@@ -26,9 +27,9 @@ package "business logic" as L2 {
 }
 
 package "data access" as L4 {
-  component "현황조회" as DA_RP
-  component "장비상태데이터관리" as DA_EQ
-  component "정산데이터관리" as DA_ST
+  component "거래복제본DAC" as DA_RP
+  component "장비상태DAC" as DA_EQ
+  component "정산DAC" as DA_ST
   () "I현황조회" as I_RPC
   () "I이력읽기" as I_RPH
   () "I장비현황읽기" as I_EQV
@@ -41,6 +42,7 @@ component "정산 DB" as EXT_STDB <<external>>
 
 FC_Q -up- I_UQ
 FC_Q -up- I_AQ
+FC_Q -up- I_HR
 DA_RP -up- I_RPC
 DA_RP -up- I_RPH
 DA_EQ -up- I_EQV
@@ -50,6 +52,8 @@ DA_EQ -down- EXT_EQDB
 DA_ST -down- EXT_STDB
 EXT_UAPP -down-( I_UQ
 EXT_AAPP -down-( I_AQ
+EXT_UAPP -down-( I_HR
+EXT_AAPP -down-( I_HR
 
 BL_SQ -up- I_SQ
 BL_CQ -up- I_CQ

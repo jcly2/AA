@@ -21,8 +21,8 @@ node "대여·반납 노드 [3] {16 vCPU}" as N_TX <<device>> {
     artifact "대여처리" as A_RN <<artifact>>
     artifact "예약처리" as A_RV <<artifact>>
     artifact "복구스캐너" as A_RC <<artifact>>
-    artifact "거래데이터관리" as A_TD <<artifact>>
-    artifact "정산데이터관리" as A_SD <<artifact>>
+    artifact "거래DAC" as A_TD <<artifact>>
+    artifact "정산DAC" as A_SD <<artifact>>
   }
 }
 

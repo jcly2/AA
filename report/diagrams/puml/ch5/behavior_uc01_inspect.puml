@@ -11,11 +11,11 @@ box ":후속 작업 큐 브로커" #F7F7F7
   participant ":후속작업큐" as MQ
 end box
 box ":후속 처리 노드" #F7F7F7
-  participant "qf: 판정작업전달FC" as QF
+  participant "qf: 파손판정FC" as QF
   participant "dm: 파손판정" as DM
-  participant "td: 거래데이터관리" as TD
+  participant "td: 거래DAC" as TD
   participant "cg: 카메라GW" as CG
-  participant "vd: 영상저장관리" as VD
+  participant "vd: 반납영상DAC" as VD
   participant "kg: 키오스크GW" as KG
   participant "ng: 알림GW" as NG
 end box

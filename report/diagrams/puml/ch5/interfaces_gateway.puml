@@ -21,8 +21,8 @@ interface "I촬영" as IF2 <<interface>> {
   +촬영요청(거치대ID): 영상
 }
 interface "I조회요청" as IF3 <<interface>> {
-  .. 제공: 조회송신 ..
-  +상태조회(장치ID, 장치종류, 대기제한): void
+  .. 제공: 상태조회GW ..
+  +상태조회(장치ID, 장치종류, 대기제한): 조회결과 (비동기 완료: 상태 응답 또는 시간 초과)
 }
 interface "I결제대행" as IF4 <<interface>> {
   .. 제공: 결제GW ..

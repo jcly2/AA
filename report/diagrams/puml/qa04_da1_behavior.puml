@@ -15,11 +15,11 @@ hide footbox
 
 participant ":장비점검Timer" as TM
 participant ":주기스케줄러\n(감시 노드 k)" as SC
-participant ":조회송신\n(감시 노드 k)" as PQ
+participant ":상태조회GW\n(감시 노드 k)" as PQ
 participant ":잠금장치\n(단절 지역)" as DEV
 participant ":판정\n(감시 노드 k)" as JD
-participant ":장비상태데이터관리\n(감시 노드 k)" as ED
-participant ":거래데이터관리\n(감시 노드 k)" as TD
+participant ":장비상태DAC\n(감시 노드 k)" as ED
+participant ":거래DAC\n(감시 노드 k)" as TD
 participant ":앱푸시서버" as PUSH
 note over DEV
 t=0 통신 단절
@@ -29,7 +29,8 @@ TM -> SC : 점검 주기 도래
 SC -> PQ : 조회 요청(장치 ID)
 PQ -> DEV : 상태 조회
 PQ -> PQ : 대기 제한 2초 초과
-PQ -> JD : 시간 초과
+PQ --> SC : 조회 결과(시간 초과)
+SC -> JD : 시간 초과 통보
 JD -> ED : 무응답 횟수 1 증가(3회째면 "통신 단절" 기록)
 end
 JD -> TD : 대여소 단위 서비스 중지

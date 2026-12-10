@@ -9,8 +9,8 @@ left to right direction
 node "정산 마스터 [2] {Active-Passive, heartbeat 3회 누락 시 대기 노드가 넘겨받음}" as N_MS <<device>> {
   node "애플리케이션 런타임" as N_MS_EE <<executionEnvironment>> {
     artifact "정산마스터" as A_MS <<artifact>>
-    artifact "정산데이터관리" as A_MSD <<artifact>>
-    artifact "현황조회" as A_MRDA <<artifact>>
+    artifact "정산DAC" as A_MSD <<artifact>>
+    artifact "거래복제본DAC" as A_MRDA <<artifact>>
   }
 }
 
@@ -18,10 +18,10 @@ node "후속 처리 노드 [6] {16 vCPU}" as N_AF <<device>> {
   node "애플리케이션 런타임" as N_AF_EE <<executionEnvironment>> {
     artifact "정산결제" as A_ST <<artifact>>
     artifact "파손판정" as A_DM <<artifact>>
-    artifact "영상저장관리" as A_VD <<artifact>>
-    artifact "정산데이터관리" as A_SD <<artifact>>
-    artifact "거래데이터관리" as A_TD <<artifact>>
-    artifact "현황조회" as A_RDA <<artifact>>
+    artifact "반납영상DAC" as A_VD <<artifact>>
+    artifact "정산DAC" as A_SD <<artifact>>
+    artifact "거래DAC" as A_TD <<artifact>>
+    artifact "거래복제본DAC" as A_RDA <<artifact>>
   }
 }
 

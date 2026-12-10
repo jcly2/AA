@@ -51,15 +51,15 @@ package "조회 (노드 2대)" as P4 {
 }
 
 package "데이터 접근" as PD {
-  component "현황조회\n(거래 DB 복제본)" as RDA
+  component "거래복제본DAC\n(거래 DB 복제본)" as RDA
   () "I현황조회" as IRD
-  component "거래데이터관리" as TD
+  component "거래DAC" as TD
   () "I거래기록" as ITX
-  component "정산데이터관리" as SD
+  component "정산DAC" as SD
   () "I정산기록" as ISD
-  component "장비상태데이터관리" as ED
+  component "장비상태DAC" as ED
   () "I장비상태기록" as IED
-  component "영상저장관리" as VD
+  component "반납영상DAC" as VD
   () "I영상기록" as IVD
   RDA -left- IRD
   IRD -[hidden]left- TD

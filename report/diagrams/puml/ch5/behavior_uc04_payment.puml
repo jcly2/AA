@@ -10,7 +10,7 @@ title sd UC-04 요금 결제 (Interaction Use 대상: 기본 흐름, A1~A4, E1·
 participant "호출자\n(정산결제·예약처리·\n이용자결제관리)" as CL
 box ":후속 처리 노드 또는 :대여·반납 노드" #F7F7F7
   participant "py: 요금결제" as PY
-  participant "sd: 정산데이터관리" as SD
+  participant "sd: 정산DAC" as SD
   participant "pg: 결제GW" as PGW
   participant "ng: 알림GW" as NG
 end box

@@ -17,7 +17,7 @@ participant ":판정작업전달\n(브로커)" as MQ
 participant ":파손판정\n(후속 처리 노드 1)" as W1
 participant ":파손판정\n(후속 처리 노드 2)" as W2
 participant ":거치대카메라" as CM
-participant ":거래데이터관리\n(각 노드)" as TD
+participant ":거래DAC\n(각 노드)" as TD
 MQ -> W1 : 판정 작업(대여 ID, 자전거 ID, 거치대 ID)
 W1 -> CM : 촬영 요청(거치대 ID)
 CM --> W1 : 촬영 영상(JPEG)

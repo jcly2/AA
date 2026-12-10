@@ -11,8 +11,8 @@ node "대여소 장치 [400만] {인식 리더기·잠금 장치·카메라·키
 node "장비 감시 노드 [10] {16 vCPU, 9대 + 예비 1대, 대여소 해시 구간 lease}" as N_MON <<device>> {
   node "애플리케이션 런타임" as N_MON_EE <<executionEnvironment>> {
     artifact "장비상태조회" as A_HC <<artifact>>
-    artifact "장비상태데이터관리" as A_ED <<artifact>>
-    artifact "거래데이터관리" as A_TD <<artifact>>
+    artifact "장비상태DAC" as A_ED <<artifact>>
+    artifact "거래DAC" as A_TD <<artifact>>
   }
 }
 
