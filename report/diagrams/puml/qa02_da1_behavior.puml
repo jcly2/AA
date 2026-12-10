@@ -14,7 +14,7 @@ skinparam noteBorderColor #181818
 hide footbox
 
 participant ":인식리더기" as RD
-participant ":부하분산기" as LB
+participant ":Load Balancer" as LB
 participant ":ProcessReturn\n(노드 1)" as N1
 participant ":RecoverInterrupted\n(노드 2)" as SC
 participant ":ProcessReturn\n(노드 2)" as N2

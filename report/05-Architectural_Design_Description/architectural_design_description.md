@@ -6,7 +6,7 @@
 | 4장 결정 | 이 장에 반영한 곳 |
 | --- | --- |
 | QA-01 DA #1 처리 유형별 전용 자원 분리 | UC-01~05를 처리하는 노드 3종(대여·반납, 후속 처리, 장비 감시)마다 Structure View를 두고, 조회 노드는 Deployment View에 둔다. 장치 요청은 응답을 받을 노드의 Gateway가 보낸다. 거래·정산·장비 상태 DB와 조회용 복제본에는 노드별 DAC가 따로 붙는다 |
-| QA-02 DA #1 다중 처리 노드와 DB lease 재배정 | 대여·반납 노드 3대가 부하 분산기 [2] 뒤에서 모두 처리한다. RecoverInterrupted 컴포넌트가 있고, DB 서버는 원본과 동기 대기를 함께 둔다(그림 5-14). 장애 시 처리 인수는 그림 5-13 |
+| QA-02 DA #1 다중 처리 노드와 DB lease 재배정 | 대여·반납 노드 3대가 Load Balancer [2] 뒤에서 모두 처리한다. RecoverInterrupted 컴포넌트가 있고, DB 서버는 원본과 동기 대기를 함께 둔다(그림 5-14). 장애 시 처리 인수는 그림 5-13 |
 | QA-03 DA #1 정산 노드들이 대상을 나누어 가져감 | 후속 처리 노드 6대의 SettleFees가 정산 DB에서 대상을 가져간다. PayFee는 write-ahead 결제 기록을 쓴다(그림 5-11·5-12) |
 | QA-04 DA #2 적응형 조회 주기 | MonitorEquipment는 안에 ScheduleCheck·RecheckDevice·JudgeFault를 둔 복합 컴포넌트다(그림 5-5·5-6·5-10) |
 | QA-05 DA #1 복제된 메시지 큐와 판정 작업자 풀 | 후속 작업 큐 브로커 [3]을 둔다. 대여·반납 노드는 InspectionQueueGW로 적재하고, 후속 처리 노드는 InspectionFC로 받는다. RecheckInspection이 재투입한다(그림 5-7·5-8·5-9) |
@@ -64,7 +64,7 @@ SW 컴포넌트가 배치되는 노드는 대여·반납, 후속 처리, 장비 
 
 **그림 5-2. 대여·반납 노드 Structure View (Strict)**
 ![대여·반납 노드 Structure View Strict](../diagrams/draw_io/png/ch5_structure_rental_strict.png)
-범례: «layer» 탭 묶음 = Layer, 점선 화살표 = Layer 의존(위 층이 아래 층을 호출. system access와 data access는 business logic 아래의 같은 단계로 나란히 두었으며 서로 호출하지 않는다), 아이콘이 있는 사각형 = Component, 원(ball) = 제공 인터페이스, 반원(socket) = 요구 인터페이스, ball과 socket이 맞물린 기호 = 노드 안의 제공·요구 연결(기호 옆 이름 = 인터페이스, ball 쪽 = 제공 컴포넌트), 선 위의 검은 점 = 한 인터페이스를 여러 컴포넌트가 쓰는 갈림(점 없이 지나가는 교차는 연결이 아님), 위쪽 끝의 ball·socket = 노드 밖에서 오는 요청·주기 호출, 아래쪽 끝의 socket(ILockDevice·ITransactionDB 등) = 노드 밖 장치·외부 시스템·DB의 인터페이스, Strict 버전의 노드 안 연결 = 요구 Port에 단 socket에서 점선 화살표(use 의존)가 제공 쪽 ball을 가리킴(층이 다르면 ball을 아래 층 경계에 둠, 점선 위 검은 점 = 같은 ball로 가는 선이 합쳐지는 곳), 경계의 작은 사각형 = Port(Strict. 이름은 컴포넌트 안에 적음. p로 시작 = 제공 Port, r로 시작 = 요구 Port, 인터페이스마다 1개. «HTTP»·«TCP»·«AMQP»·«HTTPS»·«SQL» = 노드 밖과의 통신 방식, [n] = 상대 노드·장치 수(부하 분산기를 거쳐 들어오는 FC의 Port는 상대가 부하 분산기의 가상 IP 1개라 [1]). «call» = 노드 안의 메서드 호출). 그림 제목 = 노드 이름과 대수 [n].<!-- 원본: `../diagrams/tools/gen_ch5_structure.py`(실행하면 `../diagrams/draw_io/ch5_structure_rental_{simple,strict}.drawio` 생성), PNG: `../diagrams/draw_io/png/ch5_structure_rental_*.png` -->
+범례: «layer» 탭 묶음 = Layer, 점선 화살표 = Layer 의존(위 층이 아래 층을 호출. system access와 data access는 business logic 아래의 같은 단계로 나란히 두었으며 서로 호출하지 않는다), 아이콘이 있는 사각형 = Component, 원(ball) = 제공 인터페이스, 반원(socket) = 요구 인터페이스, ball과 socket이 맞물린 기호 = 노드 안의 제공·요구 연결(기호 옆 이름 = 인터페이스, ball 쪽 = 제공 컴포넌트), 선 위의 검은 점 = 한 인터페이스를 여러 컴포넌트가 쓰는 갈림(점 없이 지나가는 교차는 연결이 아님), 위쪽 끝의 ball·socket = 노드 밖에서 오는 요청·주기 호출, 아래쪽 끝의 socket(ILockDevice·ITransactionDB 등) = 노드 밖 장치·외부 시스템·DB의 인터페이스, Strict 버전의 노드 안 연결 = 요구 Port에 단 socket에서 점선 화살표(use 의존)가 제공 쪽 ball을 가리킴(층이 다르면 ball을 아래 층 경계에 둠, 점선 위 검은 점 = 같은 ball로 가는 선이 합쳐지는 곳), 경계의 작은 사각형 = Port(Strict. 이름은 컴포넌트 안에 적음. p로 시작 = 제공 Port, r로 시작 = 요구 Port, 인터페이스마다 1개. «HTTP»·«TCP»·«AMQP»·«HTTPS»·«SQL» = 노드 밖과의 통신 방식, [n] = 상대 노드·장치 수(Load Balancer를 거쳐 들어오는 FC의 Port는 상대가 Load Balancer의 가상 IP 1개라 [1]). «call» = 노드 안의 메서드 호출). 그림 제목 = 노드 이름과 대수 [n].<!-- 원본: `../diagrams/tools/gen_ch5_structure.py`(실행하면 `../diagrams/draw_io/ch5_structure_rental_{simple,strict}.drawio` 생성), PNG: `../diagrams/draw_io/png/ch5_structure_rental_*.png` -->
 
 설계 기법은 다음과 같이 적용했다.
 - **Layer**: 층은 아래로만 호출한다. 앱 요청과 장치 통보는 Front Controller가 받아 업무 컴포넌트를 부른다.
@@ -79,7 +79,7 @@ SW 컴포넌트가 배치되는 노드는 대여·반납, 후속 처리, 장비 
 
 | Layer | Component | Component<br>Responsibility | Provided<br>Interfaces | Provided Interfaces 설명 |
 | --- | --- | --- | --- | --- |
-| presentation | RentalFC | 이용자 앱의 대여 요청(HTTP, 부하 분산기 경유)을 받아 인증을 확인하고 ProcessRental에 넘긴다. 같은 요청 ID의 재요청은 ProcessRental이 걸러낸다(UC-02 E3) | IRentalRequest | 이용자 앱의 대여 요청<br>· requestRental(userId, bikeId, requestId): RentalResult |
+| presentation | RentalFC | 이용자 앱의 대여 요청(HTTP, Load Balancer 경유)을 받아 인증을 확인하고 ProcessRental에 넘긴다. 같은 요청 ID의 재요청은 ProcessRental이 걸러낸다(UC-02 E3) | IRentalRequest | 이용자 앱의 대여 요청<br>· requestRental(userId, bikeId, requestId): RentalResult |
 | presentation | ReturnFC | 인식 리더기의 상시 TCP 연결에서 태그 인식 통보를 받아 ProcessReturn에 넘기고, 처리 결과가 나오면 수신 확인을 보낸다. 수신 확인을 받지 못한 리더기는 다른 노드로 다시 보낸다(QA-02) | ITagNotice | 태그 인식 통보(거치대 ID, 자전거 ID, 인식 시각, 통보 일련번호)<br>· notifyTag(dockId, bikeId, tagTime, noticeSeq): Ack |
 | business logic | ProcessReturn | UC-01 단계 1~9와 A1·A2·E1~E4: 반납 처리 행 시작, 잠금, 반납 확정 커밋([판정 작업] 함께 기록), 키오스크 표시, 이용자 알림, 판정 작업 적재. 잠금 결과를 끝내 모르면 잠금 장치를 "응답 없음"으로 기록(E3). 표시·알림 실패는 노드 운영 로그에 남기고 알림을 한 번 다시 요청한다(E4. 공유 데이터가 아니므로 DAC를 거치지 않는다) | IReturnNotice | 반납 접수. 같은 자전거의 중복·지연 통보는 기존 결과를 돌려준다<br>· acceptReturn(dockId, bikeId, tagTime, noticeSeq): ReturnResult |
 | business logic | ProcessRental | UC-02: 대여 제한·자전거 상태·거치대 서비스 상태 확인, 선점(본인 예약 자전거는 예약을 "대여 전환", A1), 잠금 해제, 대여 확정. 해제 실패·결과 불명이면 대여를 취소하고 잠금 장치 이상을 기록한다(E1·E2). 예약 자전거였다면 cancelRental이 예약을 시스템 귀책 취소로 바꾸고, 환불 대기는 후속 처리 노드의 SettleFees가 등록한다. 키오스크 표시 실패는 노드 운영 로그에 남긴다(E4. 공유 데이터가 아니므로 DAC를 거치지 않는다) | IRental | 대여 요청. 같은 요청 ID는 한 번만 처리한다<br>· rentBike(userId, bikeId, requestId): RentalResult |
@@ -221,7 +221,7 @@ QA-03 DA #1은 다음 위치에 나타난다.
 범례: 그림 5-7과 같다. × = 노드 중단으로 끝난 인스턴스, loop = 반복.<!-- 원본: `../diagrams/puml/ch5/behavior_qa02_failover.puml`, PNG: `../diagrams/puml/png/behavior_qa02_failover.png` -->
 
 QA-02 DA #1은 다음 위치에 나타난다.
-- **Timeout**: 부하 분산기가 health check 3회 연속 실패(3초)로 노드 1을 경로에서 뺀다. 인식 리더기는 다른 노드로 재연결해 같은 통보를 다시 보낸다.
+- **Timeout**: Load Balancer가 health check 3회 연속 실패(3초)로 노드 1을 경로에서 뺀다. 인식 리더기는 다른 노드로 재연결해 같은 통보를 다시 보낸다.
 - **lease와 조건부 갱신**: 노드 2의 ProcessReturn은 lease가 남은 행을 보고 새 처리를 시작하지 않는다. lease가 지나면 RecoverInterrupted가 takeOverExpired로 행을 넘겨받고, 조건부 갱신이라 한 노드만 넘겨받는다. 넘겨받은 뒤에는 queryLockStatus를 먼저 하고 결과대로 정리한다.
 - **버전 펜싱**: 넘겨받을 때 버전이 2로 오르므로, 되살아난 노드 1이 버전 1로 보내는 confirmReturn은 거부된다.
 
@@ -230,15 +230,15 @@ QA-02 DA #1은 다음 위치에 나타난다.
 
 **그림 5-14. Deployment Model**
 ![Deployment Model](../diagrams/draw_io/png/ch5_deployment.png)
-범례: 입체 상자 = Node(«application server» = 애플리케이션 서버, «database server» = DB 서버, «load balancer» = 부하 분산기, «message server» = 메시지 브로커 서버, «storage server» = 영상 저장소, «external device» = 시스템 밖 장치·이용자 단말, «external system» = 외부 시스템, «executionEnvironment» = 노드 안의 실행 환경(SW 플랫폼 / OS), [n] = 노드·장치 수, {…} = 사양·역할), «artifact» = 배포 단위(컴포넌트 1개 = 아티팩트 1개. 같은 이름은 같은 컴포넌트의 복사본. 후속 작업 큐 브로커의 InspectionQueue는 브로커에 배포하는 큐 정의), 원통 = DB·큐·저장소, 실선 화살표 = 통신 경로(화살표 = Client → Server 방향, 라벨 = 경로 번호·Protocol·Multiplicity(Client 쪽 수 → Server 쪽 수)), 점선 화살표 = 복제·감시. 경로 내용은 아래 표에 있다.<!-- 원본: `../diagrams/tools/gen_ch5_deployment.py`(실행하면 `../diagrams/draw_io/ch5_deployment.drawio` 생성), PNG: `../diagrams/draw_io/png/ch5_deployment.png` -->
+범례: 입체 상자 = Node(«application server» = 애플리케이션 서버, «database server» = DB 서버, «load balancer» = Load Balancer, «message server» = 메시지 브로커 서버, «storage server» = 영상 저장소, «external device» = 시스템 밖 장치·이용자 단말, «external system» = 외부 시스템, «executionEnvironment» = 노드 안의 실행 환경(SW 플랫폼 / OS), [n] = 노드·장치 수, {…} = 사양·역할), «artifact» = 배포 단위(컴포넌트 1개 = 아티팩트 1개. 같은 이름은 같은 컴포넌트의 복사본. 후속 작업 큐 브로커의 InspectionQueue는 브로커에 배포하는 큐 정의), 원통 = DB·큐·저장소, 실선 화살표 = 통신 경로(화살표 = Client → Server 방향, 라벨 = 경로 번호·Protocol·Multiplicity(Client 쪽 수 → Server 쪽 수)), 점선 화살표 = 복제·감시. 경로 내용은 아래 표에 있다.<!-- 원본: `../diagrams/tools/gen_ch5_deployment.py`(실행하면 `../diagrams/draw_io/ch5_deployment.drawio` 생성), PNG: `../diagrams/draw_io/png/ch5_deployment.png` -->
 
 | 경로 | Client → Server | Protocol | Multiplicity | 내용 (피크 양) | 2장 External Interface |
 | --- | --- | --- | --- | --- | --- |
-| C1 | 이용자 단말 → 부하 분산기 | HTTPS | * → 1 (가상 IP) | 대여·예약·결제·조회 요청 (대여 초당 100건, 예약 30건, 조회 3,000건) | 이용자 앱 인터페이스 |
-| C2 | 관리자 단말 → 부하 분산기 | HTTPS | * → 1 (가상 IP) | 관제·정비·상담 요청 | 관리자 앱 인터페이스 |
-| C3 | 인식리더기 → 부하 분산기 | TCP (상시 연결) | * → 1 (가상 IP) | 태그 인식 통보 (초당 100건). 끊기면 1초 간격 재연결 | 리더기 통보 인터페이스 |
-| C4 | 부하 분산기 → 조회 노드 | HTTP | 1 → 3 | 조회 요청을 경로로 나눔. health check 1초, 3회 실패 시 제외 | |
-| C5 | 부하 분산기 → 대여·반납 노드 | HTTP, TCP | 1 → 3 | 대여·예약·결제·관리자 조치 요청과 태그 통보 연결. health check 같음 | |
+| C1 | 이용자 단말 → Load Balancer | HTTPS | * → 1 (가상 IP) | 대여·예약·결제·조회 요청 (대여 초당 100건, 예약 30건, 조회 3,000건) | 이용자 앱 인터페이스 |
+| C2 | 관리자 단말 → Load Balancer | HTTPS | * → 1 (가상 IP) | 관제·정비·상담 요청 | 관리자 앱 인터페이스 |
+| C3 | 인식리더기 → Load Balancer | TCP (상시 연결) | * → 1 (가상 IP) | 태그 인식 통보 (초당 100건). 끊기면 1초 간격 재연결 | 리더기 통보 인터페이스 |
+| C4 | Load Balancer → 조회 노드 | HTTP | 1 → 3 | 조회 요청을 경로로 나눔. health check 1초, 3회 실패 시 제외 | |
+| C5 | Load Balancer → 대여·반납 노드 | HTTP, TCP | 1 → 3 | 대여·예약·결제·관리자 조치 요청과 태그 통보 연결. health check 같음 | |
 | C6 | 대여·반납 노드 → 잠금장치·키오스크 | TCP | 3 → * | 잠금·해제·잠금 상태 조회, 표시 요청 (초당 약 400건 왕복) | 잠금 장치·키오스크 인터페이스 |
 | C7 | 후속 처리 노드 → 거치대카메라·키오스크 | TCP | 6 → * | 촬영 요청·영상(초당 100건, 약 400Mbps, 상한 500Mbps), 판정 결과 표시 | 카메라·키오스크 인터페이스 |
 | C8 | 장비 감시 노드 → 장치 4종 | TCP | 3 → * | 상태 조회 (초당 약 1만 건, 상한 300Mbps) | 리더기 상태조회·잠금 장치·카메라·키오스크 인터페이스 |
@@ -256,15 +256,15 @@ QA-02 DA #1은 다음 위치에 나타난다.
 통신 경로는 다음 규칙을 지킨다.
 - **방향**: 모든 경로는 요청을 먼저 보내는 쪽에서 받는 쪽으로 향한다. 시스템에서 이용자·관리자 단말로 가는 경로는 없다. 단말 알림은 앱 푸시 서버가 전달한다(2장).
 - **Multiplicity와 선택 장치**: 상대가 여러 대인 경로는 상대를 고르는 방식을 정했다.
-  - 단말·리더기 → 애플리케이션 노드: 부하 분산기 [2]가 고른다(Active-Standby, 가상 IP).
+  - 단말·리더기 → 애플리케이션 노드: Load Balancer [2]가 고른다(Active-Standby, 가상 IP).
   - 브로커 [3]: 브로커 클라이언트가 고른다.
   - DB: 노드는 원본에만 쓰고, 승격 뒤 세대 번호를 확인해 새 원본으로 다시 연결한다(QA-02). 조회용 복제본 [2]는 DAC가 연결 풀에서 나누어 읽는다.
-- **장치 쪽 경로**: 응답은 요청을 보낸 노드로 돌아온다(QA-01 메시지 경로 분리). 장치마다 고정된 서버가 없어 부하 분산기가 필요 없다.
+- **장치 쪽 경로**: 응답은 요청을 보낸 노드로 돌아온다(QA-01 메시지 경로 분리). 장치마다 고정된 서버가 없어 Load Balancer가 필요 없다.
 - **실행 환경과 Protocol**: 실행 환경은 그 노드가 받는 Protocol에 맞춘 SW 플랫폼이다.
   - 대여·반납·조회 노드: HTTP 요청을 받으므로 JRE 17 위의 Tomcat 10을 둔다. 대여·반납 노드는 리더기의 상시 TCP 연결도 받으므로 Netty를 함께 둔다.
   - 후속 처리·장비 감시 노드: 받는 요청이 없고 브로커·DB·장치로 먼저 연결하므로 JRE 17만 둔다.
   - DB 서버 4종: PostgreSQL 16. 4장의 부분 고유 제약·부분 인덱스와 "동기 대기 1대 이상 기록 후 커밋"(RPO 0)을 그대로 쓴다.
-  - 부하 분산기: HAProxy(L4/L7)와 keepalived(VRRP 가상 IP)로 Active-Standby를 구성한다.
+  - Load Balancer: HAProxy(L4/L7)와 keepalived(VRRP 가상 IP)로 Active-Standby를 구성한다.
   - 후속 작업 큐 브로커는 AMQP 메시지 브로커(3중 복제 큐), 영상 저장소는 S3 호환 객체 저장소, DB 감시 노드는 상용 DB 고가용성 관리 소프트웨어다. 모든 노드의 OS는 Linux다.
 - **Gateway Port와의 일관성**: 각 경로의 Protocol은 Structure View에서 그 경로를 쓰는 Port의 stereotype과 같다. 예를 들어 C6은 LockGW의 rLockDevice «TCP», C11은 InspectionQueueGW·InspectionFC의 rInspectionQueue «AMQP»다. 경로 표는 4장 노드 구성 전체의 경로이므로, 범위 밖 기능(UC-06~15)만 쓰는 경로(C2, C4, 대여·반납 노드의 C9·C13, 조회 노드의 C13~C15, 후속 처리 노드의 C14)는 Structure View에 대응하는 Port가 없다.
 
@@ -275,11 +275,11 @@ QA-02 DA #1은 다음 위치에 나타난다.
 | 이용자 단말 | 이용자 앱(개발 범위 밖)이 설치된 스마트폰. 대여·예약·결제·조회를 요청한다. 동시 접속 최대 10만 | 없음 |
 | 관리자 단말 | 관리자 앱(개발 범위 밖)이 설치된 관제 PC·태블릿·현장 스마트폰. 관제·정비·상담 요청 | 없음 |
 | 대여소 장치 (인식리더기, 잠금장치, 거치대카메라, 키오스크) | 거치대마다 1대씩, 종류별 50만 대(확대 시 100만 대). 리더기만 시스템에 먼저 통보하고, 나머지는 시스템의 요청에 응답한다 | 없음 |
-| 부하 분산기 [2] | 이용자 단말·관리자 단말·인식 리더기의 연결을 받아 대여·반납 노드와 조회 노드로 나눈다(요청 경로 기준).<br>· Active 1대: 가상 IP로 요청을 받고, 1초 health check 3회 실패한 노드를 경로에서 뺀다.<br>· Standby 1대: Active를 1초마다 확인해 3회 응답이 없으면 약 1초 안에 가상 IP를 넘겨받는다.<br>처리 상태가 없어 넘겨받아도 처리가 갈라지지 않는다(QA-02) | 없음 |
+| Load Balancer [2] | 이용자 단말·관리자 단말·인식 리더기의 연결을 받아 대여·반납 노드와 조회 노드로 나눈다(요청 경로 기준).<br>· Active 1대: 가상 IP로 요청을 받고, 1초 health check 3회 실패한 노드를 경로에서 뺀다.<br>· Standby 1대: Active를 1초마다 확인해 3회 응답이 없으면 약 1초 안에 가상 IP를 넘겨받는다.<br>처리 상태가 없어 넘겨받아도 처리가 갈라지지 않는다(QA-02) | 없음 |
 | 대여·반납 노드 [3] | 반납·대여·예약·결제수단·미결제 결제와 관리자 조치를 처리한다. 지연에 민감한 처리만 모아 다른 처리의 CPU·연결·영상 대역과 나눈다(QA-01).<br>· 필요 용량은 약 2.3 core로 1대분이지만 3대가 모두 처리한다.<br>· 교체 전에 1대가 더 멈춰도 처리하도록 예비를 2대 둔다(QA-02).<br>· 노드가 멈추면 다른 노드의 RecoverInterrupted가 lease 만료(10초) 뒤 처리 중 요청을 넘겨받는다 | ProcessReturn<br>ProcessRental<br>RecoverInterrupted |
 | 후속 처리 노드 [6] | 파손 판정, 정산·결제·환불, 재배치 추천을 처리한다. 반납 확정 뒤 비동기 처리라 지연을 허용한다.<br>· 필요 용량은 약 51 core로 5대분이고, 예비 1대(N+1)를 더해 6대가 모두 처리한다.<br>· 판정은 큐에서 작업을 받고 정산은 정산 DB에서 lease로 가져간다. 1대가 멈추면 판정은 큐 재전달(30초), 정산은 lease 만료(30초) 뒤 다른 노드가 이어받는다(QA-03, QA-05).<br>· 정산 등록 lease를 가진 1대가 정산 대상 등록과 매시간 대사를 맡는다 | InspectDamage<br>RecheckInspection<br>SettleFees<br>PayFee |
 | 장비 감시 노드 [3] | 장치 상태 조회(UC-03)를 처리한다. 응답 대기가 많은 조회를 반납 노드와 나눈다(QA-01).<br>· 필요 용량은 적응형 조회 주기(200초)에서 약 20 core로 2대분이고, 예비 1대를 더해 3대가 모두 처리한다.<br>· 대여소 해시 구간을 lease로 나누어 맡고, 1대가 멈추면 남은 노드가 lease 만료(10초) 뒤 그 구간을 넘겨받는다(QA-04) | MonitorEquipment |
-| 조회 노드 [3] | 대여소 조회, 관제 현황, 이력 조회를 처리한다. 조회용 복제본을 읽어 거래 DB에 부하를 주지 않는다(QA-01, QA-11).<br>· 필요 용량은 약 15 core로 2대분이고, 예비 1대를 더해 3대가 모두 처리한다.<br>· 상태가 없어 1대가 멈추면 부하 분산기가 경로에서 빼기만 하면 된다 | 없음 (조회 기능은 UC-01~05 범위 밖) |
+| 조회 노드 [3] | 대여소 조회, 관제 현황, 이력 조회를 처리한다. 조회용 복제본을 읽어 거래 DB에 부하를 주지 않는다(QA-01, QA-11).<br>· 필요 용량은 약 15 core로 2대분이고, 예비 1대를 더해 3대가 모두 처리한다.<br>· 상태가 없어 1대가 멈추면 Load Balancer가 경로에서 빼기만 하면 된다 | 없음 (조회 기능은 UC-01~05 범위 밖) |
 | 후속 작업 큐 브로커 [3] | 후속 작업 큐(일반 큐, 재투입 큐)를 3대에 복제해 두고, 2대 이상 기록되면 적재를 확인한다. 1대가 멈춰도 메시지를 잃지 않고 전달을 이어간다. 2대 이상이 멈추면 자동 재시작으로 60초 안에 복구하고, 그동안의 작업은 RecheckInspection이 재투입한다(QA-05) | InspectionQueue (후속 작업 큐 정의: 일반 큐 main, 재투입 큐 requeue) |
 | DB 감시 노드 [3] | 상용 DB 고가용성 관리 소프트웨어를 3대에 둔다. 거래·정산 DB 원본을 1초마다 확인하고 원본에 10초 lease를 준다. 2대 이상이 3회 연속 응답 없음을 확인하면 lease 만료 뒤 로그가 가장 앞선 대기 DB를 승격한다(Voting, QA-02). 3대 중 1대가 멈춰도 남은 2대로 다수결을 유지한다. 업무 기능이 없고 직접 만드는 컴포넌트가 없다 | 없음 |
 | 거래 DB 서버 [3] | [대여 정보](반납 확정까지), [자전거 상태], [대여소 현황], [예약 정보], [판정 작업] 등을 둔다.<br>· 원본 1대: 모든 쓰기를 받는다(피크 초당 약 560건).<br>· 동기 대기 2대(다른 랙): 1대 이상이 커밋 로그를 영구 기록해야 커밋된다(RPO 0). 원본이 멈추면 1대가 승격된다(QA-02) | 없음 |

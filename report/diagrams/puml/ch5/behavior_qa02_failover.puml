@@ -7,7 +7,7 @@ skinparam maxMessageSize 260
 hide footbox
 title sd QA-02 대여·반납 노드 장애 시 처리 인수 (반납 처리 중 노드 1이 멈춤)
 participant ":인식리더기" as RDR <<external>>
-participant ":부하 분산기" as LB <<load balancer>>
+participant ":Load Balancer" as LB <<load balancer>>
 box ":대여·반납 노드 1" #F7F7F7
   participant "fc1: ReturnFC" as FC1
   participant "rt1: ProcessReturn" as RT1

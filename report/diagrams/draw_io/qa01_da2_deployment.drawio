@@ -39,7 +39,7 @@
         </mxCell>
         
         
-        <mxCell id="LB" value="&lt;i&gt;«device»&lt;/i&gt;&lt;br&gt;부하 분산기" style="shape=cube;size=10;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;strokeColor=#181818;fillColor=#F1F1F1;fontFamily=Malgun Gothic;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+        <mxCell id="LB" value="&lt;i&gt;«device»&lt;/i&gt;&lt;br&gt;Load Balancer" style="shape=cube;size=10;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;strokeColor=#181818;fillColor=#F1F1F1;fontFamily=Malgun Gothic;fontSize=12;fontStyle=1;" vertex="1" parent="1">
           <mxGeometry x="680" y="210" width="130" height="70" as="geometry" />
         </mxCell>
         <mxCell id="N" value="&lt;i&gt;«device»&lt;/i&gt;&lt;br&gt;공용 노드 [13] {16 vCPU}" style="shape=cube;size=10;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;strokeColor=#181818;fillColor=none;verticalAlign=top;align=left;spacingLeft=6;spacingTop=4;fontStyle=1;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">

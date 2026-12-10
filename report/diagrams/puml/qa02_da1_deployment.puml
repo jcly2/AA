@@ -13,7 +13,7 @@ node "대여소 장치망" as DEVNET <<external device>> {
 }
 node "이용자 단말\n(이용자 앱)" as APPD <<external device>>
 
-node "부하 분산기 [2] {Active-Standby}" as LB <<device>>
+node "Load Balancer [2] {Active-Standby}" as LB <<device>>
 
 node "대여·반납 노드 [3] {16 vCPU}" as N_TX <<device>> {
   node "애플리케이션 런타임" as N_TX_EE <<executionEnvironment>> {

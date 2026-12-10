@@ -113,8 +113,8 @@ for k, d in enumerate(['인식리더기', '잠금장치', '거치대카메라', 
 node('PG', 'external system', '결제 대행 시스템 [1]', 2560, 0, 320, 80, filled=True)
 node('PUSH', 'external system', '앱 푸시 서버 [1]', 2560, 160, 320, 80, filled=True)
 
-# ---- 부하 분산기
-node('LB', 'load balancer', '부하 분산기 [2] {Active-Standby, 가상 IP}', 160, 160, 560, 140)
+# ---- Load Balancer
+node('LB', 'load balancer', 'Load Balancer [2] {Active-Standby, 가상 IP}', 160, 160, 560, 140)
 node('LB_ee', 'executionEnvironment', 'HAProxy(L4/L7) · keepalived(VRRP) / Linux', 20, 60, 520, 60, parent='LB')
 
 # ---- 애플리케이션 노드
