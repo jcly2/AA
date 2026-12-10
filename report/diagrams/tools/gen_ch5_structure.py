@@ -77,9 +77,10 @@ NODES = {
                     "DA_ST": ("ISettlementDB", "rSettlementDB «SQL» [1]")},
         links=[("ISettlementCycle", "BL_ST", []), ("IInspection", "BL_DM", ["FC_MQ"]), ("IFeePayment", "BL_PAY", ["BL_ST"]),
                ("ICapture", "GW_CM", ["BL_DM"]), ("IDisplay", "GW_KS", ["BL_DM"]),
-               ("INotification", "GW_PUSH", ["BL_DM", "BL_PAY"]), ("IInspectionJob", "GW_MQ", ["BL_RQ"]),
+               ("INotification", "GW_PUSH", ["BL_DM", "BL_PAY"]), ("IInspectionRequeue", "GW_MQ", ["BL_RQ"]),
                ("IPaymentApproval", "GW_PG", ["BL_PAY"]), ("IImageRecord", "DA_IMG", ["BL_DM"]),
-               ("IInspectionRecord", "DA_TX", ["BL_DM", "BL_RQ"]), ("IRentalRestriction", "DA_TX", ["BL_ST"]),
+               ("IInspectionRecord", "DA_TX", ["BL_DM"]), ("IInspectionRecheck", "DA_TX", ["BL_RQ"]),
+               ("IRentalRestriction", "DA_TX", ["BL_ST"]),
                ("ISettlementSource", "DA_RP", ["BL_ST"]), ("ISettlementRecord", "DA_ST", ["BL_ST"]),
                ("IPaymentRecord", "DA_ST", ["BL_PAY"]), ("IBillingKey", "DA_ST", ["BL_PAY"])]),
     "monitor": dict(

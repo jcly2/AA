@@ -1,0 +1,43 @@
+@startuml
+skinparam defaultFontName "Malgun Gothic"
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 260
+hide footbox
+title sd UC-01 미완료 판정 작업 재투입 (QA-05)
+
+box ":후속 처리 노드" #F7F7F7
+  participant "rc: RecheckInspection" as RC
+  participant "td: TransactionDAC" as TD
+  participant "qg: InspectionQueueGW" as QG
+end box
+box ":후속 작업 큐 브로커" #F7F7F7
+  participant ":후속작업큐" as MQ
+end box
+
+loop 5초마다 (노드 안 스케줄러)
+  activate RC
+  RC -> TD : findIncompleteJobs(now, maxCount)
+  note right of TD : [판정 작업]이 "대기"이고 투입 시각 기준\n(처음 40초, 재투입 뒤 60초)이 지난 작업,\n또는 알림 상태가 "요청 전"인 작업
+  TD --> RC : JobList
+  loop 작업마다
+    RC -> TD : updateEnqueuedAt(jobId, prevEnqueuedAt)
+    note right of TD : 투입 시각이 prevEnqueuedAt과 같을 때만 갱신\n(조건부 갱신. 6대가 함께 돌아도 한 노드만 성공)
+    TD --> RC : Boolean
+    alt true: 이 노드가 투입 시각을 갱신함
+      RC -> QG : requeueJob(jobId, rentalId, bikeId, dockId)
+      QG -> MQ : 재투입 큐에 적재 (브로커 2대 이상 기록 뒤 확인)
+      QG --> RC : EnqueueResult
+      opt 적재 실패
+        note over RC : 투입 시각이 이미 갱신되었으므로\n60초 뒤 다음 주기에 다시 고른다
+      end
+    else false: 다른 노드가 먼저 갱신함
+      note over RC : 건너뜀 (중복 재투입 없음)
+    end
+  end
+  deactivate RC
+end
+
+ref over MQ : UC-01 파손 점검 (그림 5-8). InspectionFC는 재투입 큐를 먼저 받는다.\n이미 "완료"인 작업은 촬영 없이 남은 표시·알림만 한다
+@enduml
