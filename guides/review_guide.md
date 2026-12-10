@@ -2,7 +2,7 @@
 
 공공자전거 대여 시스템 소프트웨어 아키텍처 명세(2026 AA 인증과제)를 리뷰할 때 쓰는 기준이다. 리뷰어(사람 또는 AI)는 리뷰를 시작하기 전에 이 문서를 먼저 읽는다.
 
-- 작성일: 2026-12-01 (2026-12-06 개정: 4장 Design Decision 체크리스트 3.6절, 전 장 공통 리뷰 판정 원칙 3.0.2절, Final 피드백 패턴 P22~P28 및 제출본 대조 근거 보완 / 2026-12-09 개정: QA-04·05 Design Decision 리뷰 기준을 3.0.2·3.6·3.6.1절에 추가)
+- 작성일: 2026-12-01 (2026-12-06 개정: 4장 Design Decision 체크리스트 3.6절, 전 장 공통 리뷰 판정 원칙 3.0.2절, Final 피드백 패턴 P22~P28 및 제출본 대조 근거 보완 / 2026-12-09 개정: QA-04·05 Design Decision 리뷰 기준을 3.0.2·3.6·3.6.1절에 추가 / 2026-12-10 개정: 5장 리뷰 기준(Module View 표기, 명명, Interface·Operation, Component List, Sequence·Deployment 일관성)을 8.2·8.3절에, 5장 결정을 7절에 추가)
 - 적용 범위: 1~3장(1차 평가)은 3~7절, 4~6장(2차 평가)은 3.0의 A14~A19, 3.0.1 중 해당 장에 적용되는 공통 항목, 3.0.2, 3.5~3.6, 4절(P22~P28), 5절(M6~M16), 8절
 - 양식의 장별 작성 규칙은 `guides/report-template-analysis.md`에 있다. 이 문서는 그 규칙을 **리뷰 관점의 점검 항목**으로 바꾸고, 평가 피드백 패턴, 멘토 코멘트, 이 과제에서 내린 결정을 더한 것이다.
 
@@ -26,7 +26,7 @@
 | 평가 피드백 예제 | `references/feedback-examples/취약계층돌봄-Interim-Report-Feedback-요약.pdf`, `취약계층돌봄-Final-Report-Feedback-요약-1.pdf` | 평가자가 실제로 지적하는 패턴(4절). 그림 위주 쪽은 텍스트로 추출되지 않으므로 필요하면 이미지로 확인 |
 | 장별 원본 | `report/01-Project_Overview` ~ `report/06-Epilog` | 리뷰 대상 Markdown |
 | 명세 제외 UC·QA | `report/03-Architectural_Drivers/architectural_driver_appendix.md` | 제출 대상 아님. 공유 데이터 사용 UC 대조에만 씀 |
-| Diagram 원본 | `report/diagrams/` (`system_context.mmd`, `use_case_gen.py` 등) | 그림과 표가 일치하는지 확인 |
+| Diagram 원본 | `report/diagrams/` (`system_context.mmd`, `use_case_gen.py` 등. 5장은 `puml/ch5/`의 `structure_*.iuml`·`gen_structure_strict.py`·`behavior_*.puml`, `tools/gen_ch5_deployment.py`) | 그림과 표가 일치하는지 확인 |
 | 제출 문서 | `submissions/final/*.docx` | 실제 평가 대상. **md와 따로 검토**(6절) |
 | 검토·결정 도구 | `.claude/agents/report-reviewer.md` (Claude Code용 검토 agent), `.claude/skills/grilling/`·`grill-me/` (결정용 grill 스킬) | 2절 "도구로 검토할 때", 7.1 결정 방법. 저장소에 파일을 넣은 뒤 사용한다 |
 | 이전 리뷰·협의 | `reviews/` (`review.md`, `review_interim_pdf.md`, `discussion.md`, `review_architect_*.md` 등 모든 리뷰·협의 파일) | 이미 지적되거나 결정된 사항 확인(7절) |
@@ -82,7 +82,7 @@
 
 ### 3.0.1 전체 공통
 - [ ] **같은 값은 한 가지로 표기**: 수치(시간, 건수, 규모)가 External Entity 표, 가정, UC, QA에서 같다.
-- [ ] **"가정 N", "UC-NN", "QA-NN" 참조가 실제 대상을 가리킨다.** 번호를 바꾼 뒤에는 전체 검색으로 다시 확인한다.
+- [ ] **"가정 N", "UC-NN", "QA-NN", "그림 N-M" 참조가 실제 대상을 가리킨다.** 번호를 바꾼 뒤에는 md뿐 아니라 그림 원본 안의 참조(PlantUML note·ref, 생성 스크립트 주석)까지 전체 검색으로 다시 확인하고, 번호 뒤 조사(은/는, 이/가, 와/과, 을/를)가 새 번호의 받침에 맞는지 본다.
 - [ ] **"(예시값)", "추후 진행", "TBD" 같은 미완성 표기가 없다.**
 - [ ] **요구사항에 설계 표현이 없다.** 예: "DB에 저장", "큐로 보낸다", "캐시", "비동기로 처리", "영구 저장된 시점". 관찰 가능한 결과로 쓴다(예: "이후 장애가 나도 유실되지 않는다").
 - [ ] **과제 원문과 다른 내용**은 원문과 다르다는 사실과 이유가 2.3에 밝혀져 있다. 표현 방식(본문에 "안내 자료" 같은 말을 쓸지)은 7절의 미결 사항 D2를 따른다.
@@ -233,7 +233,7 @@
 - [ ] 본문 폭에 맞춰 줄어들어도 글자가 6pt보다 작아지지 않는다.
 - [ ] 그림을 고해상도로 embed했다. 내장 이미지가 `report/diagrams/`의 원본 PNG(2배 해상도)와 같은 픽셀 크기이고, 200% 확대해도 글자가 깨지지 않는다. Word의 "파일의 이미지 압축 안 함"을 켜 둔다. [Final p83]
 - [ ] 4~5장 후보안 그림은 **같은 View**(모두 Deployment 또는 모두 Structure)로 비교하고, 표·본문에 나온 컴포넌트·노드 대수(`[n]`)·역할(Active/Standby, Master/Slave)·외부 연동(앱 푸시·DB 연결 등)이 빠지지 않는다.
-- [ ] 그림 원본을 함께 제출한다. 이 과제는 EA 대신 다음 파일이 원본이다. Context: `system_context.mmd`·`.png` / UC Diagram: `use_case_gen.py`·`use_case.svg`·`.png` / UC별: `use_case_each_gen.py`·`uc/uc_NN.svg`·`.png` / 4~5장 그림: 해당 `.drawio`·`.png`. 압축해 첨부할 때는 `메일_첨부_안내.txt`의 .js 처리 방법을 따른다. [Final p83]
+- [ ] 그림 원본을 함께 제출한다. 이 과제는 EA 대신 다음 파일이 원본이다. Context: `system_context.mmd`·`.png` / UC Diagram: `use_case_gen.py`·`use_case.svg`·`.png` / UC별: `use_case_each_gen.py`·`uc/uc_NN.svg`·`.png` / 4~5장 그림: 해당 `.drawio`·`.puml`(생성 스크립트 포함)·`.png`. 압축해 첨부할 때는 `메일_첨부_안내.txt`의 .js 처리 방법을 따른다. [Final p83]
 
 ### 3.6 4장 Design Decision (Goal 0.5쪽 / Approach별 2쪽 / Decision 1쪽 이내)
 
@@ -440,6 +440,11 @@ QA-01 Design Decision을 기준 사례로 삼는다. 다른 QA 절도 아래 형
 | 파손 판정 주체 (12-03) | 카메라는 촬영만 하고 파손 판정은 시스템 내부에서 한다. 외부 판정 업체 API는 쓰지 않음(교수님 확인) | 2장 가정 10, `discussion_external_inspection_api_20261202.md` |
 | QA-07 Type (12-01) | 보안 – 저항성(Resistance). 계정 차단 보안 이벤트는 [확인 필요 목록]에 기록해 관제 관리자가 확인 | 3장 QA 목록, 부록 QA-07 |
 
+| 5장 범위 (12-10) | 5장은 명세 UC-01~05와 QA-01~05를 실현하는 컴포넌트만 그린다. 같은 노드가 맡는 UC-06~15의 컴포넌트(대여·반납 노드의 예약·결제수단·미결제 결제·관제·정비 조치, 후속 처리 노드의 재배치 추천)는 그리지 않는다. 조회 노드는 UC-06·10·11·13·14만 맡으므로 Structure View·Component List 없이 Deployment View에 아티팩트 없는 노드로만 둔다. 4장 노드 표의 "예약 처리"가 5장에 없는 것은 이 결정 때문이며 5장 첫머리 "범위" 문단에 밝혀 둔다. Comm. Path 표는 4장 노드 구성 전체의 경로를 유지하고, 범위 밖 기능만 쓰는 경로는 Structure View에 Port가 없다고 밝힌다 | 5장 첫머리, Deployment View 경로 규칙 |
+| 5장 Interface 명세 위치 (12-10) | 별도 Interface Specification 절(«interface» Class Diagram)을 두지 않는다. operation(이름·인자·반환)은 각 노드 Component List의 "Provided Interfaces 설명"에 `· operation(인자): 반환` 줄로 적는다. 근거: 템플릿 5.1(작성안내 p92–93)의 노드별 항목은 System Structure Model과 Component List뿐이다. 여러 노드에 같은 컴포넌트가 있으면 처음 나온 노드에만 operation을 적고 나머지는 "○○ 노드와 같음" | 5장 "인터페이스 명세" 문단 |
+| 5장 Structure 표기 (12-10) | Module View 표기(작성안내 p9·p14): Layer는 «layer» package, Layer 의존은 점선 화살표, 노드 밖 앱·장치·외부 시스템·DB는 상자 없이 경계 인터페이스(I잠금장치, I거래DB 등)로만 그린다. UML component type으로 그리고 인스턴스로 그리지 않는다. Strict는 제공 Port `p…`, 요구 Port `r…`, 인터페이스마다 Port 1개, 노드 밖 통신 Port에 «HTTP»·«TCP»·«AMQP»·«HTTPS»·«SQL»과 상대 수 `[n]`, 노드 안 Port에 «call». 그림 제목은 노드 이름과 대수 `[n]` | 5장 Structure View 첫머리, 그림 5-2 범례 |
+| 5장 컴포넌트 명명 (12-10) | 작성안내 p37 관행을 축약형으로 쓴다: FrontController → FC(이후 BL을 대표하는 이름 + FC, 예: 반납처리FC·대여처리FC·파손판정FC), Gateway → GW(장치 + GW, 여러 장치에 같은 목적이면 목적 + GW, 예: 상태조회GW·판정작업전달GW), DAC는 데이터 + DAC, BL은 기능 동사(Handler·Service 등 접미어 없음). 이용자 앱은 개발 범위 밖이라 UI 컴포넌트가 없고 FC만 있다. Timer Actor는 노드 스케줄러가 부르는 제공 인터페이스(I정산주기, I점검주기)로 나타낸다 | 5장 "컴포넌트 명명", 컴포넌트 식별 규칙 표 |
+
 결정을 새로 내리거나 바꾸면 이 표에 한 줄 추가한다. 표의 `review.md`, `discussion.md`는 `reviews/`에 있다.
 
 ### 7.1 아직 정하지 않은 사항
@@ -502,11 +507,16 @@ QA-01 Design Decision을 기준 사례로 삼는다. 다른 QA 절도 아래 형
 
 - **Layer**는 상위에서 하위로 가는 단방향 의존만 허용한다. 메시지 큐처럼 다른 노드에 있는 것은 하단 Gateway로 접근한다.
 - **컴포넌트 = 변경·빌드·배포의 단위**: 높은 응집도, 낮은 outgoing 결합도(High Fan-out 회피). CCP/CRP/REP로 판단한다(예: 탐지와 복구를 함께 바꾸면 컴포넌트 1개, 따로 바꾸면 2개).
-- **Interface**: ISP를 지킨다(장치·Client별로 분리). 구현을 암시하지 않는다(암시하면 DIP·OCP 위반). 이름이 같은 인터페이스는 기능도 같아야 한다.
+- **컴포넌트 명명** [Final p37]: 이름만으로 역할(UC/QA)을 알 수 있고 최종 결과를 동사로 드러낸다. 유형별 관행은 UI = Actor(+대표 BL) + UI, Front Controller = 이후 BL을 대표하는 이름 + FrontController, BL = 유스케이스 관점의 기능 동사(Controller·Handler·Service 접미어 자제), Gateway = 외부 시스템/장치 + Gateway 또는 여러 장치에 같은 목적이면 목적 + Gateway, DAC = 관리 데이터 + DAC, Wrapper = 플랫폼 요소 + Wrapper. 이 과제의 축약형(FC·GW)은 7절 결정을 따른다. 컴포넌트 이름에는 구현 방법을 써도 되지만 인터페이스 이름에는 동작 결과만 쓴다.
+- **Interface** [Final p39–41]: ISP를 지킨다(장치·Client별로 분리. 한 인터페이스의 일부 operation만 쓰는 Client가 있으면 나눈다). 이름은 제공 기능의 명세이고 구현·호출자(Client)에 독립적이다(암시하면 DIP·OCP 위반). 이름이 같은 인터페이스는 기능도 같아야 하고, operation set이 같은 인터페이스들은 하나로 합친다(IMonitor 예).
+- **Operation** [Final p42]: 이름이 기능 전체를 결과 중심으로 나타내고(outcome-revealing, implementation free), 여러 인터페이스에서 같은 기능은 같은 이름이다. 인자·반환 타입이 있고 구현이 아니라 명세(데이터 추상화)다.
+- **컴포넌트 설계 평가** [Final p36]: UC·QA를 충족하는 컴포넌트가 모두 있고 책임이 명확하다. 규모(너무 작으면 Shotgun surgery, 너무 크면 낮은 응집·강한 결합), 응집도(기능 하나·변경 요인 하나), 결합도(강한 incoming은 ripple effect, 강한 outgoing은 독립성 약화), Component/Port Multiplicity(성능·가용성), 노드 간 통신의 Protocol 표현과 Deployment View 일관성을 본다.
 - **Façade를 남용하지 않는다.** 메시지 하나를 여러 컴포넌트에 나눠 보내는 것은 Façade가 아니다.
-- **Structure**: SW 컴포넌트가 배치되는 노드마다 구조도(Simplified/Strict)와 Component List가 있다. Strict 버전은 Port와 통신 stereotype. 본문에 적은 기법이 그림에 보여야 한다.
-- **Interface 명세**: 인터페이스마다 `«interface»` Class Diagram으로 operation·인자·반환 타입이 정의되어 있고, Sequence의 message가 그 operation과 같다. Component·Port multiplicity가 성능·가용성 설계(4장 결정)와 맞다.
-- **Sequence**: lifeline은 컴포넌트 인스턴스이고 노드가 Deployment와 같다. message는 받는 쪽 인터페이스 operation이고 인자가 일치한다. alt/opt/loop를 쓰고, «include»는 Interaction Use로 표현한다. UC와 동작이 일치하고 노드 구획을 표시한다.
+- **Structure**: SW 컴포넌트가 배치되는 노드마다 구조도(Simplified/Strict)와 Component List가 있다(범위 밖 노드는 7절 "5장 범위" 결정을 따른다). Structure View는 SEI Module View에 대응하므로 UML component type으로 그리고, Layer는 «layer» package, Layer 의존은 점선 화살표(Depends-on), 노드 밖 요소는 경계 인터페이스로만 둔다 [Final p9, p14]. Strict 버전은 Port와 통신 stereotype(노드 밖 Port는 Protocol과 상대 수 `[n]`, 노드 안 Port는 «call»). 그림 제목이나 본문에 노드 대수(Multiplicity)와 그 근거(처리량·가용성)가 있다. 본문에 적은 기법이 그림에 보여야 한다.
+- **설계 기법 이름**: 본문의 Tactic 이름은 강의 `4.Architectural Tactics.pdf`에 있는 이름만 쓴다(예: Exception detection: Timeout, Reconfiguration, Retry, Time stamp, Increase Resources, Limit Event Response, Introduce Concurrency, Manage Sampling Rate, Removal from service, Ping/Echo, Interlock, Rollback). 강의에 없는 이름은 지적한다.
+- **Component List** [Final p92–93]: 열은 `Layer | Component | Component Responsibility | Provided Interfaces | Provided Interfaces 설명`이고, 제공 인터페이스가 여러 개면 앞 세 칸을 비운 줄로 잇는다. 설명 칸에 기능 설명과 operation(`· operation(인자): 반환`)이 있다(7절 결정). 그림의 컴포넌트·인터페이스와 표의 행이 빠짐없이 같다. 복합 컴포넌트 안의 부품 인터페이스도 "부품 ○○이 제공, 안에서만 씀"으로 적는다.
+- **Interface 명세**: 모든 제공 인터페이스에 operation·인자·반환 타입이 정의되어 있고(이 과제는 Component List 설명 칸), Sequence의 message가 그 operation과 이름·인자가 같다. Component·Port multiplicity가 성능·가용성 설계(4장 결정)와 맞다.
+- **Sequence**: lifeline은 컴포넌트 인스턴스(`인스턴스: 컴포넌트`)이고 노드 구획(box)이 Deployment의 노드와 같다. 복합 컴포넌트의 부품은 `컴포넌트/부품`으로, DB·저장소는 DAC 뒤에 있으므로 lifeline으로 그리지 않는다. message는 받는 쪽 인터페이스 operation이고 인자가 일치한다(Gateway와 장치 사이는 2장 External Interface의 operation). alt/opt/loop를 쓰고, «include»는 Interaction Use(ref)로 표현한다. UC와 동작이 일치한다. 템플릿은 Detailed UC 3개(QA와 관련이 클수록 좋음)이며 [Final p94], UC 흐름에 드러나지 않는 QA(노드 장애 인수 등)는 별도 Sequence로 그려도 된다.
 - **Deployment**
   - EE는 «external» 노드, External Interface는 Comm. Path로 잇는다. 존재·방향·Protocol·Multiplicity가 모두 맞아야 한다.
   - 서버 → 스마트폰 방향 Comm. Path는 지적 대상이다.
@@ -515,6 +525,16 @@ QA-01 Design Decision을 기준 사례로 삼는다. 다른 QA 절도 아래 형
   - 서버가 1대뿐이면 다운 시 대책을 적는다.
   - Comm. Path의 Protocol·방향은 Gateway port의 Protocol, Provided·Required 인터페이스와 일관되어야 한다.
   - 노드 이름과 역할(Primary, Hot/Warm/Cold Spare 등)을 쓰고, Spec의 BL 컴포넌트가 Structure와 같아야 한다.
+  - 노드 안의 «artifact»는 그 노드 Structure View의 컴포넌트와 1:1로 같다(FC·GW·DAC 포함). 범위 밖이라 Structure View가 없는 노드는 아티팩트 없이 그 사실을 표시한다.
+
+### 8.3 5장 일관성 점검 순서 (이 과제에서 쓰는 방법)
+
+- [ ] **4장 이름 그대로**: 4장 그림·표의 컴포넌트·인터페이스·노드 이름이 5장에 바뀌지 않고 나온다. 4장에 없던 컴포넌트는 "이 장에서 처음 식별한 것"으로 Component List에 있고, 4장 인터페이스를 Client별로 나눈 경우(ISP) 그 대응이 본문에 적혀 있다.
+- [ ] **범위**: 5장의 모든 컴포넌트가 UC-01~05 흐름(대안·예외 포함)이나 QA-01~05 결정에 쓰인다. 반대로 UC-01~05의 단계·대안·예외가 쓰는 데이터 접근(예: UC-02 E1의 [장비 상태] 기록)마다 그 일을 하는 컴포넌트와 인터페이스가 있다.
+- [ ] **네 곳 대조**: Structure 그림(Simplified·Strict) ↔ Component List ↔ Sequence lifeline·message ↔ Deployment 아티팩트·Specification의 BL 목록이 같은 이름·같은 집합이다. 그림 원본(`structure_*.iuml`, `gen_structure_strict.py`, `gen_ch5_deployment.py`)과 PNG가 최신이다.
+- [ ] **"○○ 노드와 같음"**: 그렇게 적은 칸이 가리키는 노드에 실제로 그 컴포넌트·인터페이스와 설명이 있다. 앞 노드에서 컴포넌트를 지우면 뒤 노드 칸에 설명을 옮긴다.
+- [ ] **Comm. Path ↔ Port**: 경로의 Protocol·방향이 그 경로를 쓰는 GW·FC·DAC Port의 stereotype과 같다. Port가 없는 경로는 범위 밖 기능용이라고 밝혀져 있다.
+- [ ] **그림 번호**: 절·그림을 지우거나 옮긴 뒤 번호와 참조, 조사를 3.0.1 방법으로 다시 확인한다.
 
 ---
 
