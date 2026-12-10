@@ -14,13 +14,13 @@ skinparam noteBorderColor #181818
 hide footbox
 
 participant ":장비점검Timer" as TM
-participant ":주기스케줄러\n(감시 노드 k)" as SC
-participant ":재조회\n(감시 노드 k)" as RQ
-participant ":상태조회GW\n(감시 노드 k)" as PQ
+participant ":ScheduleCheck\n(감시 노드 k)" as SC
+participant ":RecheckDevice\n(감시 노드 k)" as RQ
+participant ":StatusQueryGW\n(감시 노드 k)" as PQ
 participant ":잠금장치\n(단절 지역)" as DEV
-participant ":판정\n(감시 노드 k)" as JD
-participant ":장비상태DAC\n(감시 노드 k)" as ED
-participant ":거래DAC\n(감시 노드 k)" as TD
+participant ":JudgeFault\n(감시 노드 k)" as JD
+participant ":EquipmentStatusDAC\n(감시 노드 k)" as ED
+participant ":TransactionDAC\n(감시 노드 k)" as TD
 participant ":앱푸시서버" as PUSH
 note over DEV
 t=0 통신 단절

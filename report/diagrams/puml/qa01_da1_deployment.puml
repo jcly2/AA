@@ -16,38 +16,38 @@ node "이용자 단말\n(이용자 앱)" as APPD <<external device>>
 
 node "대여·반납 노드 [1] {16 vCPU}" as N_TX <<device>> {
   node "애플리케이션 런타임" as N_TX_EE <<executionEnvironment>> {
-    artifact "반납처리" as A_RT <<artifact>>
-    artifact "대여처리" as A_RN <<artifact>>
-    artifact "예약처리" as A_RV <<artifact>>
-    artifact "거래DAC" as A_TX_TD <<artifact>>
-    artifact "정산DAC" as A_TX_SD <<artifact>>
+    artifact "ProcessReturn" as A_RT <<artifact>>
+    artifact "ProcessRental" as A_RN <<artifact>>
+    artifact "ProcessReservation" as A_RV <<artifact>>
+    artifact "TransactionDAC" as A_TX_TD <<artifact>>
+    artifact "SettlementDAC" as A_TX_SD <<artifact>>
   }
 }
 node "후속 처리 노드 [5] {16 vCPU}" as N_AF <<device>> {
   node "애플리케이션 런타임" as N_AF_EE <<executionEnvironment>> {
-    artifact "파손판정" as A_DM <<artifact>>
-    artifact "정산결제" as A_ST <<artifact>>
-    artifact "거래DAC" as A_AF_TD <<artifact>>
-    artifact "정산DAC" as A_AF_SD <<artifact>>
-    artifact "반납영상DAC" as A_AF_VD <<artifact>>
-    artifact "거래복제본DAC" as A_AF_RDA <<artifact>>
+    artifact "InspectDamage" as A_DM <<artifact>>
+    artifact "SettleFees" as A_ST <<artifact>>
+    artifact "TransactionDAC" as A_AF_TD <<artifact>>
+    artifact "SettlementDAC" as A_AF_SD <<artifact>>
+    artifact "ReturnImageDAC" as A_AF_VD <<artifact>>
+    artifact "TransactionReplicaDAC" as A_AF_RDA <<artifact>>
   }
 }
 node "장비 감시 노드 [5] {16 vCPU}" as N_MON <<device>> {
   node "애플리케이션 런타임" as N_MON_EE <<executionEnvironment>> {
-    artifact "장비상태조회" as A_HC <<artifact>>
-    artifact "거래DAC" as A_MON_TD <<artifact>>
-    artifact "장비상태DAC" as A_MON_ED <<artifact>>
+    artifact "MonitorEquipment" as A_HC <<artifact>>
+    artifact "TransactionDAC" as A_MON_TD <<artifact>>
+    artifact "EquipmentStatusDAC" as A_MON_ED <<artifact>>
   }
 }
 node "조회 노드 [2] {16 vCPU}" as N_QR <<device>> {
   node "애플리케이션 런타임" as N_QR_EE <<executionEnvironment>> {
-    artifact "대여소조회" as A_SQ <<artifact>>
-    artifact "거래복제본DAC" as A_QR_RDA <<artifact>>
+    artifact "QueryStation" as A_SQ <<artifact>>
+    artifact "TransactionReplicaDAC" as A_QR_RDA <<artifact>>
   }
 }
 
-node "판정작업전달\n(QA-05에서 결정)" as N_MQ <<device>>
+node "InspectionQueue\n(QA-05에서 결정)" as N_MQ <<device>>
 
 node "거래 DB 서버" as D_TX <<device>> {
   node "DBMS" as D_TX_EE <<executionEnvironment>> {

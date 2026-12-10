@@ -8,12 +8,12 @@ left to right direction
 
 node "후속 처리 노드 [6] {16 vCPU, 결제처리 Timer 1분 주기로 정산 시작}" as N_AF <<device>> {
   node "애플리케이션 런타임" as N_AF_EE <<executionEnvironment>> {
-    artifact "정산결제" as A_ST <<artifact>>
-    artifact "파손판정" as A_DM <<artifact>>
-    artifact "반납영상DAC" as A_VD <<artifact>>
-    artifact "정산DAC" as A_SD <<artifact>>
-    artifact "거래DAC" as A_TD <<artifact>>
-    artifact "거래복제본DAC" as A_RDA <<artifact>>
+    artifact "SettleFees" as A_ST <<artifact>>
+    artifact "InspectDamage" as A_DM <<artifact>>
+    artifact "ReturnImageDAC" as A_VD <<artifact>>
+    artifact "SettlementDAC" as A_SD <<artifact>>
+    artifact "TransactionDAC" as A_TD <<artifact>>
+    artifact "TransactionReplicaDAC" as A_RDA <<artifact>>
   }
 }
 

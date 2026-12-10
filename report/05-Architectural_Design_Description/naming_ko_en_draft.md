@@ -179,3 +179,24 @@
 3. **노드 밖 Port 이름**: 3절처럼 p/r 규칙을 노드 밖 Port에도 적용한다(지금 `pLock` 등은 요구 Port인데 p로 시작한다). 이렇게 하면 가이드 7절의 "5장 Structure 표기" 결정에 있는 Port 예시도 함께 고쳐야 한다.
 4. **가이드 7절 "5장 컴포넌트 명명" 결정**: 한글 예시(반납처리FC, 상태조회GW 등)를 영문으로 바꾸고, 4장 이름과의 대응을 5장 첫머리 대응표로 밝힌다는 줄을 추가한다.
 5. **노드 이름**: 4장·Deployment와 맞추기 위해 한글로 둔다(대여·반납 노드 등). 영문 병기가 필요하면 Deployment 그림에만 붙인다.
+
+## 6. 4장에만 나오는 이름 (12-10 추가)
+
+4장도 5장과 같은 영문 이름을 쓴다. 4장에만 나오는 이름(탈락한 DA, 5장에서 나눈 인터페이스)은 다음과 같이 정했다. Timer Actor(결제처리Timer, 장비점검Timer)와 외부 장치·시스템 이름은 2·3장 이름이라 한글로 둔다.
+
+| 4장 한글 | 영문 | 비고 |
+| --- | --- | --- |
+| 대여소조회 / I대여소조회 | QueryStation / IStationQuery | |
+| 예약처리 / I예약요청 | ProcessReservation / IReservation | |
+| 공유작업자풀 | SharedWorkerPool | QA-01 DA #2 |
+| 메시지수신 / I앱요청 / p앱 | ReceiveMessage / IAppRequest / pApp | QA-01 DA #2 |
+| 작업스케줄러 / I작업등록 / I작업배정 | ScheduleWork / IWorkRegister / IWorkAssign | QA-01 DA #2 |
+| 우선순위큐 / I큐적재 | PriorityQueue / IEnqueue | QA-01 DA #2 |
+| 원본DAC / I원본기록 | PrimaryDAC / IPrimaryRecord | QA-01 DA #2 |
+| 상태복제 | ReplicateState | QA-02 DA #2 |
+| 정산마스터 / I결제작업 / I결제작업보고 | SettlementMaster / IPaymentJob / IPaymentJobReport | QA-03 DA #2 |
+| I거래기록 | ITransactionRecord | 5장에서 ISP로 나눔 |
+| I잠금제어 | ILockControl | 5장에서 ILock·IUnlock·ILockStatus로 나눔 |
+| I현황조회 | IReplicaQuery | |
+| I장치상태 | IDeviceStatus | |
+| p장치 / p통보 | rDevice / pReturnNotice | 요구 Port는 r |

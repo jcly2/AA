@@ -73,37 +73,37 @@
         <mxCell id="N_TX_EE" parent="N_TX" style="shape=cube;size=8;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;fillColor=none;verticalAlign=top;align=left;spacingLeft=6;spacingTop=2;labelBackgroundColor=#FFFFFF;" value="&lt;i&gt;«executionEnvironment»&lt;/i&gt; 애플리케이션 런타임" vertex="1">
           <mxGeometry x="12" y="50" width="641" height="307.6" as="geometry" />
         </mxCell>
-        <mxCell id="A_RT" parent="N_TX_EE" style="html=1;whiteSpace=wrap;rounded=1;arcSize=6;absoluteArcSize=1;fillColor=#F1F1F1;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;" value="&lt;i&gt;«artifact»&lt;/i&gt;&lt;br&gt;반납처리" vertex="1">
+        <mxCell id="A_RT" parent="N_TX_EE" style="html=1;whiteSpace=wrap;rounded=1;arcSize=6;absoluteArcSize=1;fillColor=#F1F1F1;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;" value="&lt;i&gt;«artifact»&lt;/i&gt;&lt;br&gt;ProcessReturn" vertex="1">
           <mxGeometry height="41.6" width="102.0" x="12" y="142" as="geometry" />
         </mxCell>
         <mxCell id="A_RT__icon" parent="A_RT" style="shape=note;size=5;html=1;fillColor=#F1F1F1;strokeColor=#181818;" value="" vertex="1">
           <mxGeometry height="14" width="12" x="84.0" y="5" as="geometry" />
         </mxCell>
-        <mxCell id="A_RN" parent="N_TX_EE" style="html=1;whiteSpace=wrap;rounded=1;arcSize=6;absoluteArcSize=1;fillColor=#F1F1F1;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;" value="&lt;i&gt;«artifact»&lt;/i&gt;&lt;br&gt;대여처리" vertex="1">
+        <mxCell id="A_RN" parent="N_TX_EE" style="html=1;whiteSpace=wrap;rounded=1;arcSize=6;absoluteArcSize=1;fillColor=#F1F1F1;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;" value="&lt;i&gt;«artifact»&lt;/i&gt;&lt;br&gt;ProcessRental" vertex="1">
           <mxGeometry height="41.6" width="102.0" x="12" y="30" as="geometry" />
         </mxCell>
         <mxCell id="A_RN__icon" parent="A_RN" style="shape=note;size=5;html=1;fillColor=#F1F1F1;strokeColor=#181818;" value="" vertex="1">
           <mxGeometry height="14" width="12" x="84.0" y="5" as="geometry" />
         </mxCell>
-        <mxCell id="A_RV" parent="N_TX_EE" style="html=1;whiteSpace=wrap;rounded=1;arcSize=6;absoluteArcSize=1;fillColor=#F1F1F1;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;" value="&lt;i&gt;«artifact»&lt;/i&gt;&lt;br&gt;예약처리" vertex="1">
-          <mxGeometry height="41.6" width="102.0" x="12" y="254" as="geometry" />
+        <mxCell id="A_RV" parent="N_TX_EE" style="html=1;whiteSpace=wrap;rounded=1;arcSize=6;absoluteArcSize=1;fillColor=#F1F1F1;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;" value="&lt;i&gt;«artifact»&lt;/i&gt;&lt;br&gt;ProcessReservation" vertex="1">
+          <mxGeometry height="41.6" width="124" x="12" y="254" as="geometry" />
         </mxCell>
         <mxCell id="A_RV__icon" parent="A_RV" style="shape=note;size=5;html=1;fillColor=#F1F1F1;strokeColor=#181818;" value="" vertex="1">
-          <mxGeometry height="14" width="12" x="84.0" y="5" as="geometry" />
+          <mxGeometry height="14" width="12" x="106.0" y="5" as="geometry" />
         </mxCell>
-        <mxCell id="A_RC" parent="N_TX_EE" style="html=1;whiteSpace=wrap;rounded=1;arcSize=6;absoluteArcSize=1;fillColor=#F1F1F1;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;" value="&lt;i&gt;«artifact»&lt;/i&gt;&lt;br&gt;중단처리정리" vertex="1">
-          <mxGeometry height="41.6" width="116.0" x="511.0" y="254" as="geometry" />
+        <mxCell id="A_RC" parent="N_TX_EE" style="html=1;whiteSpace=wrap;rounded=1;arcSize=6;absoluteArcSize=1;fillColor=#F1F1F1;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;" value="&lt;i&gt;«artifact»&lt;/i&gt;&lt;br&gt;RecoverInterrupted" vertex="1">
+          <mxGeometry height="41.6" width="144" x="483" y="254" as="geometry" />
         </mxCell>
         <mxCell id="A_RC__icon" parent="A_RC" style="shape=note;size=5;html=1;fillColor=#F1F1F1;strokeColor=#181818;" value="" vertex="1">
-          <mxGeometry height="14" width="12" x="98.0" y="5" as="geometry" />
+          <mxGeometry height="14" width="12" x="126.0" y="5" as="geometry" />
         </mxCell>
-        <mxCell id="A_TD" parent="N_TX_EE" style="html=1;whiteSpace=wrap;rounded=1;arcSize=6;absoluteArcSize=1;fillColor=#F1F1F1;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;" value="&lt;i&gt;«artifact»&lt;/i&gt;&lt;br&gt;거래DAC" vertex="1">
+        <mxCell id="A_TD" parent="N_TX_EE" style="html=1;whiteSpace=wrap;rounded=1;arcSize=6;absoluteArcSize=1;fillColor=#F1F1F1;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;" value="&lt;i&gt;«artifact»&lt;/i&gt;&lt;br&gt;TransactionDAC" vertex="1">
           <mxGeometry height="41.6" width="144.0" x="483.0" y="30" as="geometry" />
         </mxCell>
         <mxCell id="A_TD__icon" parent="A_TD" style="shape=note;size=5;html=1;fillColor=#F1F1F1;strokeColor=#181818;" value="" vertex="1">
           <mxGeometry height="14" width="12" x="126.0" y="5" as="geometry" />
         </mxCell>
-        <mxCell id="A_SD" parent="N_TX_EE" style="html=1;whiteSpace=wrap;rounded=1;arcSize=6;absoluteArcSize=1;fillColor=#F1F1F1;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;" value="&lt;i&gt;«artifact»&lt;/i&gt;&lt;br&gt;정산DAC" vertex="1">
+        <mxCell id="A_SD" parent="N_TX_EE" style="html=1;whiteSpace=wrap;rounded=1;arcSize=6;absoluteArcSize=1;fillColor=#F1F1F1;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;" value="&lt;i&gt;«artifact»&lt;/i&gt;&lt;br&gt;SettlementDAC" vertex="1">
           <mxGeometry height="41.6" width="144.0" x="483.0" y="142" as="geometry" />
         </mxCell>
         <mxCell id="A_SD__icon" parent="A_SD" style="shape=note;size=5;html=1;fillColor=#F1F1F1;strokeColor=#181818;" value="" vertex="1">

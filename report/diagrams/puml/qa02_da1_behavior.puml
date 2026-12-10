@@ -15,10 +15,10 @@ hide footbox
 
 participant ":인식리더기" as RD
 participant ":부하분산기" as LB
-participant ":반납처리\n(노드 1)" as N1
-participant ":중단처리정리\n(노드 2)" as SC
-participant ":반납처리\n(노드 2)" as N2
-participant ":거래DAC\n(각 노드)" as TDB
+participant ":ProcessReturn\n(노드 1)" as N1
+participant ":RecoverInterrupted\n(노드 2)" as SC
+participant ":ProcessReturn\n(노드 2)" as N2
+participant ":TransactionDAC\n(각 노드)" as TDB
 participant ":잠금장치" as LK
 RD -> LB : 태그 인식 통보
 LB -> N1 : 전달

@@ -15,52 +15,52 @@ package "대여소 장치" as PX {
 }
 
 package "대여·반납 (노드 1대)" as P1 {
-    component "반납처리" as RT {
-      portin "p통보" as RT_IN
-      portout "p장치" as RT_OUT
+    component "ProcessReturn" as RT {
+      portin "pReturnNotice" as RT_IN
+      portout "rDevice" as RT_OUT
     }
-    component "대여처리" as RN
-    component "예약처리" as RV
+    component "ProcessRental" as RN
+    component "ProcessReservation" as RV
 }
 
-component "판정작업전달\n(QA-05에서 결정)" as MQ
-() "I촬영" as ICM
-() "I반납통보" as IRN
-() "I잠금제어" as ILK
-() "I표시" as IKS
-() "I장치상태" as IDS
-() "I대여요청" as IRQ
-() "I예약요청" as IRV
-() "I대여소조회" as ISQ
+component "InspectionQueue\n(QA-05에서 결정)" as MQ
+() "ICapture" as ICM
+() "IReturnNotice" as IRN
+() "ILockControl" as ILK
+() "IDisplay" as IKS
+() "IDeviceStatus" as IDS
+() "IRental" as IRQ
+() "IReservation" as IRV
+() "IStationQuery" as ISQ
 
 package "후속 처리 (노드 5대)" as P2 {
-    component "파손판정" as DM {
-      portout "p장치" as DM_OUT
+    component "InspectDamage" as DM {
+      portout "rDevice" as DM_OUT
     }
-    component "정산결제" as ST
+    component "SettleFees" as ST
 }
 
 package "장비 감시 (노드 5대)" as P3 {
-    component "장비상태조회" as HC {
-      portout "p장치" as HC_OUT
+    component "MonitorEquipment" as HC {
+      portout "rDevice" as HC_OUT
     }
 }
 
 package "조회 (노드 2대)" as P4 {
-    component "대여소조회" as SQ
+    component "QueryStation" as SQ
 }
 
 package "데이터 접근" as PD {
-  component "거래복제본DAC\n(거래 DB 복제본)" as RDA
-  () "I현황조회" as IRD
-  component "거래DAC" as TD
-  () "I거래기록" as ITX
-  component "정산DAC" as SD
-  () "I정산기록" as ISD
-  component "장비상태DAC" as ED
-  () "I장비상태기록" as IED
-  component "반납영상DAC" as VD
-  () "I영상기록" as IVD
+  component "TransactionReplicaDAC\n(거래 DB 복제본)" as RDA
+  () "IReplicaQuery" as IRD
+  component "TransactionDAC" as TD
+  () "ITransactionRecord" as ITX
+  component "SettlementDAC" as SD
+  () "ISettlementRecord" as ISD
+  component "EquipmentStatusDAC" as ED
+  () "IEquipmentStatusRecord" as IED
+  component "ReturnImageDAC" as VD
+  () "IImageRecord" as IVD
   RDA -left- IRD
   IRD -[hidden]left- TD
   TD -left- ITX
@@ -107,8 +107,8 @@ RV -[norank]- IRV
 SQ -[norank]- ISQ
 
 ' Asynchronous hand-off from return confirmation to damage inspection.
-RT -[norank]-> MQ : I판정작업등록
-MQ -[norank]-> DM : I판정실행
+RT -[norank]-> MQ : IInspectionJob
+MQ -[norank]-> DM : IInspection
 
 ' Application-to-data-access dependencies.
 RT -[norank]-( ITX
@@ -120,5 +120,5 @@ IRD )-[norank]- ST
 ISD )-[norank]- ST
 HC -[norank]-( IED
 DM -[norank]-( IVD
-' 예약처리(RV)의 거래·정산 기록 연결은 QA-01과 관계없어 생략한다.
+' ProcessReservation(RV)의 거래·정산 기록 연결은 QA-01과 관계없어 생략한다.
 @enduml

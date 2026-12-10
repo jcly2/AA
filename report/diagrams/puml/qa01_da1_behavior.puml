@@ -12,12 +12,12 @@ skinparam noteBorderColor #181818
 hide footbox
 
 participant ":인식리더기" as RD
-participant ":반납처리\n(대여·반납 그룹)" as RT
-participant ":거래DAC\n(대여·반납 그룹)" as TDB
+participant ":ProcessReturn\n(대여·반납 그룹)" as RT
+participant ":TransactionDAC\n(대여·반납 그룹)" as TDB
 participant ":잠금장치" as LK
 participant ":키오스크" as KS
-participant ":판정작업전달\n(QA-05에서 결정)" as MQ
-participant ":파손판정\n(후속 처리 그룹)" as DM
+participant ":InspectionQueue\n(QA-05에서 결정)" as MQ
+participant ":InspectDamage\n(후속 처리 그룹)" as DM
 
 note over MQ, DM
 같은 시각 다른 그룹의 부하

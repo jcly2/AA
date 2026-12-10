@@ -14,10 +14,10 @@ skinparam noteBorderColor #181818
 hide footbox
 
 participant ":인식리더기" as RD
-participant ":반납처리\n(처리 노드)" as A
-participant ":상태복제\n(대기 노드 1)" as CP
-participant ":반납처리\n(대기 노드 1)" as S
-participant ":거래DAC\n(각 노드)" as TDB
+participant ":ProcessReturn\n(처리 노드)" as A
+participant ":ReplicateState\n(대기 노드 1)" as CP
+participant ":ProcessReturn\n(대기 노드 1)" as S
+participant ":TransactionDAC\n(각 노드)" as TDB
 participant ":잠금장치" as LK
 RD -> A : 태그 인식 통보
 A -> TDB : 처리 행 기록(반납 처리 중, 버전 1)

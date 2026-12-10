@@ -14,10 +14,10 @@ skinparam noteBorderColor #181818
 hide footbox
 
 participant ":인식리더기" as RD
-participant ":메시지수신" as IN
-participant ":작업스케줄러" as SC
-participant ":공유작업자풀\n(반납 처리 실행)" as WP
-participant ":원본DAC" as OD
+participant ":ReceiveMessage" as IN
+participant ":ScheduleWork" as SC
+participant ":SharedWorkerPool\n(반납 처리 실행)" as WP
+participant ":PrimaryDAC" as OD
 participant ":잠금장치" as LK
 participant ":키오스크" as KS
 note over SC, WP

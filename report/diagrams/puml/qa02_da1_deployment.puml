@@ -17,12 +17,12 @@ node "부하 분산기 [2] {Active-Standby}" as LB <<device>>
 
 node "대여·반납 노드 [3] {16 vCPU}" as N_TX <<device>> {
   node "애플리케이션 런타임" as N_TX_EE <<executionEnvironment>> {
-    artifact "반납처리" as A_RT <<artifact>>
-    artifact "대여처리" as A_RN <<artifact>>
-    artifact "예약처리" as A_RV <<artifact>>
-    artifact "중단처리정리" as A_RC <<artifact>>
-    artifact "거래DAC" as A_TD <<artifact>>
-    artifact "정산DAC" as A_SD <<artifact>>
+    artifact "ProcessReturn" as A_RT <<artifact>>
+    artifact "ProcessRental" as A_RN <<artifact>>
+    artifact "ProcessReservation" as A_RV <<artifact>>
+    artifact "RecoverInterrupted" as A_RC <<artifact>>
+    artifact "TransactionDAC" as A_TD <<artifact>>
+    artifact "SettlementDAC" as A_SD <<artifact>>
   }
 }
 

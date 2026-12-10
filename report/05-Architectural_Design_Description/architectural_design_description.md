@@ -26,24 +26,18 @@
 
 <!-- 작성 규칙: **인터페이스 명세**: 각 노드 Component List의 "Provided Interfaces 설명"에 기능 설명과 operation(· operation(인자): 반환)을 함께 적는다. Behavior View의 message는 이 operation과 이름·인자가 같다. 인자의 타입은 이름이 뜻하는 값(ID·시각·금액 등)이며, 반환 타입의 내용은 각 UC의 응답과 같다. 인터페이스 이름은 구현 방식이 아니라 기능으로 지었다. 예를 들어 I조회요청은 장치 종류나 프로토콜을 드러내지 않는다. 장치·외부 시스템의 인터페이스(2장)는 Gateway가 감싸므로, 장치 프로토콜이 바뀌어도 Gateway만 바뀐다. 다른 노드와 같은 컴포넌트의 인터페이스는 처음 나온 노드(대여·반납 노드 등)에만 operation을 적는다. -->
 
-<!-- 작성 규칙: **4장과의 이름 일관성**: 컴포넌트·인터페이스·노드 이름은 4장 그림·표와 같다(예: 반납처리, 중단처리정리, 정산결제, 주기스케줄러·재조회·판정·상태조회GW, 판정작업전달, 거래DAC, I반납통보, I대여요청, I조회요청). 4장에 없던 컴포넌트(FC, 잠금장치GW 같은 GW, 요금결제 등)는 이 장에서 처음 식별한 것이며 Component List에 적는다. 4장 그림 4-1의 I거래기록은 Client별로 나누었다(ISP): I반납기록, I대여기록, I처리행인수, I대여제한기록, I판정결과기록, I거치대서비스기록. 같은 이유로 정산DAC의 인터페이스는 I정산기록·I결제기록·I결제토큰조회로, 장비상태DAC의 인터페이스는 I장비상태기록·I장치이상기록으로 나누었다. 4장에서 장비상태조회 안의 부품이던 상태조회GW는 장치로 나가는 출력이므로 이름은 그대로 두고 system access 층에 둔다. 4장의 판정작업전달은 후속 작업 큐 브로커에 배포하는 큐(일반·재투입)이며, 대여·반납 노드는 판정작업전달GW로 적재하고 후속 처리 노드는 파손판정FC로 받는다. -->
+<!-- 작성 규칙: **4장과의 이름 일관성**: 컴포넌트·인터페이스·노드 이름은 4장 그림·표와 같다(예: ProcessReturn, RecoverInterrupted, SettleFees, ScheduleCheck·RecheckDevice·JudgeFault·StatusQueryGW, InspectionQueue, TransactionDAC, IReturnNotice, IRental, IStatusQuery). 4장에 없던 컴포넌트(FC, LockGW 같은 GW, PayFee 등)는 이 장에서 처음 식별한 것이며 Component List에 적는다. 4장 그림 4-1의 ITransactionRecord는 Client별로 나누었다(ISP): IReturnRecord, IRentalRecord, ITakeover, IRentalRestriction, IInspectionRecord, IDockService. 같은 이유로 SettlementDAC의 인터페이스는 ISettlementRecord·IPaymentRecord·IBillingKey로, EquipmentStatusDAC의 인터페이스는 IEquipmentStatusRecord·IDeviceFault로 나누었다. 4장에서 MonitorEquipment 안의 부품이던 StatusQueryGW는 장치로 나가는 출력이므로 이름은 그대로 두고 system access 층에 둔다. 4장의 InspectionQueue는 후속 작업 큐 브로커에 배포하는 큐(일반·재투입)이며, 대여·반납 노드는 InspectionQueueGW로 적재하고 후속 처리 노드는 InspectionFC로 받는다. -->
 
-**4장 이름과의 대응**: 이 장은 컴포넌트·인터페이스·Port·operation을 영문으로 쓴다. 노드 이름과 공유 데이터 이름(`[대여 정보]` 등), 2장 External Interface의 operation(Gateway와 장치·외부 시스템 사이의 message)은 한글 그대로 둔다. 4장 그림·표의 이름은 다음과 같이 대응한다. "4장 이름"이 "–"인 것은 이 장에서 처음 식별한 컴포넌트다. 각 인터페이스의 operation은 Component List의 "Provided Interfaces 설명"에 `· operation(인자): 반환`으로 적었고, Behavior View의 message와 이름·인자가 같다.
+**4장 이름과의 대응**: 컴포넌트·인터페이스·Port·operation은 4장과 같은 영문 이름을 쓴다. 노드 이름과 공유 데이터 이름(`[대여 정보]` 등), 2장 External Interface의 operation(Gateway와 장치·외부 시스템 사이의 message)은 한글 그대로 둔다. 4장 그림·표와 이름이 달라지거나 이 장에서 처음 나오는 것은 다음과 같다. 각 인터페이스의 operation은 Component List의 "Provided Interfaces 설명"에 `· operation(인자): 반환`으로 적었고, Behavior View의 message와 이름·인자가 같다.
 
-| 4장 이름 | 5장 이름 | 4장 이름 | 5장 이름 |
-| --- | --- | --- | --- |
-| 반납처리 | ProcessReturn | 장비상태조회 | MonitorEquipment |
-| 대여처리 | ProcessRental | 주기스케줄러 / 재조회 / 판정 (장비상태조회의 부품) | ScheduleCheck / RecheckDevice / JudgeFault |
-| 중단처리정리 | RecoverInterrupted | 상태조회GW (4장에서는 장비상태조회의 부품, 이 장에서는 system access 층) | StatusQueryGW |
-| 파손판정 | InspectDamage | 거래DAC / 장비상태DAC / 정산DAC | TransactionDAC / EquipmentStatusDAC / SettlementDAC |
-| 판정재확인 | RecheckInspection | 반납영상DAC / 거래복제본DAC | ReturnImageDAC / TransactionReplicaDAC |
-| 정산결제 | SettleFees | 판정작업전달 (후속 작업 큐 브로커의 큐) | InspectionQueue (main·requeue) |
-| – (FC) | ReturnFC, RentalFC, InspectionFC | – (GW) | LockGW, KioskGW, CameraGW, PaymentGW, PushGW, InspectionQueueGW |
-| – (UC-04 요금 결제) | PayFee | | |
-| I반납통보 / I대여요청 | IReturnNotice / IRental | I판정실행 / I판정작업등록 | IInspection / IInspectionJob |
-| I거래기록 (쓰는 컴포넌트별로 나눔, ISP) | IReturnRecord, IRentalRecord, ITakeover, IRentalRestriction, IInspectionRecord, IDockService | I잠금제어 (쓰는 컴포넌트별로 나눔, ISP) | ILock, IUnlock, ILockStatus |
-| I표시 / I촬영 / I알림발송 | IDisplay / ICapture / INotification | I영상기록 / I정산기록 | IImageRecord / ISettlementRecord |
-| I조회요청 / I조회결과 / I재조회등록 | IStatusQuery / IQueryResult / IRecheck | I장비상태기록 / I장치상태 | IEquipmentStatusRecord / IDeviceStatus |
+| 4장 | 5장 | 이유 |
+| --- | --- | --- |
+| ITransactionRecord (그림 4-1) | IReturnRecord, IRentalRecord, ITakeover, IRentalRestriction, IInspectionRecord, IDockService | 쓰는 컴포넌트별로 나눔(ISP) |
+| ILockControl (그림 4-1) | ILock, IUnlock, ILockStatus | 쓰는 컴포넌트별로 나눔(ISP) |
+| rDevice (그림 4-1의 장치 Port 하나) | GW마다 장치 인터페이스별 Port(rLockDevice, rKioskDevice 등) | 장치 통신을 system access 층 GW로 옮김 |
+| StatusQueryGW (그림 4-15, MonitorEquipment의 부품) | StatusQueryGW (system access 층) | 장치 통신을 system access 층에 모음 |
+| InspectionQueue (그림 4-1의 큐) | InspectionQueue (main·requeue), InspectionQueueGW | 큐는 브로커에 배포하고, 노드에서는 GW가 적재함 |
+| – | ReturnFC, RentalFC, InspectionFC, LockGW, KioskGW, CameraGW, PaymentGW, PushGW, PayFee | 이 장에서 처음 식별 |
 
 ## Structure View
 Structure View는 <!-- 작성안내의 기준대로 -->SEI의 Module View에 대응한다. 컴포넌트는 구현 단위(module)이고, Layer는 «layer» package, Layer 사이의 허용된 호출은 점선 의존 화살표(Depends-on)로 그린다. 노드 밖의 앱·장치·외부 시스템·DB는 상자로 그리지 않고, 노드 경계의 인터페이스(FC가 제공하는 요청 인터페이스, GW·DAC가 요구하는 장치·외부 시스템·DB 인터페이스)로만 나타낸다.
