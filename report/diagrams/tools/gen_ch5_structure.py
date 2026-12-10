@@ -51,15 +51,15 @@ NODES = {
         data=[("DA_TX", "TransactionDAC"), ("DA_EQ", "EquipmentStatusDAC")],
         ext_top={"FC_DEV": ("ITagNotice", "ball", "pTagNotice «TCP» [1]"),
                  "FC_RN": ("IRentalRequest", "ball", "pRentalRequest «HTTP» [1]")},
-        ext_bottom={"GW_MQ": ("IInspectionQueue", "rInspectionQueue «AMQP» [3]"), "GW_PUSH": ("IPushServer", "rPushServer «HTTPS» [1]"),
+        ext_bottom={"GW_MQ": ("IInspectionDelivery", "rInspectionDelivery «AMQP» [3]"), "GW_PUSH": ("IAppPush", "rAppPush «HTTPS» [1]"),
                     "GW_LK": ("ILockDevice", "rLockDevice «TCP» [*]"), "GW_KS": ("IKioskDevice", "rKioskDevice «TCP» [*]"),
-                    "DA_TX": ("ITransactionDB", "rTransactionDB «SQL» [1]"), "DA_EQ": ("IEquipmentStatusDB", "rEquipmentStatusDB «SQL» [1]")},
+                    "DA_TX": ("ITransactionData", "rTransactionData «SQL» [1]"), "DA_EQ": ("IEquipmentStatusData", "rEquipmentStatusData «SQL» [1]")},
         # (인터페이스, 제공 컴포넌트, [요구 컴포넌트]). 요구 컴포넌트가 없으면 위쪽 끝의 ball(노드 밖·주기 호출)
         links=[("IReturnNotice", "BL_RT", ["FC_DEV"]), ("IRental", "BL_RN", ["FC_RN"]),
                ("IInspectionJob", "GW_MQ", ["BL_RT"]), ("INotification", "GW_PUSH", ["BL_RT", "BL_RC"]),
                ("ILock", "GW_LK", ["BL_RT"]), ("IUnlock", "GW_LK", ["BL_RN"]),
                ("ILockStatus", "GW_LK", ["BL_RT", "BL_RN", "BL_RC"]), ("IDisplay", "GW_KS", ["BL_RT", "BL_RN", "BL_RC"]),
-               ("IReturnRecord", "DA_TX", ["BL_RT", "BL_RC"]), ("IRentalRecord", "DA_TX", ["BL_RN", "BL_RC"]),
+               ("IReturnRecord", "DA_TX", ["BL_RT"]), ("IRentalRecord", "DA_TX", ["BL_RN"]),
                ("ITakeover", "DA_TX", ["BL_RC"]), ("IDeviceFault", "DA_EQ", ["BL_RT", "BL_RN", "BL_RC"])]),
     "followup": dict(
         title="후속 처리 노드 [6] (16 vCPU, 5대 + 예비 1대, 모두 처리)",
@@ -69,17 +69,17 @@ NODES = {
         system=[("GW_CM", "CameraGW"), ("GW_KS", "KioskGW"), ("GW_MQ", "InspectionQueueGW"), ("GW_PUSH", "PushGW"),
                 ("GW_PG", "PaymentGW")],
         data=[("DA_IMG", "ReturnImageDAC"), ("DA_TX", "TransactionDAC"), ("DA_RP", "TransactionReplicaDAC"), ("DA_ST", "SettlementDAC")],
-        ext_top={"FC_MQ": ("IInspectionQueue", "socket", "rInspectionQueue «AMQP» [3]")},
+        ext_top={"FC_MQ": ("IInspectionDelivery", "socket", "rInspectionDelivery «AMQP» [3]")},
         ext_bottom={"GW_CM": ("ICameraDevice", "rCameraDevice «TCP» [*]"), "GW_KS": ("IKioskDevice", "rKioskDevice «TCP» [*]"),
-                    "GW_PUSH": ("IPushServer", "rPushServer «HTTPS» [1]"), "GW_MQ": ("IInspectionQueue", "rInspectionQueue «AMQP» [3]"),
-                    "GW_PG": ("IPaymentSystem", "rPaymentSystem «HTTPS» [1]"), "DA_IMG": ("IImageStore", "rImageStore «HTTPS» [1]"),
-                    "DA_TX": ("ITransactionDB", "rTransactionDB «SQL» [1]"), "DA_RP": ("IReplicaDB", "rReplicaDB «SQL» [2]"),
-                    "DA_ST": ("ISettlementDB", "rSettlementDB «SQL» [1]")},
+                    "GW_PUSH": ("IAppPush", "rAppPush «HTTPS» [1]"), "GW_MQ": ("IInspectionDelivery", "rInspectionDelivery «AMQP» [3]"),
+                    "GW_PG": ("IPaymentService", "rPaymentService «HTTPS» [1]"), "DA_IMG": ("IImageArchive", "rImageArchive «HTTPS» [1]"),
+                    "DA_TX": ("ITransactionData", "rTransactionData «SQL» [1]"), "DA_RP": ("ITransactionQuery", "rTransactionQuery «SQL» [2]"),
+                    "DA_ST": ("ISettlementData", "rSettlementData «SQL» [1]")},
         links=[("ISettlementCycle", "BL_ST", []), ("IInspection", "BL_DM", ["FC_MQ"]), ("IFeePayment", "BL_PAY", ["BL_ST"]),
                ("ICapture", "GW_CM", ["BL_DM"]), ("IDisplay", "GW_KS", ["BL_DM"]),
                ("INotification", "GW_PUSH", ["BL_DM", "BL_PAY"]), ("IInspectionRequeue", "GW_MQ", ["BL_RQ"]),
                ("IPaymentApproval", "GW_PG", ["BL_PAY"]), ("IImageRecord", "DA_IMG", ["BL_DM"]),
-               ("IInspectionRecord", "DA_TX", ["BL_DM"]), ("IInspectionRecheck", "DA_TX", ["BL_RQ"]),
+               ("IInspectionRecord", "DA_TX", ["BL_DM"]), ("IPendingInspection", "DA_TX", ["BL_RQ"]),
                ("IRentalRestriction", "DA_TX", ["BL_ST"]),
                ("ISettlementSource", "DA_RP", ["BL_ST"]), ("ISettlementRecord", "DA_ST", ["BL_ST"]),
                ("IPaymentRecord", "DA_ST", ["BL_PAY"]), ("IBillingKey", "DA_ST", ["BL_PAY"])]),
@@ -90,15 +90,17 @@ NODES = {
         parts={"BL_HC": [("SC", "ScheduleCheck\n(200초에 구간 장치 배치,\n구간 lease)"),
                          ("JD", "JudgeFault\n(고장 응답 / 연속 3회 무응답,\n서비스 조정·알림 마무리)"),
                          ("RQ", "RecheckDevice\n(의심·복구 확인 30초,\n복구 감시 60초)")]},
+        sp_top=200,                      # IEquipmentStatusRecord 등 긴 이름이 이웃 연결점과 겹치지 않게
         deleg_top={"BL_HC": "SC"},       # 큰 컴포넌트의 위쪽 바깥 Port가 이어지는 부품
         system=[("GW_DS", "StatusQueryGW"), ("GW_PUSH", "PushGW")],
         data=[("DA_EQ", "EquipmentStatusDAC"), ("DA_TX", "TransactionDAC")],
         ext_top={},
-        ext_bottom={"GW_DS": ("IDeviceStatus", "rDeviceStatus «TCP» [*]"), "GW_PUSH": ("IPushServer", "rPushServer «HTTPS» [1]"),
-                    "DA_EQ": ("IEquipmentStatusDB", "rEquipmentStatusDB «SQL» [1]"), "DA_TX": ("ITransactionDB", "rTransactionDB «SQL» [1]")},
+        ext_bottom={"GW_DS": ("IDeviceStatus", "rDeviceStatus «TCP» [*]"), "GW_PUSH": ("IAppPush", "rAppPush «HTTPS» [1]"),
+                    "DA_EQ": ("IEquipmentStatusData", "rEquipmentStatusData «SQL» [1]"), "DA_TX": ("ITransactionData", "rTransactionData «SQL» [1]")},
         links=[("ICheckCycle", "BL_HC", []), ("IQueryResult", "JD", ["SC", "RQ"]), ("IRecheck", "RQ", ["JD"]),
                ("IStatusQuery", "GW_DS", ["SC", "RQ"]), ("INotification", "GW_PUSH", ["JD"]),
-               ("IEquipmentStatusRecord", "DA_EQ", ["SC", "JD", "RQ"]), ("IDockService", "DA_TX", ["JD"])]),
+               ("ICheckAssignment", "DA_EQ", ["SC"]), ("IEquipmentStatusRecord", "DA_EQ", ["JD"]),
+               ("IAbnormalDevice", "DA_EQ", ["RQ"]), ("IDockService", "DA_TX", ["JD"])]),
 }
 
 
@@ -208,10 +210,13 @@ def order_lanes(segs):
 
 
 def plabel(name):
-    return name if '«' in name else name + '<br>«call»'
+    # Port 이름 아래 줄에 stereotype(과 Multiplicity)을 적는다. 노드 안 Port는 «call»
+    return name.replace(' «', '<br>«', 1) if '«' in name else name + '<br>«call»'
 
 
 def build(spec, strict):
+    global SP_TOP
+    SP_TOP = spec.get("sp_top", 132)      # 위쪽 연결점 간격(인터페이스 이름이 긴 노드는 넓힌다)
     LANE = LANE_SP[strict]
     d = Doc()
     names = {}
