@@ -1,5 +1,0 @@
-@startuml
-title 대여·반납 노드 [3] (16 vCPU, 1대 + 예비 2대, 모두 처리)
-!$STRICT = 0
-!include structure_rental.iuml
-@enduml

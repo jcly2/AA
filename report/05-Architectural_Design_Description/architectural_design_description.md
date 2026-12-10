@@ -40,13 +40,13 @@ SW 컴포넌트가 배치되는 노드는 대여·반납, 후속 처리, 장비 
 <Simplified version>
 
 **그림 5-1. 대여·반납 노드 Structure View (Simplified)**
-![대여·반납 노드 Structure View Simplified](../diagrams/puml/png/structure_rental_simple.png)
+![대여·반납 노드 Structure View Simplified](../diagrams/draw_io/png/ch5_structure_rental_simple.png)
 
 <Strict version>
 
 **그림 5-2. 대여·반납 노드 Structure View (Strict)**
-![대여·반납 노드 Structure View Strict](../diagrams/puml/png/structure_rental_strict.png)
-범례: «layer» 탭 묶음 = Layer, 점선 화살표 = Layer 의존(위 층이 아래 층을 호출. system access와 data access는 business logic 아래의 같은 단계로 나란히 두었으며 서로 호출하지 않는다), 아이콘이 있는 사각형 = Component, 원(ball) = 제공 인터페이스, 반원(socket) = 요구 인터페이스(아래쪽 끝의 I잠금장치·I거래DB 등 = 노드 밖 장치·외부 시스템·DB의 인터페이스), 경계의 작은 사각형 = Port(Strict. p로 시작 = 제공 Port, r로 시작 = 요구 Port, 인터페이스마다 1개. «HTTP»·«TCP»·«AMQP»·«HTTPS»·«SQL» = 노드 밖과의 통신 방식, [n] = 상대 노드·장치 수. «call» = 노드 안의 메서드 호출). 그림 제목 = 노드 이름과 대수 [n].<!-- 원본: Simplified `../diagrams/puml/ch5/structure_rental.iuml`·`structure_rental_simple.puml`, Strict `gen_structure_strict.py`(실행하면 `structure_rental_strict.puml` 생성), PNG: `../diagrams/puml/png/structure_rental_*.png` -->
+![대여·반납 노드 Structure View Strict](../diagrams/draw_io/png/ch5_structure_rental_strict.png)
+범례: «layer» 탭 묶음 = Layer, 점선 화살표 = Layer 의존(위 층이 아래 층을 호출. system access와 data access는 business logic 아래의 같은 단계로 나란히 두었으며 서로 호출하지 않는다), 아이콘이 있는 사각형 = Component, 원(ball) = 제공 인터페이스, 반원(socket) = 요구 인터페이스, ball과 socket이 맞물린 기호 = 노드 안의 제공·요구 연결(기호 옆 이름 = 인터페이스, ball 쪽 = 제공 컴포넌트), 선 위의 검은 점 = 한 인터페이스를 여러 컴포넌트가 쓰는 갈림(점 없이 지나가는 교차는 연결이 아님), 위쪽 끝의 ball·socket = 노드 밖에서 오는 요청·주기 호출, 아래쪽 끝의 socket(I잠금장치·I거래DB 등) = 노드 밖 장치·외부 시스템·DB의 인터페이스, 경계의 작은 사각형 = Port(Strict. 이름은 컴포넌트 안에 적음. p로 시작 = 제공 Port, r로 시작 = 요구 Port, 인터페이스마다 1개. «HTTP»·«TCP»·«AMQP»·«HTTPS»·«SQL» = 노드 밖과의 통신 방식, [n] = 상대 노드·장치 수. «call» = 노드 안의 메서드 호출). 그림 제목 = 노드 이름과 대수 [n].<!-- 원본: `../diagrams/tools/gen_ch5_structure.py`(실행하면 `../diagrams/draw_io/ch5_structure_rental_{simple,strict}.drawio` 생성), PNG: `../diagrams/draw_io/png/ch5_structure_rental_*.png` -->
 
 설계 기법은 다음과 같이 적용했다.
 - **Layer**: 층은 아래로만 호출한다. 앱 요청과 장치 통보는 Front Controller가 받아 업무 컴포넌트를 부른다.
@@ -80,13 +80,13 @@ SW 컴포넌트가 배치되는 노드는 대여·반납, 후속 처리, 장비 
 <Simplified version>
 
 **그림 5-3. 후속 처리 노드 Structure View (Simplified)**
-![후속 처리 노드 Structure View Simplified](../diagrams/puml/png/structure_followup_simple.png)
+![후속 처리 노드 Structure View Simplified](../diagrams/draw_io/png/ch5_structure_followup_simple.png)
 
 <Strict version>
 
 **그림 5-4. 후속 처리 노드 Structure View (Strict)**
-![후속 처리 노드 Structure View Strict](../diagrams/puml/png/structure_followup_strict.png)
-범례: 그림 5-2와 같다. I판정작업큐(후속 작업 큐 브로커의 판정작업전달 큐)는 받는 쪽(위, 파손판정FC)과 보내는 쪽(아래, 판정작업전달GW)에 나누어 그렸다.<!-- 원본: Simplified `../diagrams/puml/ch5/structure_followup.iuml`·`structure_followup_simple.puml`, Strict `gen_structure_strict.py`(→ `structure_followup_strict.puml`), PNG: `../diagrams/puml/png/structure_followup_*.png` -->
+![후속 처리 노드 Structure View Strict](../diagrams/draw_io/png/ch5_structure_followup_strict.png)
+범례: 그림 5-2와 같다. 정산결제와 요금결제는 같은 층의 이웃이라 결합 기호를 옆으로 눕혀 이었다(I요금결제). I정산주기는 결제처리 Timer가 부르는 주기 호출이다. I판정작업큐(후속 작업 큐 브로커의 판정작업전달 큐)는 받는 쪽(위, 파손판정FC)과 보내는 쪽(아래, 판정작업전달GW)에 나누어 그렸다.<!-- 원본: `../diagrams/tools/gen_ch5_structure.py`(→ `../diagrams/draw_io/ch5_structure_followup_{simple,strict}.drawio`), PNG: `../diagrams/draw_io/png/ch5_structure_followup_*.png` -->
 
 설계 기법은 다음과 같이 적용했다.
 - **판정 작업자 풀 (QA-05)**: 파손판정FC가 브로커에서 작업을 받는다(Point-to-Point Messaging). 노드당 미리 받는 작업은 150건, 판정 동시 실행은 32건이다. 파손판정은 결과 커밋과 알림 요청을 마친 뒤 처리 완료를 돌려주고, 그때 FC가 ack를 보낸다. 판정재확인은 5초마다 미완료 작업을 재투입 큐에 다시 넣는다(Retry).
@@ -120,13 +120,13 @@ SW 컴포넌트가 배치되는 노드는 대여·반납, 후속 처리, 장비 
 <Simplified version>
 
 **그림 5-5. 장비 감시 노드 Structure View (Simplified)**
-![장비 감시 노드 Structure View Simplified](../diagrams/puml/png/structure_monitor_simple.png)
+![장비 감시 노드 Structure View Simplified](../diagrams/draw_io/png/ch5_structure_monitor_simple.png)
 
 <Strict version>
 
 **그림 5-6. 장비 감시 노드 Structure View (Strict)**
-![장비 감시 노드 Structure View Strict](../diagrams/puml/png/structure_monitor_strict.png)
-범례: 그림 5-2와 같다. 큰 컴포넌트 안의 컴포넌트는 장비상태조회의 부품이며, Strict 버전에서는 장비상태조회의 바깥 Port(p점검주기·r조회요청·r장비상태기록·r거치대서비스기록·r알림)가 같은 이름의 부품 Port와 외부 인터페이스를 잇는다(Delegation). 판정은 r재조회등록으로 재조회의 I재조회등록을 부른다. 상태조회GW는 조회 결과를 요청한 부품(주기스케줄러·재조회)에 비동기로 돌려주고, 그 부품이 r조회결과로 판정의 I조회결과에 넘긴다. 그래서 상태조회GW는 위 층을 부르지 않는다(Layer 단방향).<!-- 원본: Simplified `../diagrams/puml/ch5/structure_monitor.iuml`·`structure_monitor_simple.puml`, Strict `structure_monitor_strict.puml`, PNG: `../diagrams/puml/png/structure_monitor_*.png` -->
+![장비 감시 노드 Structure View Strict](../diagrams/draw_io/png/ch5_structure_monitor_strict.png)
+범례: 그림 5-2와 같다. 큰 컴포넌트 안의 컴포넌트는 장비상태조회의 부품이며, Strict 버전에서는 장비상태조회의 바깥 Port(p점검주기·r조회요청·r장비상태기록·r거치대서비스기록·r알림)가 같은 이름의 부품 Port와 외부 인터페이스를 잇는다(Delegation). 판정은 r재조회등록으로 재조회의 I재조회등록을 부른다. 상태조회GW는 조회 결과를 요청한 부품(주기스케줄러·재조회)에 비동기로 돌려주고, 그 부품이 r조회결과로 판정의 I조회결과에 넘긴다. 그래서 상태조회GW는 위 층을 부르지 않는다(Layer 단방향).<!-- 원본: `../diagrams/tools/gen_ch5_structure.py`(→ `../diagrams/draw_io/ch5_structure_monitor_{simple,strict}.drawio`), PNG: `../diagrams/draw_io/png/ch5_structure_monitor_*.png` -->
 
 설계 기법은 다음과 같이 적용했다.
 - **적응형 조회 (QA-04)**: 주기스케줄러가 200초에 맡은 구간의 장치를 고르게 배치한다(Ping/Echo). 무응답 장치는 재조회가 30초 간격으로 2회 다시 조회한다(Manage Sampling Rate, Retry).

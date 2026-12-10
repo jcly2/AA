@@ -26,7 +26,7 @@
 | 평가 피드백 예제 | `references/feedback-examples/취약계층돌봄-Interim-Report-Feedback-요약.pdf`, `취약계층돌봄-Final-Report-Feedback-요약-1.pdf` | 평가자가 실제로 지적하는 패턴(4절). 그림 위주 쪽은 텍스트로 추출되지 않으므로 필요하면 이미지로 확인 |
 | 장별 원본 | `report/01-Project_Overview` ~ `report/06-Epilog` | 리뷰 대상 Markdown |
 | 명세 제외 UC·QA | `report/03-Architectural_Drivers/architectural_driver_appendix.md` | 제출 대상 아님. 공유 데이터 사용 UC 대조에만 씀 |
-| Diagram 원본 | `report/diagrams/` (`system_context.mmd`, `use_case_gen.py` 등. 5장은 `puml/ch5/`의 `structure_*.iuml`·`gen_structure_strict.py`·`behavior_*.puml`, `tools/gen_ch5_deployment.py`) | 그림과 표가 일치하는지 확인 |
+| Diagram 원본 | `report/diagrams/` (`system_context.mmd`, `use_case_gen.py` 등. 5장은 `tools/gen_ch5_structure.py`(Structure View), `puml/ch5/`의 `behavior_*.puml`, `tools/gen_ch5_deployment.py`) | 그림과 표가 일치하는지 확인 |
 | 제출 문서 | `submissions/final/*.docx` | 실제 평가 대상. **md와 따로 검토**(6절) |
 | 검토·결정 도구 | `.claude/agents/report-reviewer.md` (Claude Code용 검토 agent), `.claude/skills/grilling/`·`grill-me/` (결정용 grill 스킬) | 2절 "도구로 검토할 때", 7.1 결정 방법. 저장소에 파일을 넣은 뒤 사용한다 |
 | 이전 리뷰·협의 | `reviews/` (`review.md`, `review_interim_pdf.md`, `discussion.md`, `review_architect_*.md` 등 모든 리뷰·협의 파일) | 이미 지적되거나 결정된 사항 확인(7절) |
@@ -442,7 +442,7 @@ QA-01 Design Decision을 기준 사례로 삼는다. 다른 QA 절도 아래 형
 
 | 5장 범위 (12-10) | 5장은 명세 UC-01~05와 QA-01~05를 실현하는 컴포넌트만 그린다. 같은 노드가 맡는 UC-06~15의 컴포넌트(대여·반납 노드의 예약·결제수단·미결제 결제·관제·정비 조치, 후속 처리 노드의 재배치 추천)는 그리지 않는다. 조회 노드는 UC-06·10·11·13·14만 맡으므로 Structure View·Component List 없이 Deployment View에 아티팩트 없는 노드로만 둔다. 4장 노드 표의 "예약 처리"가 5장에 없는 것은 이 결정 때문이며 5장 첫머리 "범위" 문단에 밝혀 둔다. Comm. Path 표는 4장 노드 구성 전체의 경로를 유지하고, 범위 밖 기능만 쓰는 경로는 Structure View에 Port가 없다고 밝힌다 | 5장 첫머리, Deployment View 경로 규칙 |
 | 5장 Interface 명세 위치 (12-10) | 별도 Interface Specification 절(«interface» Class Diagram)을 두지 않는다. operation(이름·인자·반환)은 각 노드 Component List의 "Provided Interfaces 설명"에 `· operation(인자): 반환` 줄로 적는다. 근거: 템플릿 5.1(작성안내 p92–93)의 노드별 항목은 System Structure Model과 Component List뿐이다. 여러 노드에 같은 컴포넌트가 있으면 처음 나온 노드에만 operation을 적고 나머지는 "○○ 노드와 같음" | 5장 "인터페이스 명세" 문단 |
-| 5장 Structure 표기 (12-10) | Module View 표기(작성안내 p9·p14): Layer는 «layer» package, Layer 의존은 점선 화살표, 노드 밖 앱·장치·외부 시스템·DB는 상자 없이 경계 인터페이스(I잠금장치, I거래DB 등)로만 그린다. UML component type으로 그리고 인스턴스로 그리지 않는다. Strict는 제공 Port `p…`, 요구 Port `r…`, 인터페이스마다 Port 1개, 노드 밖 통신 Port에 «HTTP»·«TCP»·«AMQP»·«HTTPS»·«SQL»과 상대 수 `[n]`, 노드 안 Port에 «call». 그림 제목은 노드 이름과 대수 `[n]` | 5장 Structure View 첫머리, 그림 5-2 범례 |
+| 5장 Structure 표기 (12-10) | Module View 표기(작성안내 p9·p14): Layer는 «layer» package, Layer 의존은 점선 화살표, 노드 밖 앱·장치·외부 시스템·DB는 상자 없이 경계 인터페이스(I잠금장치, I거래DB 등)로만 그린다. UML component type으로 그리고 인스턴스로 그리지 않는다. Strict는 제공 Port `p…`, 요구 Port `r…`, 인터페이스마다 Port 1개, 노드 밖 통신 Port에 «HTTP»·«TCP»·«AMQP»·«HTTPS»·«SQL»과 상대 수 `[n]`, 노드 안 Port에 «call». 그림 제목은 노드 이름과 대수 `[n]`. 그림은 PlantUML 자동 배치 대신 `gen_ch5_structure.py`가 좌표를 계산해 draw.io로 그린다(12-10): 선은 수직·수평만, 노드 안 연결은 인터페이스마다 결합 기호 하나를 제공 컴포넌트 위에 두고 여러 요구 컴포넌트는 수평선에서 갈라지며 갈림에 검은 점, 같은 층 이웃은 눕힌 결합 기호 | 5장 Structure View 첫머리, 그림 5-2 범례 |
 | 5장 컴포넌트 명명 (12-10) | 작성안내 p37 관행을 축약형으로 쓴다: FrontController → FC(이후 BL을 대표하는 이름 + FC, 예: 반납처리FC·대여처리FC·파손판정FC), Gateway → GW(장치 + GW, 여러 장치에 같은 목적이면 목적 + GW, 예: 상태조회GW·판정작업전달GW), DAC는 데이터 + DAC, BL은 기능 동사(Handler·Service 등 접미어 없음). 이용자 앱은 개발 범위 밖이라 UI 컴포넌트가 없고 FC만 있다. Timer Actor는 노드 스케줄러가 부르는 제공 인터페이스(I정산주기, I점검주기)로 나타낸다 | 5장 "컴포넌트 명명", 컴포넌트 식별 규칙 표 |
 
 결정을 새로 내리거나 바꾸면 이 표에 한 줄 추가한다. 표의 `review.md`, `discussion.md`는 `reviews/`에 있다.
@@ -531,7 +531,7 @@ QA-01 Design Decision을 기준 사례로 삼는다. 다른 QA 절도 아래 형
 
 - [ ] **4장 이름 그대로**: 4장 그림·표의 컴포넌트·인터페이스·노드 이름이 5장에 바뀌지 않고 나온다. 4장에 없던 컴포넌트는 "이 장에서 처음 식별한 것"으로 Component List에 있고, 4장 인터페이스를 Client별로 나눈 경우(ISP) 그 대응이 본문에 적혀 있다.
 - [ ] **범위**: 5장의 모든 컴포넌트가 UC-01~05 흐름(대안·예외 포함)이나 QA-01~05 결정에 쓰인다. 반대로 UC-01~05의 단계·대안·예외가 쓰는 데이터 접근(예: UC-02 E1의 [장비 상태] 기록)마다 그 일을 하는 컴포넌트와 인터페이스가 있다.
-- [ ] **네 곳 대조**: Structure 그림(Simplified·Strict) ↔ Component List ↔ Sequence lifeline·message ↔ Deployment 아티팩트·Specification의 BL 목록이 같은 이름·같은 집합이다. 그림 원본(`structure_*.iuml`, `gen_structure_strict.py`, `gen_ch5_deployment.py`)과 PNG가 최신이다.
+- [ ] **네 곳 대조**: Structure 그림(Simplified·Strict) ↔ Component List ↔ Sequence lifeline·message ↔ Deployment 아티팩트·Specification의 BL 목록이 같은 이름·같은 집합이다. 그림 원본(`gen_ch5_structure.py`, `gen_ch5_deployment.py`)과 PNG가 최신이다.
 - [ ] **"○○ 노드와 같음"**: 그렇게 적은 칸이 가리키는 노드에 실제로 그 컴포넌트·인터페이스와 설명이 있다. 앞 노드에서 컴포넌트를 지우면 뒤 노드 칸에 설명을 옮긴다.
 - [ ] **Comm. Path ↔ Port**: 경로의 Protocol·방향이 그 경로를 쓰는 GW·FC·DAC Port의 stereotype과 같다. Port가 없는 경로는 범위 밖 기능용이라고 밝혀져 있다.
 - [ ] **그림 번호**: 절·그림을 지우거나 옮긴 뒤 번호와 참조, 조사를 3.0.1 방법으로 다시 확인한다.

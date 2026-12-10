@@ -1,5 +1,0 @@
-@startuml
-title 장비 감시 노드 [3] (16 vCPU, 2대 + 예비 1대, 구간 lease)
-!$STRICT = 0
-!include structure_monitor.iuml
-@enduml
