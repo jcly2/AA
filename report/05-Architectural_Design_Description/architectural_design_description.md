@@ -46,7 +46,7 @@ SW 컴포넌트가 배치되는 노드는 대여·반납, 후속 처리, 장비 
 
 **그림 5-2. 대여·반납 노드 Structure View (Strict)**
 ![대여·반납 노드 Structure View Strict](../diagrams/puml/png/structure_rental_strict.png)
-범례: «layer» 탭 묶음 = Layer, 점선 화살표 = Layer 의존(위 층이 아래 층을 호출), 아이콘이 있는 사각형 = Component, 원(ball) = 제공 인터페이스, 반원(socket) = 요구 인터페이스(아래쪽 끝의 I잠금장치·I거래DB 등 = 노드 밖 장치·외부 시스템·DB의 인터페이스), 경계의 작은 사각형 = Port(Strict. p로 시작 = 제공 Port, r로 시작 = 요구 Port, 인터페이스마다 1개. «HTTP»·«TCP»·«AMQP»·«HTTPS»·«SQL» = 노드 밖과의 통신 방식, [n] = 상대 노드·장치 수. «call» = 노드 안의 메서드 호출). 그림 제목 = 노드 이름과 대수 [n].<!-- 원본: Simplified `../diagrams/puml/ch5/structure_rental.iuml`·`structure_rental_simple.puml`, Strict `gen_structure_strict.py`(실행하면 `structure_rental_strict.puml` 생성), PNG: `../diagrams/puml/png/structure_rental_*.png` -->
+범례: «layer» 탭 묶음 = Layer, 점선 화살표 = Layer 의존(위 층이 아래 층을 호출. system access와 data access는 business logic 아래의 같은 단계로 나란히 두었으며 서로 호출하지 않는다), 아이콘이 있는 사각형 = Component, 원(ball) = 제공 인터페이스, 반원(socket) = 요구 인터페이스(아래쪽 끝의 I잠금장치·I거래DB 등 = 노드 밖 장치·외부 시스템·DB의 인터페이스), 경계의 작은 사각형 = Port(Strict. p로 시작 = 제공 Port, r로 시작 = 요구 Port, 인터페이스마다 1개. «HTTP»·«TCP»·«AMQP»·«HTTPS»·«SQL» = 노드 밖과의 통신 방식, [n] = 상대 노드·장치 수. «call» = 노드 안의 메서드 호출). 그림 제목 = 노드 이름과 대수 [n].<!-- 원본: Simplified `../diagrams/puml/ch5/structure_rental.iuml`·`structure_rental_simple.puml`, Strict `gen_structure_strict.py`(실행하면 `structure_rental_strict.puml` 생성), PNG: `../diagrams/puml/png/structure_rental_*.png` -->
 
 설계 기법은 다음과 같이 적용했다.
 - **Layer**: 층은 아래로만 호출한다. 앱 요청과 장치 통보는 Front Controller가 받아 업무 컴포넌트를 부른다.

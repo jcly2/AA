@@ -11,7 +11,7 @@ Simplified 그림은 structure_*.iuml(Simplified 본문)과 structure_*_simple.p
 import os
 
 HEADER = ["skinparam componentStyle uml2", 'skinparam defaultFontName "Malgun Gothic"', "skinparam shadowing false",
-          "skinparam linetype ortho", "skinparam nodesep 25", "skinparam ranksep 60",
+          "skinparam linetype polyline", "skinparam nodesep 25", "skinparam ranksep 60",
           "skinparam packageStyle folder", "skinparam portFontSize 9"]
 # 노드 밖 요소는 상자로 그리지 않고 인터페이스만 둔다(Module View, 템플릿 표기)
 EXT_IF = {"잠금장치": "I잠금장치", "키오스크": "I키오스크", "결제 대행 시스템": "I결제대행시스템", "앱 푸시 서버": "I앱푸시",
@@ -63,7 +63,7 @@ NODES = {
         ],
         ext_out={"X_MQ": "판정작업전달\\n(후속 작업 큐 브로커)", "X_PUSH": "앱 푸시 서버", "X_LK": "잠금장치", "X_KS": "키오스크",
                  "X_TX": "거래 DB", "X_EQ": "장비 상태 DB"},
-        hints=["L3 -[hidden]right- L4"]),
+        hints=["L4 -[hidden]right- L3", "BL_RT -[hidden]right- BL_RN", "BL_RN -[hidden]right- BL_RC"]),
     "followup": dict(
         title="후속 처리 노드 [6] (16 vCPU, 5대 + 예비 1대, 모두 처리)",
         ifaces={
@@ -99,7 +99,7 @@ NODES = {
         ext_out={"X_CM": "거치대카메라", "X_KS": "키오스크", "X_PUSH": "앱 푸시 서버", "X_MQ": "판정작업전달\\n(후속 작업 큐 브로커) ",
                  "X_PG": "결제 대행 시스템", "X_IMG": "영상 저장소", "X_TX": "거래 DB", "X_RP": "조회용 복제본",
                  "X_ST": "정산 DB"},
-        hints=["L3 -[hidden]right- L4"]),
+        hints=["L3 -[hidden]right- L4", "BL_ST -[hidden]right- BL_RQ", "BL_RQ -[hidden]right- BL_DM"]),
 }
 
 

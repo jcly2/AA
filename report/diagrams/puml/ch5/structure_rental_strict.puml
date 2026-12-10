@@ -2,7 +2,7 @@
 skinparam componentStyle uml2
 skinparam defaultFontName "Malgun Gothic"
 skinparam shadowing false
-skinparam linetype ortho
+skinparam linetype polyline
 skinparam nodesep 25
 skinparam ranksep 60
 skinparam packageStyle folder
@@ -135,5 +135,7 @@ DA_EQ_r0 -down-( X_EQ
 L1 ..> L2
 L2 ..> L3
 L2 ..> L4
-L3 -[hidden]right- L4
+L4 -[hidden]right- L3
+BL_RT -[hidden]right- BL_RN
+BL_RN -[hidden]right- BL_RC
 @enduml

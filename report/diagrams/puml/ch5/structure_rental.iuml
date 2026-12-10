@@ -2,7 +2,7 @@
 skinparam componentStyle uml2
 skinparam defaultFontName "Malgun Gothic"
 skinparam shadowing false
-skinparam linetype ortho
+skinparam linetype polyline
 skinparam nodesep 30
 skinparam ranksep 70
 skinparam packageStyle folder
@@ -90,7 +90,7 @@ BL_RC -down-( I_EQA
 BL_RN -[hidden]right- BL_RT
 BL_RT -[hidden]right- BL_RC
 FC_RN -[hidden]right- FC_DEV
-L3 -[hidden]right- L4
+L4 -[hidden]right- L3
 
 ' ---- 노드 밖 요소는 인터페이스로만 둔다
 () "I잠금장치" as XI_0
