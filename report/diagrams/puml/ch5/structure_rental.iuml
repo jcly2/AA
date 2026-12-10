@@ -22,14 +22,20 @@ package "presentation" as L1 {
 }
 
 package "business logic" as L2 {
-  component "이용자결제관리" as BL_UP
-  component "예약처리" as BL_RV
-  component "요금결제" as BL_PAY
-  component "관제조치처리" as BL_OC
-  component "정비완료처리" as BL_OM
-  component "대여처리" as BL_RN
-  component "반납처리" as BL_RT
-  component "복구스캐너" as BL_RC
+  package "예약·결제" <<package>> as G_RP {
+    component "이용자결제관리" as BL_UP
+    component "예약처리" as BL_RV
+    component "요금결제" as BL_PAY
+  }
+  package "운영 조치" <<package>> as G_OP {
+    component "관제조치처리" as BL_OC
+    component "정비완료처리" as BL_OM
+  }
+  package "반납·대여" <<package>> as G_RR {
+    component "대여처리" as BL_RN
+    component "반납처리" as BL_RT
+    component "복구스캐너" as BL_RC
+  }
   () "I대여요청" as I_RN
   () "I예약요청" as I_RV
   () "I예약만료" as I_RVX
@@ -154,9 +160,8 @@ BL_OC -down-( I_EQR
 
 ' 배치 순서 힌트
 BL_UP -[hidden]right- BL_RV
-BL_RV -[hidden]right- BL_OC
-BL_OC -[hidden]right- BL_OM
-BL_OM -[hidden]right- BL_RN
+G_RP -[hidden]right- G_OP
+G_OP -[hidden]right- G_RR
 BL_RN -[hidden]right- BL_RT
 BL_RT -[hidden]right- BL_RC
 FC_RNV -[hidden]right- FC_OPS

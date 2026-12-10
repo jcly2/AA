@@ -1,0 +1,81 @@
+@startuml
+skinparam defaultFontName "Malgun Gothic"
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 260
+hide footbox
+title sd QA-02 대여·반납 노드 장애 시 처리 인수 (반납 처리 중 노드 1이 멈춤)
+participant ":인식리더기" as RDR <<external>>
+participant ":부하 분산기" as LB <<load balancer>>
+box ":대여·반납 노드 1" #F7F7F7
+  participant "fc1: 반납통보FC" as FC1
+  participant "rt1: 반납처리" as RT1
+  participant "lg1: 잠금장치GW" as LG1
+  participant "td1: 거래DAC" as TD1
+end box
+box ":대여·반납 노드 2" #F7F7F7
+  participant "fc2: 반납통보FC" as FC2
+  participant "rt2: 반납처리" as RT2
+  participant "rc2: 복구스캐너" as RC2
+  participant "lg2: 잠금장치GW" as LG2
+  participant "td2: 거래DAC" as TD2
+end box
+participant ":잠금장치" as LK <<external>>
+
+RDR -> LB : 태그 인식 통보
+LB -> FC1 : 태그인식통보(거치대ID, 자전거ID, 인식시각, 통보일련번호)
+FC1 -> RT1 : 반납접수(거치대ID, 자전거ID, 인식시각, 통보일련번호)
+RT1 -> TD1 : 반납처리시작(자전거ID, 거치대ID, 인식시각, 통보일련번호, 노드ID=1)
+TD1 --> RT1 : 처리행(대여ID, 버전 1, lease 10초)
+RT1 -> LG1 : 잠금(거치대ID)
+LG1 -> LK : 잠금 명령(거치대 ID)
+|||
+destroy FC1
+destroy RT1
+destroy LG1
+destroy TD1
+note over FC1, TD1 : 노드 1 중단. 수신 확인을 보내지 못함
+
+loop health check 1초 간격
+  LB -> FC1 : health check
+end
+note over LB : 3회 연속 응답 없음 → 노드 1을 경로에서 뺀다(3초, Timeout)
+
+RDR -> LB : 재연결 후 미확인 통보 재전송(같은 통보일련번호)
+LB -> FC2 : 태그인식통보(거치대ID, 자전거ID, 인식시각, 통보일련번호)
+activate FC2
+FC2 -> RT2 : 반납접수(거치대ID, 자전거ID, 인식시각, 통보일련번호)
+activate RT2
+RT2 -> TD2 : 반납처리시작(자전거ID, 거치대ID, 인식시각, 통보일련번호, 노드ID=2)
+TD2 --> RT2 : 기존 처리행(반납 처리 중, 소유 노드 1, lease 남음)
+note over RT2 : 새 처리를 시작하지 않고 진행 중인 처리의 결과를 기다린다.\n같은 호출로 결과를 다시 확인한다(가정 29)
+
+note over RC2 : lease 만료(최대 10초) 뒤 2초 주기 스캔
+RC2 -> TD2 : 만료처리행인수(노드ID=2, 최대건수)
+TD2 --> RC2 : 처리행목록(대여ID, 소유 노드 1 → 2, 버전 1 → 2)
+note right of TD2 : 조건부 갱신이라 한 노드만 넘겨받는다\n(Reconfiguration, Transactions)
+RC2 -> LG2 : 잠금상태조회(장치ID)
+LG2 -> LK : 상태 조회(장치 ID)
+LK --> LG2 : 상태 응답(잠김, 응답 시각)
+LG2 --> RC2 : 잠금상태
+alt "잠김"
+  RC2 -> TD2 : 반납확정(대여ID, 버전 2, 잠금확인시각, 반납거치대ID)
+  TD2 --> RC2 : 확정결과(판정작업ID)
+  note right of RC2 : 이후 표시·알림·판정 작업 적재는\n그림 5-13의 [성공]과 같다
+else "해제됨"
+  RC2 -> TD2 : 반납처리해제(대여ID, 버전 2)
+else 상태 조회도 응답 없음
+  RC2 -> TD2 : 반납확인필요기록(대여ID, 버전 2, "잠금 응답 없음")
+end
+
+RT2 -> TD2 : 반납처리시작(같은 통보일련번호)
+TD2 --> RT2 : 기존 결과(반납 확정)
+RT2 --> FC2 : 반납결과(반납 확정)
+deactivate RT2
+FC2 --> LB : 수신확인
+deactivate FC2
+LB --> RDR : 수신확인
+
+note over FC1, TD2 : 노드 1이 되살아나 버전 1로 반납확정을 보내면 버전이 맞지 않아 거부된다(Time stamp, 버전 펜싱).\n노드는 lease가 2초 이상 남았을 때만 장치 명령을 보내므로, 옛 노드의 잠금 명령은 넘겨받기 전에 끝나 그 결과가 잠금상태조회에 나타난다
+@enduml

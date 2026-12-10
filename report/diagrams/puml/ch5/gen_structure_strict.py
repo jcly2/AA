@@ -20,6 +20,7 @@ LAYERS = [("L1", "presentation"), ("L2", "business logic"), ("L3", "system acces
 #  comps: (별칭, 이름, layer, [(제공 Port 이름, [인터페이스 별칭])], [(요구 Port 이름, 인터페이스 별칭 또는 X_ 외부 별칭)])
 #  ext_out: 노드 밖 대상 X_별칭 → 이름
 #  hints: 배치 순서 힌트(hidden 연결)
+#  groups: layer 안의 «package» 업무 묶음 (별칭, 이름, [컴포넌트 별칭])
 NODES = {
     "rental": dict(
         ifaces={
@@ -70,6 +71,9 @@ NODES = {
         ],
         ext_out={"X_MQ": "판정작업전달\\n(후속 작업 큐 브로커)", "X_PUSH": "앱 푸시 서버", "X_LK": "잠금장치", "X_KS": "키오스크",
                  "X_PG": "결제 대행 시스템", "X_ST": "정산 DB", "X_EQ": "장비 상태 DB", "X_TX": "거래 DB"},
+        groups=[("G_RR", "반납·대여", ["BL_RT", "BL_RN", "BL_RC"]),
+                ("G_RP", "예약·결제", ["BL_RV", "BL_UP", "BL_PAY"]),
+                ("G_OP", "운영 조치", ["BL_OC", "BL_OM"])],
         hints=["L3 -[hidden]right- L4"]),
     "followup": dict(
         ifaces={
@@ -150,15 +154,27 @@ def build(spec):
         if lid not in used_layers:
             continue
         out.append('package "%s" as %s {' % (lname, lid))
-        for alias, name, layer, prov, req in spec["comps"]:
-            if layer != lid:
-                continue
-            out.append('  component "%s" as %s {' % (name, alias))
+        grouped = {a: g for g in spec.get("groups", []) for a in g[2]}
+
+        def emit(c, ind):
+            alias, name, _, prov, req = c
+            out.append('%scomponent "%s" as %s {' % (ind, name, alias))
             for k, (pn, _) in enumerate(prov):
-                out.append('    portin "%s" as %s_p%d' % (pn, alias, k))
+                out.append('%s  portin "%s" as %s_p%d' % (ind, pn, alias, k))
             for k, (rn, _) in enumerate(req):
-                out.append('    portout "%s" as %s_r%d' % (rn, alias, k))
+                out.append('%s  portout "%s" as %s_r%d' % (ind, rn, alias, k))
+            out.append(ind + "}")
+        for gid, gname, members in spec.get("groups", []):
+            cs = [c for c in spec["comps"] if c[0] in members and c[2] == lid]
+            if not cs:
+                continue
+            out.append('  package "%s" <<package>> as %s {' % (gname, gid))
+            for c in cs:
+                emit(c, "    ")
             out.append("  }")
+        for c in spec["comps"]:
+            if c[2] == lid and c[0] not in grouped:
+                emit(c, "  ")
         for i, lab in spec["ifaces"].items():
             if owner.get(i) == lid:
                 out.append('  () "%s" as %s' % (lab, i))

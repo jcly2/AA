@@ -68,6 +68,7 @@ else "대여 중" 또는 "재배치 중"(A1)
     RT ->> QG : 판정작업등록(판정작업ID, 대여ID, 자전거ID, 거치대ID)
     QG -> MQ : 일반 큐에 적재 (브로커 2대 이상 기록 뒤 확인)
     note right of QG : 적재 실패는 반납 응답에 영향 없음.\n판정재확인이 40초 뒤 다시 넣는다 (QA-05)
+    ref over QG, MQ : UC-01 파손 점검 (그림 5-14)
   else E2: 실패
     RT -> TD : 반납처리해제(대여ID, 버전)
     RT -> KG : 표시요청(거치대ID, "재거치 안내")
@@ -95,5 +96,4 @@ deactivate RT
 FC --> RDR : 수신확인
 deactivate FC
 
-ref over MQ : UC-01 파손 점검 (그림 5-14)
 @enduml

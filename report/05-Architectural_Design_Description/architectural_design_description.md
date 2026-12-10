@@ -4,7 +4,7 @@
 | 4장 결정 | 이 장에 반영한 곳 |
 | --- | --- |
 | QA-01 DA #1 처리 유형별 전용 자원 분리 | 노드 4종(대여·반납, 후속 처리, 장비 감시, 조회)마다 Structure View를 둔다. 장치 요청은 응답을 받을 노드의 Gateway가 보낸다. 거래·정산·장비 상태 DB와 조회용 복제본에는 노드별 DAC가 따로 붙는다 |
-| QA-02 DA #1 다중 처리 노드와 DB lease 재배정 | 대여·반납 노드 3대가 부하 분산기 [2] 뒤에서 모두 처리한다. 복구스캐너 컴포넌트가 있고, DB 서버는 원본과 동기 대기를 함께 둔다(그림 5-18) |
+| QA-02 DA #1 다중 처리 노드와 DB lease 재배정 | 대여·반납 노드 3대가 부하 분산기 [2] 뒤에서 모두 처리한다. 복구스캐너 컴포넌트가 있고, DB 서버는 원본과 동기 대기를 함께 둔다(그림 5-19). 장애 시 처리 인수는 그림 5-18 |
 | QA-03 DA #1 정산 노드들이 대상을 나누어 가져감 | 후속 처리 노드 6대의 정산결제가 정산 DB에서 대상을 가져간다. 요금결제는 write-ahead 결제 기록을 쓴다(그림 5-16·5-17) |
 | QA-04 DA #2 적응형 조회 주기 | 장비상태조회는 안에 주기스케줄러·재조회큐·판정을 둔 복합 컴포넌트다(그림 5-5·5-6·5-15) |
 | QA-05 DA #1 복제된 메시지 큐와 판정 작업자 풀 | 후속 작업 큐 브로커 [3]을 둔다. 대여·반납 노드는 판정작업전달GW로 적재하고, 후속 처리 노드는 파손판정FC로 받는다. 판정재확인이 재투입한다(그림 5-13·5-14) |
@@ -40,11 +40,12 @@ SW 컴포넌트가 배치되는 노드는 대여·반납, 후속 처리, 장비 
 
 **그림 5-2. 대여·반납 노드 Structure View (Strict)**
 ![대여·반납 노드 Structure View Strict](../diagrams/puml/png/structure_rental_strict.png)
-범례: 사각형 묶음 = Layer(package), 아이콘이 있는 사각형 = Component(«external» = 노드 밖의 앱·장치·외부 시스템·저장소, «timer» = 주기 신호를 보내는 Timer Actor), 원(ball) = 제공 인터페이스, 반원(socket) = 요구 인터페이스, 경계의 작은 사각형 = Port(Strict. p로 시작 = 제공 Port, r로 시작 = 요구 Port, 인터페이스마다 1개. «HTTP»·«TCP»·«AMQP»·«HTTPS»·«SQL» = 노드 밖과의 통신 방식, [n] = 상대 노드·장치 수. stereotype이 없는 Port는 노드 안의 메서드 호출), 화살표 = Timer의 주기 신호.<!-- 원본: Simplified `../diagrams/puml/ch5/structure_rental.iuml`·`structure_rental_simple.puml`, Strict `gen_structure_strict.py`(실행하면 `structure_rental_strict.puml` 생성), PNG: `../diagrams/puml/png/structure_rental_*.png` -->
+범례: 사각형 묶음 = Layer(package), Layer 안의 «package» 묶음 = 업무 묶음, 아이콘이 있는 사각형 = Component(«external» = 노드 밖의 앱·장치·외부 시스템·저장소, «timer» = 주기 신호를 보내는 Timer Actor), 원(ball) = 제공 인터페이스, 반원(socket) = 요구 인터페이스, 경계의 작은 사각형 = Port(Strict. p로 시작 = 제공 Port, r로 시작 = 요구 Port, 인터페이스마다 1개. «HTTP»·«TCP»·«AMQP»·«HTTPS»·«SQL» = 노드 밖과의 통신 방식, [n] = 상대 노드·장치 수. stereotype이 없는 Port는 노드 안의 메서드 호출), 화살표 = Timer의 주기 신호.<!-- 원본: Simplified `../diagrams/puml/ch5/structure_rental.iuml`·`structure_rental_simple.puml`, Strict `gen_structure_strict.py`(실행하면 `structure_rental_strict.puml` 생성), PNG: `../diagrams/puml/png/structure_rental_*.png` -->
 
 설계 기법은 다음과 같이 적용했다.
 - **Layer**: 층은 아래로만 호출한다. 앱 요청과 장치 통보는 Front Controller가 받아 업무 컴포넌트를 부른다.
 - **Gateway와 DAC**: 장치·외부 시스템·브로커는 Gateway로, DB는 DAC로만 접근한다.
+- **업무 묶음**: business logic 층 8개를 «package» 3개로 묶었다. 반납·대여(반납처리·대여처리·복구스캐너)는 QA-01·02의 핵심 경로로 lease·버전으로 처리 행을 함께 다룬다. 예약·결제(예약처리·이용자결제관리·요금결제)는 결제 기록과 요금 결제를 함께 쓴다. 운영 조치(관제조치처리·정비완료처리)는 관리자 앱의 상태 변경 요청이다. 묶음은 읽기 위한 구분이고 호출 규칙은 Layer와 같다.
 - **대여·반납 경로 격리 (QA-01)**: 반납처리·대여처리는 다른 노드를 동기로 호출하지 않는다. 판정 작업은 판정작업전달GW로 비동기 적재만 한다(그림 5-13).
 - **노드 장애 정리 (QA-02)**: 복구스캐너가 lease가 지난 처리 행을 넘겨받는다. 노드는 처리 상태를 메모리에 두지 않는다.
 - **예약 수수료 결제 (QA-03)**: 요금결제가 write-ahead 결제 기록을 쓴다.
@@ -202,10 +203,10 @@ SW 컴포넌트가 배치되는 노드는 대여·반납, 후속 처리, 장비 
 인터페이스 이름은 구현 방식이 아니라 기능으로 지었다. 예를 들어 I조회요청은 장치 종류나 프로토콜을 드러내지 않는다. 장치·외부 시스템의 인터페이스(2장)는 Gateway가 감싸므로, 장치 프로토콜이 바뀌어도 Gateway만 바뀐다.
 
 ## Behavior View
-상세 UC 5개 중 QA와 가장 많이 이어지는 UC 3개를 그린다. UC-01은 QA-01·02·05, UC-03은 QA-04, UC-05는 QA-03이다. lifeline은 Structure View 컴포넌트의 인스턴스(인스턴스 이름: 컴포넌트)다. 노드 구획(box)은 Deployment View의 노드와 같다. 장비상태조회의 부품은 "장비상태조회/부품"으로 적었다. 각 노드의 DB·저장소는 DAC 뒤에 있어 lifeline으로 그리지 않는다.
+상세 UC 5개 중 QA와 가장 많이 이어지는 UC 3개를 그린다. UC-01은 QA-01·02·05, UC-03은 QA-04, UC-05는 QA-03이다. QA-02의 노드 장애 처리는 UC 흐름 안에서 보이지 않으므로 장애 시나리오를 따로 그린다(그림 5-18). lifeline은 Structure View 컴포넌트의 인스턴스(인스턴스 이름: 컴포넌트)다. 노드 구획(box)은 Deployment View의 노드와 같다. 장비상태조회의 부품은 "장비상태조회/부품"으로 적었다. 각 노드의 DB·저장소는 DAC 뒤에 있어 lifeline으로 그리지 않는다.
 
 ## UC-01 자전거 반납
-UC-01은 반납 확정(단계 1~9)과 파손 점검(단계 10~13)을 다른 노드에서 처리한다. 그래서 두 그림으로 나누었다. 그림 5-13은 마지막에 Interaction Use(ref)로 파손 점검을 가리킨다.
+UC-01은 반납 확정(단계 1~9)과 파손 점검(단계 10~13)을 다른 노드에서 처리한다. 그래서 두 그림으로 나누었다. 그림 5-13은 잠금에 성공해 반납이 확정된 경우에만, 판정 작업을 적재한 바로 뒤에서 Interaction Use(ref)로 파손 점검(그림 5-14)을 가리킨다.
 
 **그림 5-13. UC-01 자전거 반납 Sequence Diagram (반납 확정)**
 ![UC-01 반납 확정 Sequence](../diagrams/puml/png/behavior_uc01_return.png)
@@ -245,10 +246,22 @@ QA-03 DA #1은 다음 위치에 나타난다.
 - **write-ahead**: 결제기록생성이 승인 요청보다 먼저 커밋된다.
 - **결과 조회만**: 결과를 모르는 결제는 같은 거래 고유번호로 거래결과조회만 한다.
 
+## QA-02 대여·반납 노드 장애 시 처리 인수
+반납 처리 중(잠금 명령을 보낸 직후) 대여·반납 노드 1이 멈춘 경우다. 4장 그림 4-8(QA-02 DA #1 Behavior)과 같은 흐름을 5장 컴포넌트 인스턴스와 Interface operation으로 그렸다.
+
+**그림 5-18. QA-02 대여·반납 노드 장애 시 처리 인수 Sequence Diagram**
+![QA-02 장애 인수 Sequence](../diagrams/puml/png/behavior_qa02_failover.png)
+범례: 그림 5-13과 같다. × = 노드 중단으로 끝난 인스턴스, loop = 반복.<!-- 원본: `../diagrams/puml/ch5/behavior_qa02_failover.puml`, PNG: `../diagrams/puml/png/behavior_qa02_failover.png` -->
+
+QA-02 DA #1은 다음 위치에 나타난다.
+- **Timeout**: 부하 분산기가 health check 3회 연속 실패(3초)로 노드 1을 경로에서 뺀다. 인식 리더기는 다른 노드로 재연결해 같은 통보를 다시 보낸다.
+- **lease와 조건부 갱신**: 노드 2의 반납처리는 lease가 남은 행을 보고 새 처리를 시작하지 않는다. lease가 지나면 복구스캐너가 만료처리행인수로 행을 넘겨받고, 조건부 갱신이라 한 노드만 넘겨받는다. 넘겨받은 뒤에는 잠금상태조회를 먼저 하고 결과대로 정리한다.
+- **버전 펜싱**: 넘겨받을 때 버전이 2로 오르므로, 되살아난 노드 1이 버전 1로 보내는 반납확정은 거부된다.
+
 ## Deployment View
 ## Deployment Model
 
-**그림 5-18. Deployment Model**
+**그림 5-19. Deployment Model**
 ![Deployment Model](../diagrams/draw_io/png/ch5_deployment.png)
 범례: 입체 상자 = Node(«application server» = 애플리케이션 서버, «database server» = DB 서버, «load balancer» = 부하 분산기, «message server» = 메시지 브로커 서버, «storage server» = 영상 저장소, «external device» = 시스템 밖 장치·이용자 단말, «external system» = 외부 시스템, «executionEnvironment» = 노드 안의 실행 환경(SW 플랫폼 / OS), [n] = 노드·장치 수, {…} = 사양·역할), «artifact» = 배포 단위(컴포넌트 1개 = 아티팩트 1개. 같은 이름은 같은 컴포넌트의 복사본. 후속 작업 큐 브로커의 판정작업전달은 브로커에 배포하는 큐 정의), 원통 = DB·큐·저장소, 실선 화살표 = 통신 경로(화살표 = Client → Server 방향, 라벨 = 경로 번호·Protocol·Multiplicity(Client 쪽 수 → Server 쪽 수)), 점선 화살표 = 복제·감시. 경로 내용은 아래 표에 있다.<!-- 원본: `../diagrams/tools/gen_ch5_deployment.py`(실행하면 `../diagrams/draw_io/ch5_deployment.drawio` 생성), PNG: `../diagrams/draw_io/png/ch5_deployment.png` -->
 
@@ -310,4 +323,4 @@ QA-03 DA #1은 다음 위치에 나타난다.
 | 결제 대행 시스템 [1] | 외부 PG. 빌링키 발급, 승인, 거래 결과 조회, 취소. 가맹점 허용량 초당 500건 | 없음 |
 | 앱 푸시 서버 [1] | 외부 알림 서비스. 발송 요청을 받아 이용자 앱·관리자 앱에 전달한다(단말 전달은 best-effort) | 없음 |
 
-Deployed BL Components는 Structure View의 business logic 층 컴포넌트와 같다. 대여·반납 8개, 후속 처리 5개, 장비 감시 1개, 조회 3개이며, 요금결제는 두 노드에 있다. 각 노드에는 이 밖에 같은 노드 Structure View의 FC·GW·DAC 아티팩트가 함께 배치된다(그림 5-18).
+Deployed BL Components는 Structure View의 business logic 층 컴포넌트와 같다. 대여·반납 8개, 후속 처리 5개, 장비 감시 1개, 조회 3개이며, 요금결제는 두 노드에 있다. 각 노드에는 이 밖에 같은 노드 Structure View의 FC·GW·DAC 아티팩트가 함께 배치된다(그림 5-19).
