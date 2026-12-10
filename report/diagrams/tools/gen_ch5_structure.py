@@ -35,7 +35,7 @@ SIDE_GAP = {False: 120, True: 230}
 PT = 10                   # Port 크기
 PFS = 12                  # Port 이름 글자 크기
 
-SHORT = {"I잠금": "잠금", "I잠금해제": "해제", "I잠금상태조회": "잠금상태", "I판정작업등록": "판정작업", "I알림발송": "알림"}
+SHORT = {}             # Port 이름 = p/r + 인터페이스 이름에서 I를 뺀 것
 
 
 def short(i):
@@ -45,59 +45,59 @@ def short(i):
 NODES = {
     "rental": dict(
         title="대여·반납 노드 [3] (16 vCPU, 1대 + 예비 2대, 모두 처리)",
-        presentation=[("FC_DEV", "반납처리FC"), ("FC_RN", "대여처리FC")],
-        business=[("BL_RT", "반납처리"), ("BL_RN", "대여처리"), ("BL_RC", "중단처리정리")],
-        system=[("GW_MQ", "판정작업전달GW"), ("GW_PUSH", "앱푸시GW"), ("GW_LK", "잠금장치GW"), ("GW_KS", "키오스크GW")],
-        data=[("DA_TX", "거래DAC"), ("DA_EQ", "장비상태DAC")],
-        ext_top={"FC_DEV": ("I태그인식통보", "ball", "pReader «TCP» [1]"),
-                 "FC_RN": ("I대여처리요청", "ball", "pUserApp «HTTP» [1]")},
-        ext_bottom={"GW_MQ": ("I판정작업큐", "pQueue «AMQP» [3]"), "GW_PUSH": ("I앱푸시", "pPush «HTTPS» [1]"),
-                    "GW_LK": ("I잠금장치", "pLock «TCP» [*]"), "GW_KS": ("I키오스크", "pKiosk «TCP» [*]"),
-                    "DA_TX": ("I거래DB", "pTxDB «SQL» [1]"), "DA_EQ": ("I장비상태DB", "pEqDB «SQL» [1]")},
+        presentation=[("FC_DEV", "ReturnFC"), ("FC_RN", "RentalFC")],
+        business=[("BL_RT", "ProcessReturn"), ("BL_RN", "ProcessRental"), ("BL_RC", "RecoverInterrupted")],
+        system=[("GW_MQ", "InspectionQueueGW"), ("GW_PUSH", "PushGW"), ("GW_LK", "LockGW"), ("GW_KS", "KioskGW")],
+        data=[("DA_TX", "TransactionDAC"), ("DA_EQ", "EquipmentStatusDAC")],
+        ext_top={"FC_DEV": ("ITagNotice", "ball", "pTagNotice «TCP» [1]"),
+                 "FC_RN": ("IRentalRequest", "ball", "pRentalRequest «HTTP» [1]")},
+        ext_bottom={"GW_MQ": ("IInspectionQueue", "rInspectionQueue «AMQP» [3]"), "GW_PUSH": ("IPushServer", "rPushServer «HTTPS» [1]"),
+                    "GW_LK": ("ILockDevice", "rLockDevice «TCP» [*]"), "GW_KS": ("IKioskDevice", "rKioskDevice «TCP» [*]"),
+                    "DA_TX": ("ITransactionDB", "rTransactionDB «SQL» [1]"), "DA_EQ": ("IEquipmentStatusDB", "rEquipmentStatusDB «SQL» [1]")},
         # (인터페이스, 제공 컴포넌트, [요구 컴포넌트]). 요구 컴포넌트가 없으면 위쪽 끝의 ball(노드 밖·주기 호출)
-        links=[("I반납통보", "BL_RT", ["FC_DEV"]), ("I대여요청", "BL_RN", ["FC_RN"]),
-               ("I판정작업등록", "GW_MQ", ["BL_RT"]), ("I알림발송", "GW_PUSH", ["BL_RT", "BL_RC"]),
-               ("I잠금", "GW_LK", ["BL_RT"]), ("I잠금해제", "GW_LK", ["BL_RN"]),
-               ("I잠금상태조회", "GW_LK", ["BL_RT", "BL_RN", "BL_RC"]), ("I표시", "GW_KS", ["BL_RT", "BL_RN", "BL_RC"]),
-               ("I반납기록", "DA_TX", ["BL_RT", "BL_RC"]), ("I대여기록", "DA_TX", ["BL_RN", "BL_RC"]),
-               ("I처리행인수", "DA_TX", ["BL_RC"]), ("I장치이상기록", "DA_EQ", ["BL_RT", "BL_RN", "BL_RC"])]),
+        links=[("IReturnNotice", "BL_RT", ["FC_DEV"]), ("IRental", "BL_RN", ["FC_RN"]),
+               ("IInspectionJob", "GW_MQ", ["BL_RT"]), ("INotification", "GW_PUSH", ["BL_RT", "BL_RC"]),
+               ("ILock", "GW_LK", ["BL_RT"]), ("IUnlock", "GW_LK", ["BL_RN"]),
+               ("ILockStatus", "GW_LK", ["BL_RT", "BL_RN", "BL_RC"]), ("IDisplay", "GW_KS", ["BL_RT", "BL_RN", "BL_RC"]),
+               ("IReturnRecord", "DA_TX", ["BL_RT", "BL_RC"]), ("IRentalRecord", "DA_TX", ["BL_RN", "BL_RC"]),
+               ("ITakeover", "DA_TX", ["BL_RC"]), ("IDeviceFault", "DA_EQ", ["BL_RT", "BL_RN", "BL_RC"])]),
     "followup": dict(
         title="후속 처리 노드 [6] (16 vCPU, 5대 + 예비 1대, 모두 처리)",
         pull=0.5,                        # 컴포넌트가 많아 업무 컴포넌트를 쓰는 쪽으로 당겨야 선이 덜 꼬인다
-        presentation=[("FC_MQ", "파손판정FC")],
-        business=[("BL_DM", "파손판정"), ("BL_RQ", "판정재확인"), ("BL_ST", "정산결제"), ("BL_PAY", "요금결제")],
-        system=[("GW_CM", "거치대카메라GW"), ("GW_KS", "키오스크GW"), ("GW_MQ", "판정작업전달GW"), ("GW_PUSH", "앱푸시GW"),
-                ("GW_PG", "결제대행GW")],
-        data=[("DA_IMG", "반납영상DAC"), ("DA_TX", "거래DAC"), ("DA_RP", "거래복제본DAC"), ("DA_ST", "정산DAC")],
-        ext_top={"FC_MQ": ("I판정작업큐", "socket", "pQueue «AMQP» [3]")},
-        ext_bottom={"GW_CM": ("I거치대카메라", "pCamera «TCP» [*]"), "GW_KS": ("I키오스크", "pKiosk «TCP» [*]"),
-                    "GW_PUSH": ("I앱푸시", "pPush «HTTPS» [1]"), "GW_MQ": ("I판정작업큐", "pQueue «AMQP» [3]"),
-                    "GW_PG": ("I결제대행시스템", "pPG «HTTPS» [1]"), "DA_IMG": ("I영상저장소", "pImage «HTTPS» [1]"),
-                    "DA_TX": ("I거래DB", "pTxDB «SQL» [1]"), "DA_RP": ("I조회용복제본", "pReplica «SQL» [2]"),
-                    "DA_ST": ("I정산DB", "pStDB «SQL» [1]")},
-        links=[("I정산주기", "BL_ST", []), ("I판정실행", "BL_DM", ["FC_MQ"]), ("I요금결제", "BL_PAY", ["BL_ST"]),
-               ("I촬영", "GW_CM", ["BL_DM"]), ("I표시", "GW_KS", ["BL_DM"]),
-               ("I알림발송", "GW_PUSH", ["BL_DM", "BL_PAY"]), ("I판정작업등록", "GW_MQ", ["BL_RQ"]),
-               ("I결제승인", "GW_PG", ["BL_PAY"]), ("I영상기록", "DA_IMG", ["BL_DM"]),
-               ("I판정결과기록", "DA_TX", ["BL_DM", "BL_RQ"]), ("I대여제한기록", "DA_TX", ["BL_ST"]),
-               ("I정산대상읽기", "DA_RP", ["BL_ST"]), ("I정산기록", "DA_ST", ["BL_ST"]),
-               ("I결제기록", "DA_ST", ["BL_PAY"]), ("I결제토큰조회", "DA_ST", ["BL_PAY"])]),
+        presentation=[("FC_MQ", "InspectionFC")],
+        business=[("BL_DM", "InspectDamage"), ("BL_RQ", "RecheckInspection"), ("BL_ST", "SettleFees"), ("BL_PAY", "PayFee")],
+        system=[("GW_CM", "CameraGW"), ("GW_KS", "KioskGW"), ("GW_MQ", "InspectionQueueGW"), ("GW_PUSH", "PushGW"),
+                ("GW_PG", "PaymentGW")],
+        data=[("DA_IMG", "ReturnImageDAC"), ("DA_TX", "TransactionDAC"), ("DA_RP", "TransactionReplicaDAC"), ("DA_ST", "SettlementDAC")],
+        ext_top={"FC_MQ": ("IInspectionQueue", "socket", "rInspectionQueue «AMQP» [3]")},
+        ext_bottom={"GW_CM": ("ICameraDevice", "rCameraDevice «TCP» [*]"), "GW_KS": ("IKioskDevice", "rKioskDevice «TCP» [*]"),
+                    "GW_PUSH": ("IPushServer", "rPushServer «HTTPS» [1]"), "GW_MQ": ("IInspectionQueue", "rInspectionQueue «AMQP» [3]"),
+                    "GW_PG": ("IPaymentSystem", "rPaymentSystem «HTTPS» [1]"), "DA_IMG": ("IImageStore", "rImageStore «HTTPS» [1]"),
+                    "DA_TX": ("ITransactionDB", "rTransactionDB «SQL» [1]"), "DA_RP": ("IReplicaDB", "rReplicaDB «SQL» [2]"),
+                    "DA_ST": ("ISettlementDB", "rSettlementDB «SQL» [1]")},
+        links=[("ISettlementCycle", "BL_ST", []), ("IInspection", "BL_DM", ["FC_MQ"]), ("IFeePayment", "BL_PAY", ["BL_ST"]),
+               ("ICapture", "GW_CM", ["BL_DM"]), ("IDisplay", "GW_KS", ["BL_DM"]),
+               ("INotification", "GW_PUSH", ["BL_DM", "BL_PAY"]), ("IInspectionJob", "GW_MQ", ["BL_RQ"]),
+               ("IPaymentApproval", "GW_PG", ["BL_PAY"]), ("IImageRecord", "DA_IMG", ["BL_DM"]),
+               ("IInspectionRecord", "DA_TX", ["BL_DM", "BL_RQ"]), ("IRentalRestriction", "DA_TX", ["BL_ST"]),
+               ("ISettlementSource", "DA_RP", ["BL_ST"]), ("ISettlementRecord", "DA_ST", ["BL_ST"]),
+               ("IPaymentRecord", "DA_ST", ["BL_PAY"]), ("IBillingKey", "DA_ST", ["BL_PAY"])]),
     "monitor": dict(
         title="장비 감시 노드 [3] (16 vCPU, 2대 + 예비 1대, 구간 lease)",
         presentation=[],
-        business=[("BL_HC", "장비상태조회")],
-        parts={"BL_HC": [("SC", "주기스케줄러\n(200초에 구간 장치 배치,\n구간 lease)"),
-                         ("JD", "판정\n(고장 응답 / 연속 3회 무응답,\n서비스 조정·알림 마무리)"),
-                         ("RQ", "재조회\n(의심·복구 확인 30초,\n복구 감시 60초)")]},
+        business=[("BL_HC", "MonitorEquipment")],
+        parts={"BL_HC": [("SC", "ScheduleCheck\n(200초에 구간 장치 배치,\n구간 lease)"),
+                         ("JD", "JudgeFault\n(고장 응답 / 연속 3회 무응답,\n서비스 조정·알림 마무리)"),
+                         ("RQ", "RecheckDevice\n(의심·복구 확인 30초,\n복구 감시 60초)")]},
         deleg_top={"BL_HC": "SC"},       # 큰 컴포넌트의 위쪽 바깥 Port가 이어지는 부품
-        system=[("GW_DS", "상태조회GW"), ("GW_PUSH", "앱푸시GW")],
-        data=[("DA_EQ", "장비상태DAC"), ("DA_TX", "거래DAC")],
+        system=[("GW_DS", "StatusQueryGW"), ("GW_PUSH", "PushGW")],
+        data=[("DA_EQ", "EquipmentStatusDAC"), ("DA_TX", "TransactionDAC")],
         ext_top={},
-        ext_bottom={"GW_DS": ("I장치상태", "pDevice «TCP» [*]"), "GW_PUSH": ("I앱푸시", "pPush «HTTPS» [1]"),
-                    "DA_EQ": ("I장비상태DB", "pEqDB «SQL» [1]"), "DA_TX": ("I거래DB", "pTxDB «SQL» [1]")},
-        links=[("I점검주기", "BL_HC", []), ("I조회결과", "JD", ["SC", "RQ"]), ("I재조회등록", "RQ", ["JD"]),
-               ("I조회요청", "GW_DS", ["SC", "RQ"]), ("I알림발송", "GW_PUSH", ["JD"]),
-               ("I장비상태기록", "DA_EQ", ["SC", "JD", "RQ"]), ("I거치대서비스기록", "DA_TX", ["JD"])]),
+        ext_bottom={"GW_DS": ("IDeviceStatus", "rDeviceStatus «TCP» [*]"), "GW_PUSH": ("IPushServer", "rPushServer «HTTPS» [1]"),
+                    "DA_EQ": ("IEquipmentStatusDB", "rEquipmentStatusDB «SQL» [1]"), "DA_TX": ("ITransactionDB", "rTransactionDB «SQL» [1]")},
+        links=[("ICheckCycle", "BL_HC", []), ("IQueryResult", "JD", ["SC", "RQ"]), ("IRecheck", "RQ", ["JD"]),
+               ("IStatusQuery", "GW_DS", ["SC", "RQ"]), ("INotification", "GW_PUSH", ["JD"]),
+               ("IEquipmentStatusRecord", "DA_EQ", ["SC", "JD", "RQ"]), ("IDockService", "DA_TX", ["JD"])]),
 }
 
 
@@ -285,6 +285,10 @@ def build(spec, strict):
         nt, nb = len(top[c]), len(bot[c])
         base = PW if c in parent else (CW + 30 if strict else CW)
         W[c] = max(base, SP_TOP * nt + 10 if nt > 1 else 0, SP_BOT[strict] * nb + 40)
+        label = dict(spec["presentation"] + spec["business"] + spec["system"] + spec["data"]).get(c, "")
+        W[c] = max(W[c], int(len(label) * 10.5) + 56)   # 영문 이름(굵게 14pt)과 아이콘
+        if strict and c in spec.get("ext_top", {}):
+            W[c] = max(W[c], int(len(spec["ext_top"][c][2]) * 7.5) + 80)  # 위쪽 Port 이름과 아이콘
         body = PH - 20 if c in parent else CH - 20
         H[c] = body + 20 if not strict else (36 if nt else 10) + body + 34 * tiers(c) + 4
     side_pairs = {frozenset((p, c)) for _, p, c in side}

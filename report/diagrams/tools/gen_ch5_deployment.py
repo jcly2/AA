@@ -119,15 +119,15 @@ app_node('QR', '조회 노드 [3] {16 vCPU, 2대 + 예비 1대}', 'JRE 17 · Tom
          [],  # 조회 기능(UC-06·10·11·13·14)은 UC-01~05 범위 밖이라 아티팩트를 그리지 않는다
          0, 400, 520)
 app_node('TX', '대여·반납 노드 [3] {16 vCPU, 1대 + 예비 2대, 모두 처리}', 'JRE 17 · Tomcat 10(«HTTP») · Netty(«TCP») / Linux',
-         ['대여처리FC', '반납처리FC', '대여처리', '반납처리', '중단처리정리', '잠금장치GW', '키오스크GW', '판정작업전달GW',
-          '앱푸시GW', '거래DAC', '장비상태DAC'],
+         ['RentalFC', 'ReturnFC', 'ProcessRental', 'ProcessReturn', 'RecoverInterrupted', 'LockGW', 'KioskGW', 'InspectionQueueGW',
+          'PushGW', 'TransactionDAC', 'EquipmentStatusDAC'],
          600, 400, 560)
 app_node('AF', '후속 처리 노드 [6] {16 vCPU, 5대 + 예비 1대, 모두 처리}', 'JRE 17 / Linux',
-         ['파손판정FC', '파손판정', '판정재확인', '정산결제', '요금결제', '거치대카메라GW', '키오스크GW',
-          '판정작업전달GW', '결제대행GW', '앱푸시GW', '거래DAC', '정산DAC', '반납영상DAC', '거래복제본DAC'],
+         ['InspectionFC', 'InspectDamage', 'RecheckInspection', 'SettleFees', 'PayFee', 'CameraGW', 'KioskGW',
+          'InspectionQueueGW', 'PaymentGW', 'PushGW', 'TransactionDAC', 'SettlementDAC', 'ReturnImageDAC', 'TransactionReplicaDAC'],
          1240, 400, 560)
 app_node('MON', '장비 감시 노드 [3] {16 vCPU, 2대 + 예비 1대, 구간 lease}', 'JRE 17 / Linux',
-         ['장비상태조회', '상태조회GW', '앱푸시GW', '장비상태DAC', '거래DAC'],
+         ['MonitorEquipment', 'StatusQueryGW', 'PushGW', 'EquipmentStatusDAC', 'TransactionDAC'],
          1880, 400, 560)
 
 # ---- 저장소·브로커·감시 (아래 줄). 위 노드와의 사이에 lane 15개를 둔다
@@ -138,7 +138,7 @@ DBMS = 'PostgreSQL 16 / Linux'
 store_node('RP', 'database server', '조회용 복제본 서버 [2] {비동기 복제}', DBMS, '거래 DB 복제본', 0, Y, 400)
 store_node('TDB', 'database server', '거래 DB 서버 [3] {원본 1, 동기 대기 2}', DBMS, '거래 DB', 480, Y, 400)
 store_node('MQ', 'message server', '후속 작업 큐 브로커 [3] {3대 중 2대 기록}', 'AMQP 메시지 브로커(3중 복제 큐) / Linux',
-           None, 960, Y, 400, art='판정작업전달 (일반·재투입 큐)')
+           None, 960, Y, 400, art='InspectionQueue (main·requeue)')
 store_node('SDB', 'database server', '정산 DB 서버 [3] {원본 1, 동기 대기 2}', DBMS, '정산 DB', 1440, Y, 400)
 store_node('IMG', 'storage server', '영상 저장소 [1식] {3중 복제, 약 130TB}', 'S3 호환 객체 저장소 / Linux',
            '반납 영상 (30일)', 1920, Y, 400)

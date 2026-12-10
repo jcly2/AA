@@ -11,13 +11,13 @@ box ":후속 작업 큐 브로커" #F7F7F7
   participant ":후속작업큐" as MQ
 end box
 box ":후속 처리 노드" #F7F7F7
-  participant "qf: 파손판정FC" as QF
-  participant "dm: 파손판정" as DM
-  participant "td: 거래DAC" as TD
-  participant "cg: 거치대카메라GW" as CG
-  participant "vd: 반납영상DAC" as VD
-  participant "kg: 키오스크GW" as KG
-  participant "ng: 앱푸시GW" as NG
+  participant "qf: InspectionFC" as QF
+  participant "dm: InspectDamage" as DM
+  participant "td: TransactionDAC" as TD
+  participant "cg: CameraGW" as CG
+  participant "vd: ReturnImageDAC" as VD
+  participant "kg: KioskGW" as KG
+  participant "ng: PushGW" as NG
 end box
 participant ":거치대카메라" as CM <<external>>
 participant ":키오스크" as KS <<external>>
@@ -25,56 +25,56 @@ participant ":앱푸시서버" as PUSH <<external>>
 
 MQ -> QF : 판정 작업 전달 (재투입 큐 먼저, 보이지 않음 30초)
 activate QF
-QF -> DM : 판정실행(판정작업ID, 대여ID, 자전거ID, 거치대ID)
+QF -> DM : runInspection(jobId, rentalId, bikeId, dockId)
 activate DM
 note over QF : 처리 중 10초마다 보이지 않음 시간 연장
-DM -> TD : 거치대서비스상태조회(거치대ID)
-TD --> DM : 서비스상태
+DM -> TD : getDockServiceStatus(dockId)
+TD --> DM : ServiceStatus
 
 alt 거치대 서비스 상태가 "판정 불가"(카메라 고장, QA-04)
   note over DM : 촬영하지 않고 "판정 불가(확인 요청)"로 아래 A3를 수행
 else 촬영 가능
-  DM -> CG : 촬영요청(거치대ID)
+  DM -> CG : requestCapture(dockId)
   CG -> CM : 촬영 요청(거치대 ID)
   CM --> CG : 촬영 영상(JPEG)
-  CG --> DM : 영상
+  CG --> DM : Image
   opt 3초 안에 응답 없음
-    note over DM, CG : 촬영요청을 한 번 다시 보낸다
+    note over DM, CG : requestCapture를 한 번 다시 보낸다
   end
   DM -> DM : 타이어 펑크·체인 이탈·부품 파손 판정
   opt 판정할 수 없는 영상
     note over DM, CG : 5초 뒤 한 번 재촬영한 뒤 다시 판정
   end
-  DM -> VD : 영상저장(판정작업ID, 영상)
-  VD --> DM : 영상위치
+  DM -> VD : saveImage(jobId, image)
+  VD --> DM : ImageLocation
 end
 
 alt 이상 없음 (단계 12~13)
-  DM -> TD : 판정결과반영(판정작업ID, "대여 가능", 없음, 영상위치)
+  DM -> TD : applyInspectionResult(jobId, "대여 가능", 없음, imageLocation)
   note right of TD : [판정 작업] "대기"이고 자전거가 "점검 중"일 때만\n반영 (중복 전달되어도 한 번). [자전거 상태]·[대여소 현황] 갱신
-  TD --> DM : 반영결과
-  DM -> KG : 표시요청(거치대ID, "대여 가능")
+  TD --> DM : ApplyResult
+  DM -> KG : requestDisplay(dockId, "대여 가능")
   KG -> KS : 표시 요청(거치대 ID, 대여 가능)
   KS --> KG : 표시 결과(완료)
-  KG --> DM : 표시결과
+  KG --> DM : DisplayResult
 else A3: 이상 발견, 판정할 수 없는 영상, 영상 없음, 카메라 고장
-  DM -> TD : 판정결과반영(판정작업ID, "정비 필요", 사유, 영상위치)
+  DM -> TD : applyInspectionResult(jobId, "정비 필요", reason, imageLocation)
   note right of TD : [자전거 상태] "정비 필요", [정비 대상 목록] 추가,\n알림 상태 "요청 전"을 같은 트랜잭션에 기록
-  TD --> DM : 반영결과
-  DM -> KG : 표시요청(거치대ID, "정비 필요")
+  TD --> DM : ApplyResult
+  DM -> KG : requestDisplay(dockId, "정비 필요")
   KG -> KS : 표시 요청(거치대 ID, 정비 필요)
   KS --> KG : 표시 결과(완료)
-  KG --> DM : 표시결과
-  DM -> NG : 알림발송요청(담당 정비 담당자, "정비 필요", 판정작업ID)
+  KG --> DM : DisplayResult
+  DM -> NG : sendNotification(담당 정비 담당자, "정비 필요", jobId)
   NG -> PUSH : 알림 발송 요청(담당 정비 담당자, 정비 필요)
   PUSH --> NG : 접수 응답
-  NG --> DM : 접수결과
-  DM -> TD : 알림상태갱신(판정작업ID, "요청함")
+  NG --> DM : AcceptResult
+  DM -> TD : updateNotificationState(jobId, "요청함")
 end
 opt E4: 표시·알림 실패 또는 응답 없음
   note over DM : 실패를 기록하고 한 번 다시 요청한 뒤\n결과와 관계없이 "요청함"으로 바꾼다
 end
-DM --> QF : 처리결과
+DM --> QF : WorkResult
 deactivate DM
 QF -> MQ : 처리 완료(ack)
 deactivate QF

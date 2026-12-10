@@ -6,10 +6,10 @@
 | 4장 결정 | 이 장에 반영한 곳 |
 | --- | --- |
 | QA-01 DA #1 처리 유형별 전용 자원 분리 | UC-01~05를 처리하는 노드 3종(대여·반납, 후속 처리, 장비 감시)마다 Structure View를 두고, 조회 노드는 Deployment View에 둔다. 장치 요청은 응답을 받을 노드의 Gateway가 보낸다. 거래·정산·장비 상태 DB와 조회용 복제본에는 노드별 DAC가 따로 붙는다 |
-| QA-02 DA #1 다중 처리 노드와 DB lease 재배정 | 대여·반납 노드 3대가 부하 분산기 [2] 뒤에서 모두 처리한다. 중단처리정리 컴포넌트가 있고, DB 서버는 원본과 동기 대기를 함께 둔다(그림 5-13). 장애 시 처리 인수는 그림 5-12 |
-| QA-03 DA #1 정산 노드들이 대상을 나누어 가져감 | 후속 처리 노드 6대의 정산결제가 정산 DB에서 대상을 가져간다. 요금결제는 write-ahead 결제 기록을 쓴다(그림 5-10·5-11) |
-| QA-04 DA #2 적응형 조회 주기 | 장비상태조회는 안에 주기스케줄러·재조회·판정을 둔 복합 컴포넌트다(그림 5-5·5-6·5-9) |
-| QA-05 DA #1 복제된 메시지 큐와 판정 작업자 풀 | 후속 작업 큐 브로커 [3]을 둔다. 대여·반납 노드는 판정작업전달GW로 적재하고, 후속 처리 노드는 파손판정FC로 받는다. 판정재확인이 재투입한다(그림 5-7·5-8) |
+| QA-02 DA #1 다중 처리 노드와 DB lease 재배정 | 대여·반납 노드 3대가 부하 분산기 [2] 뒤에서 모두 처리한다. RecoverInterrupted 컴포넌트가 있고, DB 서버는 원본과 동기 대기를 함께 둔다(그림 5-13). 장애 시 처리 인수는 그림 5-12 |
+| QA-03 DA #1 정산 노드들이 대상을 나누어 가져감 | 후속 처리 노드 6대의 SettleFees가 정산 DB에서 대상을 가져간다. PayFee는 write-ahead 결제 기록을 쓴다(그림 5-10·5-11) |
+| QA-04 DA #2 적응형 조회 주기 | MonitorEquipment는 안에 ScheduleCheck·RecheckDevice·JudgeFault를 둔 복합 컴포넌트다(그림 5-5·5-6·5-9) |
+| QA-05 DA #1 복제된 메시지 큐와 판정 작업자 풀 | 후속 작업 큐 브로커 [3]을 둔다. 대여·반납 노드는 InspectionQueueGW로 적재하고, 후속 처리 노드는 InspectionFC로 받는다. RecheckInspection이 재투입한다(그림 5-7·5-8) |
 
 **컴포넌트 식별 규칙**: 컴포넌트 유형은 입출력 위치로 정한다. 층은 위에서 아래로만 호출한다(Layer).
 
@@ -20,7 +20,7 @@
 | 다른 노드·장치·외부 시스템으로 나가는 출력 | Gateway(GW) | system access |
 | DB·저장소 접근 | Data Access Component(DAC) | data access |
 
-이용자 앱은 개발 범위 밖이다(2장 가정 2). 그래서 presentation 층에는 UI가 없고, 앱 요청을 받는 Front Controller만 있다. Timer Actor(장비점검·결제처리)는 노드의 스케줄러가 주기마다 호출하는 제공 인터페이스(I점검주기·I정산주기)로 나타낸다.
+이용자 앱은 개발 범위 밖이다(2장 가정 2). 그래서 presentation 층에는 UI가 없고, 앱 요청을 받는 Front Controller만 있다. Timer Actor(장비점검·결제처리)는 노드의 스케줄러가 주기마다 호출하는 제공 인터페이스(ICheckCycle·ISettlementCycle)로 나타낸다.
 
 <!-- 작성 규칙: **컴포넌트 명명**: 작성안내의 명명 지침을 따른다. 업무 컴포넌트는 유스케이스의 기능을 동사로(반납처리, 파손판정 등), Front Controller는 뒤에 오는 업무 컴포넌트를 대표하는 이름 + FC(반납처리FC, 대여처리FC, 파손판정FC), Gateway는 접근하는 장치·외부 시스템 + GW(잠금장치GW 등) 또는 여러 장치에 같은 목적으로 접근하면 목적 + GW(상태조회GW, 판정작업전달GW), DAC는 관리하는 데이터 + DAC(거래DAC, 정산DAC, 장비상태DAC, 반납영상DAC, 거래복제본DAC)로 짓는다. 인터페이스 이름은 호출하는 쪽이 아니라 동작 결과로 짓는다(I태그인식통보, I대여처리요청 등). -->
 
@@ -28,12 +28,27 @@
 
 <!-- 작성 규칙: **4장과의 이름 일관성**: 컴포넌트·인터페이스·노드 이름은 4장 그림·표와 같다(예: 반납처리, 중단처리정리, 정산결제, 주기스케줄러·재조회·판정·상태조회GW, 판정작업전달, 거래DAC, I반납통보, I대여요청, I조회요청). 4장에 없던 컴포넌트(FC, 잠금장치GW 같은 GW, 요금결제 등)는 이 장에서 처음 식별한 것이며 Component List에 적는다. 4장 그림 4-1의 I거래기록은 Client별로 나누었다(ISP): I반납기록, I대여기록, I처리행인수, I대여제한기록, I판정결과기록, I거치대서비스기록. 같은 이유로 정산DAC의 인터페이스는 I정산기록·I결제기록·I결제토큰조회로, 장비상태DAC의 인터페이스는 I장비상태기록·I장치이상기록으로 나누었다. 4장에서 장비상태조회 안의 부품이던 상태조회GW는 장치로 나가는 출력이므로 이름은 그대로 두고 system access 층에 둔다. 4장의 판정작업전달은 후속 작업 큐 브로커에 배포하는 큐(일반·재투입)이며, 대여·반납 노드는 판정작업전달GW로 적재하고 후속 처리 노드는 파손판정FC로 받는다. -->
 
-**4장 이름과의 대응**: 컴포넌트·노드 이름은 4장 그림·표와 같다. 4장 그림 4-1의 I거래기록은 쓰는 컴포넌트별로 I반납기록, I대여기록, I처리행인수, I대여제한기록, I판정결과기록, I거치대서비스기록으로 나누었다(ISP). 같은 이유로 4장 QA-01 그림의 I잠금제어는 I잠금, I잠금해제, I잠금상태조회로 나누었다. FC, 잠금장치GW 같은 GW, 요금결제는 이 장에서 처음 식별한 컴포넌트다. 4장에서 장비상태조회의 부품이던 상태조회GW는 장치로 나가는 출력이므로 system access 층에 두었다. 4장의 판정작업전달은 후속 작업 큐 브로커의 큐(일반·재투입)이며, 대여·반납 노드는 판정작업전달GW로 적재하고 후속 처리 노드는 파손판정FC로 받는다. 각 인터페이스의 operation은 Component List의 "Provided Interfaces 설명"에 `· operation(인자): 반환`으로 적었고, Behavior View의 message와 이름·인자가 같다.
+**4장 이름과의 대응**: 이 장은 컴포넌트·인터페이스·Port·operation을 영문으로 쓴다. 노드 이름과 공유 데이터 이름(`[대여 정보]` 등), 2장 External Interface의 operation(Gateway와 장치·외부 시스템 사이의 message)은 한글 그대로 둔다. 4장 그림·표의 이름은 다음과 같이 대응한다. "4장 이름"이 "–"인 것은 이 장에서 처음 식별한 컴포넌트다. 각 인터페이스의 operation은 Component List의 "Provided Interfaces 설명"에 `· operation(인자): 반환`으로 적었고, Behavior View의 message와 이름·인자가 같다.
+
+| 4장 이름 | 5장 이름 | 4장 이름 | 5장 이름 |
+| --- | --- | --- | --- |
+| 반납처리 | ProcessReturn | 장비상태조회 | MonitorEquipment |
+| 대여처리 | ProcessRental | 주기스케줄러 / 재조회 / 판정 (장비상태조회의 부품) | ScheduleCheck / RecheckDevice / JudgeFault |
+| 중단처리정리 | RecoverInterrupted | 상태조회GW (4장에서는 장비상태조회의 부품, 이 장에서는 system access 층) | StatusQueryGW |
+| 파손판정 | InspectDamage | 거래DAC / 장비상태DAC / 정산DAC | TransactionDAC / EquipmentStatusDAC / SettlementDAC |
+| 판정재확인 | RecheckInspection | 반납영상DAC / 거래복제본DAC | ReturnImageDAC / TransactionReplicaDAC |
+| 정산결제 | SettleFees | 판정작업전달 (후속 작업 큐 브로커의 큐) | InspectionQueue (main·requeue) |
+| – (FC) | ReturnFC, RentalFC, InspectionFC | – (GW) | LockGW, KioskGW, CameraGW, PaymentGW, PushGW, InspectionQueueGW |
+| – (UC-04 요금 결제) | PayFee | | |
+| I반납통보 / I대여요청 | IReturnNotice / IRental | I판정실행 / I판정작업등록 | IInspection / IInspectionJob |
+| I거래기록 (쓰는 컴포넌트별로 나눔, ISP) | IReturnRecord, IRentalRecord, ITakeover, IRentalRestriction, IInspectionRecord, IDockService | I잠금제어 (쓰는 컴포넌트별로 나눔, ISP) | ILock, IUnlock, ILockStatus |
+| I표시 / I촬영 / I알림발송 | IDisplay / ICapture / INotification | I영상기록 / I정산기록 | IImageRecord / ISettlementRecord |
+| I조회요청 / I조회결과 / I재조회등록 | IStatusQuery / IQueryResult / IRecheck | I장비상태기록 / I장치상태 | IEquipmentStatusRecord / IDeviceStatus |
 
 ## Structure View
 Structure View는 <!-- 작성안내의 기준대로 -->SEI의 Module View에 대응한다. 컴포넌트는 구현 단위(module)이고, Layer는 «layer» package, Layer 사이의 허용된 호출은 점선 의존 화살표(Depends-on)로 그린다. 노드 밖의 앱·장치·외부 시스템·DB는 상자로 그리지 않고, 노드 경계의 인터페이스(FC가 제공하는 요청 인터페이스, GW·DAC가 요구하는 장치·외부 시스템·DB 인터페이스)로만 나타낸다.
 
-SW 컴포넌트가 배치되는 노드는 대여·반납, 후속 처리, 장비 감시, 조회 노드다. 이 중 UC-01~05를 처리하는 대여·반납, 후속 처리, 장비 감시 노드의 구조를 아래에 그린다. 조회 노드는 UC-06·10·11·13·14의 조회만 맡아 범위 밖이므로 Structure View를 그리지 않는다. DB 감시 노드에는 상용 DB 고가용성 관리 소프트웨어(다수결 감시·자동 승격, 4장 QA-02)만 두고 직접 만드는 컴포넌트가 없으므로 Structure View를 그리지 않는다. 여러 노드에 같은 이름으로 있는 컴포넌트(GW, DAC)는 같은 배포 단위의 복사본이며, 모든 노드의 인터페이스를 함께 구현한다. 각 노드의 그림과 Component List에는 그 노드의 컴포넌트가 쓰는 인터페이스만 나타낸다. 예를 들어 거래DAC는 대여·반납 노드에서 I반납기록·I대여기록·I처리행인수로, 후속 처리 노드에서 I판정결과기록·I대여제한기록으로, 장비 감시 노드에서 I거치대서비스기록으로 쓰인다.
+SW 컴포넌트가 배치되는 노드는 대여·반납, 후속 처리, 장비 감시, 조회 노드다. 이 중 UC-01~05를 처리하는 대여·반납, 후속 처리, 장비 감시 노드의 구조를 아래에 그린다. 조회 노드는 UC-06·10·11·13·14의 조회만 맡아 범위 밖이므로 Structure View를 그리지 않는다. DB 감시 노드에는 상용 DB 고가용성 관리 소프트웨어(다수결 감시·자동 승격, 4장 QA-02)만 두고 직접 만드는 컴포넌트가 없으므로 Structure View를 그리지 않는다. 여러 노드에 같은 이름으로 있는 컴포넌트(GW, DAC)는 같은 배포 단위의 복사본이며, 모든 노드의 인터페이스를 함께 구현한다. 각 노드의 그림과 Component List에는 그 노드의 컴포넌트가 쓰는 인터페이스만 나타낸다. 예를 들어 TransactionDAC은 대여·반납 노드에서 IReturnRecord·IRentalRecord·ITakeover로, 후속 처리 노드에서 IInspectionRecord·IRentalRestriction으로, 장비 감시 노드에서 IDockService로 쓰인다.
 
 **Multiplicity**: 컴포넌트는 노드마다 1개씩 배치하므로, 인스턴스 수는 그 노드 그룹의 대수와 같다. 대여·반납 3, 후속 처리 6, 장비 감시 3이다. 인스턴스끼리는 상태를 나누지 않고 DB의 lease·조건부 갱신으로 일을 나눈다(QA-02·QA-03·QA-04). 그래서 몇 대가 함께 떠 있어도 처리가 둘로 갈라지지 않는다.
 
@@ -48,36 +63,36 @@ SW 컴포넌트가 배치되는 노드는 대여·반납, 후속 처리, 장비 
 
 **그림 5-2. 대여·반납 노드 Structure View (Strict)**
 ![대여·반납 노드 Structure View Strict](../diagrams/draw_io/png/ch5_structure_rental_strict.png)
-범례: «layer» 탭 묶음 = Layer, 점선 화살표 = Layer 의존(위 층이 아래 층을 호출. system access와 data access는 business logic 아래의 같은 단계로 나란히 두었으며 서로 호출하지 않는다), 아이콘이 있는 사각형 = Component, 원(ball) = 제공 인터페이스, 반원(socket) = 요구 인터페이스, ball과 socket이 맞물린 기호 = 노드 안의 제공·요구 연결(기호 옆 이름 = 인터페이스, ball 쪽 = 제공 컴포넌트), 선 위의 검은 점 = 한 인터페이스를 여러 컴포넌트가 쓰는 갈림(점 없이 지나가는 교차는 연결이 아님), 위쪽 끝의 ball·socket = 노드 밖에서 오는 요청·주기 호출, 아래쪽 끝의 socket(I잠금장치·I거래DB 등) = 노드 밖 장치·외부 시스템·DB의 인터페이스, Strict 버전의 노드 안 연결 = 요구 Port에 단 socket에서 점선 화살표(use 의존)가 제공 쪽 ball을 가리킴(층이 다르면 ball을 아래 층 경계에 둠, 점선 위 검은 점 = 같은 ball로 가는 선이 합쳐지는 곳), 경계의 작은 사각형 = Port(Strict. 이름은 컴포넌트 안에 적음. p로 시작 = 제공 Port, r로 시작 = 요구 Port, 인터페이스마다 1개. «HTTP»·«TCP»·«AMQP»·«HTTPS»·«SQL» = 노드 밖과의 통신 방식, [n] = 상대 노드·장치 수(부하 분산기를 거쳐 들어오는 FC의 Port는 상대가 부하 분산기의 가상 IP 1개라 [1]). «call» = 노드 안의 메서드 호출). 그림 제목 = 노드 이름과 대수 [n].<!-- 원본: `../diagrams/tools/gen_ch5_structure.py`(실행하면 `../diagrams/draw_io/ch5_structure_rental_{simple,strict}.drawio` 생성), PNG: `../diagrams/draw_io/png/ch5_structure_rental_*.png` -->
+범례: «layer» 탭 묶음 = Layer, 점선 화살표 = Layer 의존(위 층이 아래 층을 호출. system access와 data access는 business logic 아래의 같은 단계로 나란히 두었으며 서로 호출하지 않는다), 아이콘이 있는 사각형 = Component, 원(ball) = 제공 인터페이스, 반원(socket) = 요구 인터페이스, ball과 socket이 맞물린 기호 = 노드 안의 제공·요구 연결(기호 옆 이름 = 인터페이스, ball 쪽 = 제공 컴포넌트), 선 위의 검은 점 = 한 인터페이스를 여러 컴포넌트가 쓰는 갈림(점 없이 지나가는 교차는 연결이 아님), 위쪽 끝의 ball·socket = 노드 밖에서 오는 요청·주기 호출, 아래쪽 끝의 socket(ILockDevice·ITransactionDB 등) = 노드 밖 장치·외부 시스템·DB의 인터페이스, Strict 버전의 노드 안 연결 = 요구 Port에 단 socket에서 점선 화살표(use 의존)가 제공 쪽 ball을 가리킴(층이 다르면 ball을 아래 층 경계에 둠, 점선 위 검은 점 = 같은 ball로 가는 선이 합쳐지는 곳), 경계의 작은 사각형 = Port(Strict. 이름은 컴포넌트 안에 적음. p로 시작 = 제공 Port, r로 시작 = 요구 Port, 인터페이스마다 1개. «HTTP»·«TCP»·«AMQP»·«HTTPS»·«SQL» = 노드 밖과의 통신 방식, [n] = 상대 노드·장치 수(부하 분산기를 거쳐 들어오는 FC의 Port는 상대가 부하 분산기의 가상 IP 1개라 [1]). «call» = 노드 안의 메서드 호출). 그림 제목 = 노드 이름과 대수 [n].<!-- 원본: `../diagrams/tools/gen_ch5_structure.py`(실행하면 `../diagrams/draw_io/ch5_structure_rental_{simple,strict}.drawio` 생성), PNG: `../diagrams/draw_io/png/ch5_structure_rental_*.png` -->
 
 설계 기법은 다음과 같이 적용했다.
 - **Layer**: 층은 아래로만 호출한다. 앱 요청과 장치 통보는 Front Controller가 받아 업무 컴포넌트를 부른다.
 - **Gateway와 DAC**: 장치·외부 시스템·브로커는 Gateway로, DB는 DAC로만 접근한다.
-- **대여·반납 경로 격리 (QA-01)**: 반납·대여 처리에 전용 노드를 두고(Increase Resources), 함께 쓰는 거래 DB 쓰기에는 다른 처리의 상한을 둔다(Limit Event Response). 반납처리·대여처리는 다른 노드를 동기로 호출하지 않고, 판정 작업은 판정작업전달GW로 비동기 적재만 한다(그림 5-7).
-- **노드 장애 정리 (QA-02)**: 중단처리정리가 lease가 지난 처리 행을 소유 노드가 멈춘 것으로 보고(Exception detection: Timeout), I처리행인수로 넘겨받아(Reconfiguration), 잠금 상태를 조회한 뒤 처리를 이어 간다(Retry). 거래DAC는 처리 행 버전으로 늦은 확정을 거부한다(Time stamp). 반납처리는 중복·재전송 통보에 기존 결과를 돌려주고(Increase competence set), 잠금 장치가 응답하지 않으면 "확인 필요"로 두고 장비상태DAC로 그 장치의 "응답 없음"을 기록한다(Exception handling). 노드는 처리 상태를 메모리에 두지 않는다.
-- **DB 이중화 (QA-02)**: 거래DAC는 원본에만 쓴다. 원본과 동기 대기(Master-Slave, Passive Redundancy)는 그림 5-13에 있다.
+- **대여·반납 경로 격리 (QA-01)**: 반납·대여 처리에 전용 노드를 두고(Increase Resources), 함께 쓰는 거래 DB 쓰기에는 다른 처리의 상한을 둔다(Limit Event Response). ProcessReturn·ProcessRental은 다른 노드를 동기로 호출하지 않고, 판정 작업은 InspectionQueueGW로 비동기 적재만 한다(그림 5-7).
+- **노드 장애 정리 (QA-02)**: RecoverInterrupted가 lease가 지난 처리 행을 소유 노드가 멈춘 것으로 보고(Exception detection: Timeout), ITakeover로 넘겨받아(Reconfiguration), 잠금 상태를 조회한 뒤 처리를 이어 간다(Retry). TransactionDAC은 처리 행 버전으로 늦은 확정을 거부한다(Time stamp). ProcessReturn은 중복·재전송 통보에 기존 결과를 돌려주고(Increase competence set), 잠금 장치가 응답하지 않으면 "확인 필요"로 두고 EquipmentStatusDAC으로 그 장치의 "응답 없음"을 기록한다(Exception handling). 노드는 처리 상태를 메모리에 두지 않는다.
+- **DB 이중화 (QA-02)**: TransactionDAC은 원본에만 쓴다. 원본과 동기 대기(Master-Slave, Passive Redundancy)는 그림 5-13에 있다.
 
-**Multiplicity**: 그림 제목의 [3]처럼 컴포넌트마다 인스턴스 3개(노드마다 1개)를 둔다. 처리량만 보면 1대로 충분하지만(4장: 약 2.3 core), 노드 장애에도 처리를 이어 가도록 3대가 모두 처리한다(QA-02). 노드 안에서는 동시 처리 약 360건을 받고, 거래DAC 연결 풀 100이면 연결을 기다리지 않는다(QA-01). 반납처리FC는 인식 리더기의 상시 TCP 연결을 3대가 나누어 받고, 1대가 멈추면 리더기가 남은 노드로 다시 연결한다.
+**Multiplicity**: 그림 제목의 [3]처럼 컴포넌트마다 인스턴스 3개(노드마다 1개)를 둔다. 처리량만 보면 1대로 충분하지만(4장: 약 2.3 core), 노드 장애에도 처리를 이어 가도록 3대가 모두 처리한다(QA-02). 노드 안에서는 동시 처리 약 360건을 받고, TransactionDAC 연결 풀 100이면 연결을 기다리지 않는다(QA-01). ReturnFC는 인식 리더기의 상시 TCP 연결을 3대가 나누어 받고, 1대가 멈추면 리더기가 남은 노드로 다시 연결한다.
 
 ## Component List
 
 | Layer | Component | Component<br>Responsibility | Provided<br>Interfaces | Provided Interfaces 설명 |
 | --- | --- | --- | --- | --- |
-| presentation | 대여처리FC | 이용자 앱의 대여 요청(HTTP, 부하 분산기 경유)을 받아 인증을 확인하고 대여처리에 넘긴다. 같은 요청 ID의 재요청은 대여처리가 걸러낸다(UC-02 E3) | I대여처리요청 | 이용자 앱의 대여 요청<br>· 대여요청(이용자ID, 자전거ID, 요청ID): 대여결과 |
-| presentation | 반납처리FC | 인식 리더기의 상시 TCP 연결에서 태그 인식 통보를 받아 반납처리에 넘기고, 처리 결과가 나오면 수신 확인을 보낸다. 수신 확인을 받지 못한 리더기는 다른 노드로 다시 보낸다(QA-02) | I태그인식통보 | 태그 인식 통보(거치대 ID, 자전거 ID, 인식 시각, 통보 일련번호)<br>· 태그인식통보(거치대ID, 자전거ID, 인식시각, 통보일련번호): 수신확인 |
-| business logic | 반납처리 | UC-01 단계 1~9와 A1·A2·E1~E4: 반납 처리 행 시작, 잠금, 반납 확정 커밋([판정 작업] 함께 기록), 키오스크 표시, 이용자 알림, 판정 작업 적재. 잠금 결과를 끝내 모르면 잠금 장치를 "응답 없음"으로 기록(E3). 표시·알림 실패는 노드 운영 로그에 남기고 알림을 한 번 다시 요청한다(E4. 공유 데이터가 아니므로 DAC를 거치지 않는다) | I반납통보 | 반납 접수. 같은 자전거의 중복·지연 통보는 기존 결과를 돌려준다<br>· 반납접수(거치대ID, 자전거ID, 인식시각, 통보일련번호): 반납결과 |
-| business logic | 대여처리 | UC-02: 대여 제한·자전거 상태·거치대 서비스 상태 확인, 선점(본인 예약 자전거는 예약을 "대여 전환", A1), 잠금 해제, 대여 확정. 해제 실패·결과 불명이면 대여를 취소하고 잠금 장치 이상을 기록한다(E1·E2). 예약 자전거였다면 대여취소가 예약을 시스템 귀책 취소로 바꾸고, 환불 대기는 후속 처리 노드의 정산결제가 등록한다. 키오스크 표시 실패는 노드 운영 로그에 남긴다(E4. 공유 데이터가 아니므로 DAC를 거치지 않는다) | I대여요청 | 대여 요청. 같은 요청 ID는 한 번만 처리한다<br>· 대여(이용자ID, 자전거ID, 요청ID): 대여결과 |
-| business logic | 중단처리정리 | 2초마다 lease가 지난 "반납 처리 중"·"대여 처리 중" 행을 넘겨받아, 잠금 상태 조회로 확정·취소·"확인 필요"로 정리한다(QA-02). 정리 결과에 따라 키오스크 표시와 이용자·관제 관리자 알림을 요청하고, 상태 조회에도 응답이 없으면 잠금 장치를 "응답 없음"으로 기록한다. 판정 작업은 적재하지 않는다: 반납확정이 [판정 작업]을 "대기"로 함께 기록하므로 후속 처리 노드의 판정재확인이 40초 뒤 재투입한다(QA-05). 노드 안 스케줄러로 동작한다 | 없음 | |
-| system access | 잠금장치GW | 잠금 장치 인터페이스(TCP)로 잠금·해제 명령과 상태 조회를 보낸다. 응답 시간 초과 1초 | I잠금 | 반납 때의 잠금 명령 (반납처리가 씀)<br>· 잠금(거치대ID): 잠금결과 |
-|  |  |  | I잠금해제 | 대여 때의 해제 명령 (대여처리가 씀)<br>· 해제(거치대ID): 해제결과 |
-|  |  |  | I잠금상태조회 | 결과를 모르는 명령 뒤의 상태 확인 (반납처리·대여처리·중단처리정리가 씀). 쓰는 컴포넌트마다 필요한 operation만 보도록 4장의 I잠금제어를 셋으로 나누었다(ISP)<br>· 잠금상태조회(장치ID): 잠금상태 |
-| system access | 키오스크GW | 키오스크 인터페이스(TCP)로 표시 요청을 보낸다 | I표시 | 거치대 표시 요청(반납 확정, 재거치 안내, 대여 가능, 정비 필요 등)<br>· 표시요청(거치대ID, 표시내용): 표시결과 |
-| system access | 판정작업전달GW | 후속 작업 큐 브로커(AMQP)에 판정 작업을 적재한다. 브로커 2대 이상에 기록된 뒤 성공을 응답한다 | I판정작업등록 | 판정 작업 등록, 미완료 판정 작업 재등록<br>· 판정작업등록(판정작업ID, 대여ID, 자전거ID, 거치대ID): 적재결과<br>· 재투입등록(판정작업ID, 대여ID, 자전거ID, 거치대ID): 적재결과 |
-| system access | 앱푸시GW | 앱 푸시 인터페이스(HTTPS)로 알림 발송을 요청한다. 알림 키로 중복을 거른다 | I알림발송 | 수신자·알림 유형·알림 키로 발송 요청<br>· 알림발송요청(수신자, 알림유형, 알림키): 접수결과 |
-| data access | 거래DAC | 거래 DB 접근. 처리 행 lease·버전 조건부 갱신, 부분 고유 제약, 연결 풀(대여·반납 100, 후속 처리 20, 장비 감시 10) | I반납기록 | 반납 처리 행 시작·확정·해제, lease 연장. 중단처리정리는 넘겨받은 행의 반납확정·반납처리해제·반납확인필요기록만 쓰지만, 한 처리 행의 시작부터 확정·해제까지를 같은 lease·버전 규칙으로 바꾸는 한 묶음이라 나누지 않는다<br>· 반납처리시작(자전거ID, 거치대ID, 인식시각, 통보일련번호, 노드ID): 처리행<br>· 반납확정(대여ID, 버전, 잠금확인시각, 반납거치대ID): 확정결과<br>· 재배치거치확정(자전거ID, 버전, 거치대ID): 확정결과<br>· 반납처리해제(대여ID, 버전): 처리결과<br>· 반납확인필요기록(대여ID, 버전, 사유): 처리결과<br>· 이상태그기록(거치대ID, 자전거ID, 사유): void<br>· lease연장(처리행ID, 버전): 만료시각 |
-|  |  |  | I대여기록 | 대여 처리 행 시작·확정·취소, lease 연장. 대여처리시작은 한 트랜잭션에서 이용자의 대여 제한 표시(결제수단·미결제 요금·진행 중인 대여·예약), [자전거 상태], 거치대 서비스 상태를 확인한다. 대여할 수 있으면 본인 예약 자전거의 예약을 "대여 전환"하고(A1) 자전거를 선점해 처리 행을 만든다. 대여할 수 없으면 행을 만들지 않고 거절 사유·해결 방법과 같은 대여소의 대여 가능 자전거 수를 돌려준다(A2·A3). 같은 요청 ID면 이전 결과를 돌려준다(E3). 대여취소는 [대여 정보]를 취소하고 [자전거 상태]를 "정비 필요" 또는 "확인 필요"(이때 [확인 필요 목록]에도 기록)로 바꾸며, 예약 자전거면 예약을 "취소(시스템 귀책)"로 바꾼다(E1·E2). 중단처리정리는 넘겨받은 행의 대여확정·대여취소만 쓰지만, 한 처리 행의 시작부터 확정·취소까지를 같은 lease·버전 규칙으로 바꾸는 한 묶음이라 나누지 않는다<br>· 대여처리시작(이용자ID, 자전거ID, 요청ID, 노드ID): 시작결과 (처리행, 또는 거절 사유·해결 방법·대여 가능 자전거 수)<br>· 대여확정(대여ID, 버전, 해제확인시각): 확정결과<br>· 대여취소(대여ID, 버전, 사유): 처리결과<br>· lease연장(처리행ID, 버전): 만료시각 |
-|  |  |  | I처리행인수 | lease가 지난 반납·대여 처리 행 넘겨받기<br>· 만료처리행인수(노드ID, 최대건수): 처리행목록 (반납·대여 처리 행) |
-| data access | 장비상태DAC | 장비 상태 DB 접근 (장비 감시 노드에도 같은 컴포넌트를 둔다) | I장치이상기록 | 반납·대여 중 잠금 장치의 실패·무응답 기록 (드묾)<br>· 장치이상기록(장치ID, 이상내용, 기록시각): void |
+| presentation | RentalFC | 이용자 앱의 대여 요청(HTTP, 부하 분산기 경유)을 받아 인증을 확인하고 ProcessRental에 넘긴다. 같은 요청 ID의 재요청은 ProcessRental이 걸러낸다(UC-02 E3) | IRentalRequest | 이용자 앱의 대여 요청<br>· requestRental(userId, bikeId, requestId): RentalResult |
+| presentation | ReturnFC | 인식 리더기의 상시 TCP 연결에서 태그 인식 통보를 받아 ProcessReturn에 넘기고, 처리 결과가 나오면 수신 확인을 보낸다. 수신 확인을 받지 못한 리더기는 다른 노드로 다시 보낸다(QA-02) | ITagNotice | 태그 인식 통보(거치대 ID, 자전거 ID, 인식 시각, 통보 일련번호)<br>· notifyTag(dockId, bikeId, tagTime, noticeSeq): Ack |
+| business logic | ProcessReturn | UC-01 단계 1~9와 A1·A2·E1~E4: 반납 처리 행 시작, 잠금, 반납 확정 커밋([판정 작업] 함께 기록), 키오스크 표시, 이용자 알림, 판정 작업 적재. 잠금 결과를 끝내 모르면 잠금 장치를 "응답 없음"으로 기록(E3). 표시·알림 실패는 노드 운영 로그에 남기고 알림을 한 번 다시 요청한다(E4. 공유 데이터가 아니므로 DAC를 거치지 않는다) | IReturnNotice | 반납 접수. 같은 자전거의 중복·지연 통보는 기존 결과를 돌려준다<br>· acceptReturn(dockId, bikeId, tagTime, noticeSeq): ReturnResult |
+| business logic | ProcessRental | UC-02: 대여 제한·자전거 상태·거치대 서비스 상태 확인, 선점(본인 예약 자전거는 예약을 "대여 전환", A1), 잠금 해제, 대여 확정. 해제 실패·결과 불명이면 대여를 취소하고 잠금 장치 이상을 기록한다(E1·E2). 예약 자전거였다면 cancelRental이 예약을 시스템 귀책 취소로 바꾸고, 환불 대기는 후속 처리 노드의 SettleFees가 등록한다. 키오스크 표시 실패는 노드 운영 로그에 남긴다(E4. 공유 데이터가 아니므로 DAC를 거치지 않는다) | IRental | 대여 요청. 같은 요청 ID는 한 번만 처리한다<br>· rentBike(userId, bikeId, requestId): RentalResult |
+| business logic | RecoverInterrupted | 2초마다 lease가 지난 "반납 처리 중"·"대여 처리 중" 행을 넘겨받아, 잠금 상태 조회로 확정·취소·"확인 필요"로 정리한다(QA-02). 정리 결과에 따라 키오스크 표시와 이용자·관제 관리자 알림을 요청하고, 상태 조회에도 응답이 없으면 잠금 장치를 "응답 없음"으로 기록한다. 판정 작업은 적재하지 않는다: confirmReturn이 [판정 작업]을 "대기"로 함께 기록하므로 후속 처리 노드의 RecheckInspection이 40초 뒤 재투입한다(QA-05). 노드 안 스케줄러로 동작한다 | 없음 | |
+| system access | LockGW | 잠금 장치 인터페이스(TCP)로 잠금·해제 명령과 상태 조회를 보낸다. 응답 시간 초과 1초 | ILock | 반납 때의 잠금 명령 (ProcessReturn이 씀)<br>· lock(dockId): LockResult |
+|  |  |  | IUnlock | 대여 때의 해제 명령 (ProcessRental이 씀)<br>· unlock(dockId): UnlockResult |
+|  |  |  | ILockStatus | 결과를 모르는 명령 뒤의 상태 확인 (ProcessReturn·ProcessRental·RecoverInterrupted가 씀). 쓰는 컴포넌트마다 필요한 operation만 보도록 4장의 I잠금제어를 셋으로 나누었다(ISP)<br>· queryLockStatus(deviceId): LockStatus |
+| system access | KioskGW | 키오스크 인터페이스(TCP)로 표시 요청을 보낸다 | IDisplay | 거치대 표시 요청(반납 확정, 재거치 안내, 대여 가능, 정비 필요 등)<br>· requestDisplay(dockId, content): DisplayResult |
+| system access | InspectionQueueGW | 후속 작업 큐 브로커(AMQP)에 판정 작업을 적재한다. 브로커 2대 이상에 기록된 뒤 성공을 응답한다 | IInspectionJob | 판정 작업 등록, 미완료 판정 작업 재등록<br>· enqueueJob(jobId, rentalId, bikeId, dockId): EnqueueResult<br>· requeueJob(jobId, rentalId, bikeId, dockId): EnqueueResult |
+| system access | PushGW | 앱 푸시 인터페이스(HTTPS)로 알림 발송을 요청한다. 알림 키로 중복을 거른다 | INotification | 수신자·알림 유형·알림 키로 발송 요청<br>· sendNotification(recipient, notificationType, notificationKey): AcceptResult |
+| data access | TransactionDAC | 거래 DB 접근. 처리 행 lease·버전 조건부 갱신, 부분 고유 제약, 연결 풀(대여·반납 100, 후속 처리 20, 장비 감시 10) | IReturnRecord | 반납 처리 행 시작·확정·해제, lease 연장. RecoverInterrupted는 넘겨받은 행의 confirmReturn·releaseReturn·markReturnNeedsCheck만 쓰지만, 한 처리 행의 시작부터 확정·해제까지를 같은 lease·버전 규칙으로 바꾸는 한 묶음이라 나누지 않는다<br>· startReturn(bikeId, dockId, tagTime, noticeSeq, nodeId): WorkItem<br>· confirmReturn(rentalId, version, lockedAt, returnDockId): ConfirmResult<br>· confirmRedeployDocking(bikeId, version, dockId): ConfirmResult<br>· releaseReturn(rentalId, version): WorkResult<br>· markReturnNeedsCheck(rentalId, version, reason): WorkResult<br>· recordAbnormalTag(dockId, bikeId, reason): void<br>· extendLease(workId, version): ExpiresAt |
+|  |  |  | IRentalRecord | 대여 처리 행 시작·확정·취소, lease 연장. startRental은 한 트랜잭션에서 이용자의 대여 제한 표시(결제수단·미결제 요금·진행 중인 대여·예약), [자전거 상태], 거치대 서비스 상태를 확인한다. 대여할 수 있으면 본인 예약 자전거의 예약을 "대여 전환"하고(A1) 자전거를 선점해 처리 행을 만든다. 대여할 수 없으면 행을 만들지 않고 거절 사유·해결 방법과 같은 대여소의 대여 가능 자전거 수를 돌려준다(A2·A3). 같은 요청 ID면 이전 결과를 돌려준다(E3). cancelRental은 [대여 정보]를 취소하고 [자전거 상태]를 "정비 필요" 또는 "확인 필요"(이때 [확인 필요 목록]에도 기록)로 바꾸며, 예약 자전거면 예약을 "취소(시스템 귀책)"로 바꾼다(E1·E2). RecoverInterrupted는 넘겨받은 행의 confirmRental·cancelRental만 쓰지만, 한 처리 행의 시작부터 확정·취소까지를 같은 lease·버전 규칙으로 바꾸는 한 묶음이라 나누지 않는다<br>· startRental(userId, bikeId, requestId, nodeId): StartResult (처리행, 또는 거절 사유·해결 방법·대여 가능 자전거 수)<br>· confirmRental(rentalId, version, unlockedAt): ConfirmResult<br>· cancelRental(rentalId, version, reason): WorkResult<br>· extendLease(workId, version): ExpiresAt |
+|  |  |  | ITakeover | lease가 지난 반납·대여 처리 행 넘겨받기<br>· takeOverExpired(nodeId, maxCount): WorkItemList (반납·대여 처리 행) |
+| data access | EquipmentStatusDAC | 장비 상태 DB 접근 (장비 감시 노드에도 같은 컴포넌트를 둔다) | IDeviceFault | 반납·대여 중 잠금 장치의 실패·무응답 기록 (드묾)<br>· recordDeviceFault(deviceId, fault, recordedAt): void |
 
 ## 후속 처리 노드
 ## System Structure Model
@@ -90,34 +105,34 @@ SW 컴포넌트가 배치되는 노드는 대여·반납, 후속 처리, 장비 
 
 **그림 5-4. 후속 처리 노드 Structure View (Strict)**
 ![후속 처리 노드 Structure View Strict](../diagrams/draw_io/png/ch5_structure_followup_strict.png)
-범례: 그림 5-2와 같다. 정산결제와 요금결제는 같은 층의 이웃이라 결합 기호를 옆으로 눕혀 이었다(I요금결제). I정산주기는 결제처리 Timer가 부르는 주기 호출이다. I판정작업큐(후속 작업 큐 브로커의 판정작업전달 큐)는 받는 쪽(위, 파손판정FC)과 보내는 쪽(아래, 판정작업전달GW)에 나누어 그렸다.<!-- 원본: `../diagrams/tools/gen_ch5_structure.py`(→ `../diagrams/draw_io/ch5_structure_followup_{simple,strict}.drawio`), PNG: `../diagrams/draw_io/png/ch5_structure_followup_*.png` -->
+범례: 그림 5-2와 같다. SettleFees와 PayFee는 같은 층의 이웃이라 결합 기호를 옆으로 눕혀 이었다(IFeePayment). ISettlementCycle는 결제처리 Timer가 부르는 주기 호출이다. IInspectionQueue(후속 작업 큐 브로커의 InspectionQueue)는 받는 쪽(위, InspectionFC)과 보내는 쪽(아래, InspectionQueueGW)에 나누어 그렸다.<!-- 원본: `../diagrams/tools/gen_ch5_structure.py`(→ `../diagrams/draw_io/ch5_structure_followup_{simple,strict}.drawio`), PNG: `../diagrams/draw_io/png/ch5_structure_followup_*.png` -->
 
 설계 기법은 다음과 같이 적용했다.
-- **판정 작업자 풀 (QA-05)**: 파손판정FC가 브로커에서 작업을 받는다(Point-to-Point Messaging). 노드당 미리 받는 작업은 150건, 판정 동시 실행은 32건이다. 파손판정은 결과 커밋과 알림 요청을 마친 뒤 처리 완료를 돌려주고, 그때 FC가 ack를 보낸다. 판정재확인은 5초마다 미완료 작업을 재투입 큐에 다시 넣는다(Retry).
-- **정산 (QA-03)**: 정산결제는 정산 DB에서 대상을 lease로 가져간다(Repository Style). 결제와 환불은 요금결제에 맡긴다(UC-04 «include»). 요금결제는 승인 요청 전에 결제 기록을 커밋하고 그 기록에서 이어 간다(write-ahead, Rollback). 정산DAC의 부분 고유 제약이 같은 대상의 진행 중 결제를 하나로 막는다(Interlock).
-- **읽기 분리 (QA-01)**: 확정된 대여와 시스템 귀책 취소 예약은 거래복제본DAC(조회용 복제본)로 읽는다. 거래 DB에는 판정 결과와 대여 제한 표시만 쓴다.
+- **판정 작업자 풀 (QA-05)**: InspectionFC가 브로커에서 작업을 받는다(Point-to-Point Messaging). 노드당 미리 받는 작업은 150건, 판정 동시 실행은 32건이다. InspectDamage는 결과 커밋과 알림 요청을 마친 뒤 처리 완료를 돌려주고, 그때 FC가 ack를 보낸다. RecheckInspection은 5초마다 미완료 작업을 재투입 큐에 다시 넣는다(Retry).
+- **정산 (QA-03)**: SettleFees는 정산 DB에서 대상을 lease로 가져간다(Repository Style). 결제와 환불은 PayFee에 맡긴다(UC-04 «include»). PayFee는 승인 요청 전에 결제 기록을 커밋하고 그 기록에서 이어 간다(write-ahead, Rollback). SettlementDAC의 부분 고유 제약이 같은 대상의 진행 중 결제를 하나로 막는다(Interlock).
+- **읽기 분리 (QA-01)**: 확정된 대여와 시스템 귀책 취소 예약은 TransactionReplicaDAC(조회용 복제본)로 읽는다. 거래 DB에는 판정 결과와 대여 제한 표시만 쓴다.
 
 ## Component List
 
 | Layer | Component | Component<br>Responsibility | Provided<br>Interfaces | Provided Interfaces 설명 |
 | --- | --- | --- | --- | --- |
-| presentation | 파손판정FC | 후속 작업 큐 브로커의 후속 작업 큐(재투입 큐 먼저)에서 작업을 받아 파손판정에 넘긴다. 처리 중에는 10초마다 보이지 않음 시간을 연장하고, 끝나면 ack를 보낸다 | 없음 (브로커에서 받음) | |
-| business logic | 파손판정 | UC-01 단계 10~13과 A3: 촬영(대기 3초, 재요청·재촬영 1회), 판정, 영상 저장, 결과 조건부 반영, 키오스크 표시, 정비 담당자 알림 | I판정실행 | 판정 작업 1건 실행. 이미 "완료"인 작업은 촬영 없이 남은 표시·알림만 한다<br>· 판정실행(판정작업ID, 대여ID, 자전거ID, 거치대ID): 처리결과 |
-| business logic | 판정재확인 | 5초마다 기준 시간(처음 40초, 재투입 뒤 60초)이 지난 "대기" 작업과 알림 상태 "요청 전" 작업을, 투입 시각 조건부 갱신에 성공한 것만 재투입 큐에 넣는다(노드당 초당 약 35건). 노드 안 스케줄러로 동작한다 | 없음 | |
-| business logic | 정산결제 | UC-05: 등록 lease를 가진 노드 1대가 정산 대상·환불 대기를 등록하고 매시간 대사한다. 각 노드는 대상을 100건씩 가져가 요금을 계산하고 결제·환불·결과 확인을 요금결제에 맡긴다. 대여 제한 표시를 갱신한다(QA-03) | I정산주기 | 결제처리 Timer의 1분 주기 실행<br>· 정산주기실행(주기시각): void |
-| business logic | 요금결제 | UC-04 요금 결제: write-ahead 결제 기록, 승인 요청, 결과 조회, 실패 시 미결제 등록과 알림. 환불(취소 기록)도 같은 규칙으로 처리(QA-03) | I요금결제 | 결제, 결제 결과 확인, 환불, 환불 결과 확인<br>· 결제(요청ID, 결제대상ID, 이용자ID, 금액, 유형): 결제결과<br>· 결제결과확인(결제기록ID): 결제결과<br>· 환불(취소기록ID): 취소결과<br>· 환불결과확인(취소기록ID): 취소결과 |
-| system access | 거치대카메라GW | 카메라 인터페이스(TCP)로 촬영을 요청하고 영상(JPEG)을 받는다. 영상 수신 대역 합계 500Mbps 상한(QA-01) | I촬영 | 거치대 촬영 요청<br>· 촬영요청(거치대ID): 영상 |
-| system access | 키오스크GW | 대여·반납 노드와 같음 | I표시 | 대여·반납 노드와 같음 |
-| system access | 판정작업전달GW | 대여·반납 노드와 같음 (판정재확인의 재투입) | I판정작업등록 | 대여·반납 노드와 같음 |
-| system access | 결제대행GW | 결제 인터페이스(HTTPS)로 승인, 거래 결과 조회, 취소를 요청한다. 응답 시간 초과 10초. 노드당 초당 50건 상한, 처리량 초과 응답 시 절반으로 감속(QA-03) | I결제승인 | 결제 승인, 거래 결과 조회, 결제 취소<br>· 결제승인요청(빌링키, 금액, 거래고유번호): 승인결과<br>· 거래결과조회(거래고유번호): 거래결과<br>· 결제취소요청(원거래고유번호, 취소거래ID, 취소금액): 취소결과 |
-| system access | 앱푸시GW | 대여·반납 노드와 같음 | I알림발송 | 대여·반납 노드와 같음 |
-| data access | 반납영상DAC | 영상 저장소(HTTPS 객체 접근)에 반납 영상을 30일 보관한다. 결과 커밋 전에 저장한다 | I영상기록 | 판정 작업 영상 저장<br>· 영상저장(판정작업ID, 영상): 영상위치 |
-| data access | 거래DAC | 대여·반납 노드와 같은 컴포넌트(이 노드가 쓰는 인터페이스만 표시). 그룹 연결 상한 20 | I판정결과기록 | 거치대 서비스 상태 조회, 판정 결과 조건부 반영, 알림 상태 갱신, 미완료 작업 조회, 투입 시각 조건부 갱신<br>· 거치대서비스상태조회(거치대ID): 서비스상태<br>· 판정결과반영(판정작업ID, 결과, 사유, 영상위치): 반영결과<br>· 알림상태갱신(판정작업ID, 알림상태): void<br>· 미완료작업조회(현재시각, 최대건수): 판정작업목록<br>· 투입시각갱신(판정작업ID, 이전투입시각): 성공여부 |
-|  |  |  | I대여제한기록 | 이용자 대여 제한 표시 갱신<br>· 대여제한갱신(이용자ID, 사유, 설정여부): void |
-| data access | 거래복제본DAC | 조회용 복제본 접근(읽기 전용) | I정산대상읽기 | 확정 대여, 시스템 귀책 취소 예약 읽기 (겹쳐 읽기)<br>· 확정대여읽기(시작시각, 끝시각): 대여목록<br>· 귀책취소예약읽기(시작시각, 끝시각): 예약목록 |
-| data access | 정산DAC | 정산 DB 접근. [결제 기록]·[취소 기록]의 write-ahead와 부분 고유 제약, [결제 토큰], 정산 대상 lease·버전 | I정산기록 | 정산 대상·환불 대기 등록, 대상 가져가기, 정산 결과 반영, 정산 보류<br>· 정산대상등록(대여목록): 등록건수<br>· 환불대기등록(예약목록): 등록건수<br>· 대상가져가기(노드ID, 최대건수, lease): 처리대상목록<br>· 정산결과반영(대여ID, 버전, 결제결과): 반영결과<br>· 정산보류(대여ID, 버전, 사유): void |
-|  |  |  | I결제기록 | 결제 기록 생성·결과 반영, 취소 기록 전환·결과 반영<br>· 결제기록생성(요청ID, 결제대상ID, 유형, 금액): 결제기록<br>· 결제결과반영(결제기록ID, 결과): 결제기록<br>· 취소요청전환(취소기록ID): 취소기록<br>· 취소결과반영(취소기록ID, 결과): 취소기록 |
-|  |  |  | I결제토큰조회 | 빌링키 조회<br>· 토큰조회(이용자ID): 빌링키 |
+| presentation | InspectionFC | 후속 작업 큐 브로커의 후속 작업 큐(재투입 큐 먼저)에서 작업을 받아 InspectDamage에 넘긴다. 처리 중에는 10초마다 보이지 않음 시간을 연장하고, 끝나면 ack를 보낸다 | 없음 (브로커에서 받음) | |
+| business logic | InspectDamage | UC-01 단계 10~13과 A3: 촬영(대기 3초, 재요청·재촬영 1회), 판정, 영상 저장, 결과 조건부 반영, 키오스크 표시, 정비 담당자 알림 | IInspection | 판정 작업 1건 실행. 이미 "완료"인 작업은 촬영 없이 남은 표시·알림만 한다<br>· runInspection(jobId, rentalId, bikeId, dockId): WorkResult |
+| business logic | RecheckInspection | 5초마다 기준 시간(처음 40초, 재투입 뒤 60초)이 지난 "대기" 작업과 알림 상태 "요청 전" 작업을, 투입 시각 조건부 갱신에 성공한 것만 재투입 큐에 넣는다(노드당 초당 약 35건). 노드 안 스케줄러로 동작한다 | 없음 | |
+| business logic | SettleFees | UC-05: 등록 lease를 가진 노드 1대가 정산 대상·환불 대기를 등록하고 매시간 대사한다. 각 노드는 대상을 100건씩 가져가 요금을 계산하고 결제·환불·결과 확인을 PayFee에 맡긴다. 대여 제한 표시를 갱신한다(QA-03) | ISettlementCycle | 결제처리 Timer의 1분 주기 실행<br>· runSettlementCycle(cycleTime): void |
+| business logic | PayFee | UC-04 요금 결제: write-ahead 결제 기록, 승인 요청, 결과 조회, 실패 시 미결제 등록과 알림. 환불(취소 기록)도 같은 규칙으로 처리(QA-03) | IFeePayment | 결제, 결제 결과 확인, 환불, 환불 결과 확인<br>· pay(requestId, targetId, userId, amount, type): PaymentResult<br>· checkPayment(paymentId): PaymentResult<br>· refund(cancelId): CancelResult<br>· checkRefund(cancelId): CancelResult |
+| system access | CameraGW | 카메라 인터페이스(TCP)로 촬영을 요청하고 영상(JPEG)을 받는다. 영상 수신 대역 합계 500Mbps 상한(QA-01) | ICapture | 거치대 촬영 요청<br>· requestCapture(dockId): Image |
+| system access | KioskGW | 대여·반납 노드와 같음 | IDisplay | 대여·반납 노드와 같음 |
+| system access | InspectionQueueGW | 대여·반납 노드와 같음 (RecheckInspection의 재투입) | IInspectionJob | 대여·반납 노드와 같음 |
+| system access | PaymentGW | 결제 인터페이스(HTTPS)로 승인, 거래 결과 조회, 취소를 요청한다. 응답 시간 초과 10초. 노드당 초당 50건 상한, 처리량 초과 응답 시 절반으로 감속(QA-03) | IPaymentApproval | 결제 승인, 거래 결과 조회, 결제 취소<br>· requestApproval(billingKey, amount, txNo): ApprovalResult<br>· queryTransaction(txNo): TransactionResult<br>· requestCancel(originalTxNo, cancelTxId, cancelAmount): CancelResult |
+| system access | PushGW | 대여·반납 노드와 같음 | INotification | 대여·반납 노드와 같음 |
+| data access | ReturnImageDAC | 영상 저장소(HTTPS 객체 접근)에 반납 영상을 30일 보관한다. 결과 커밋 전에 저장한다 | IImageRecord | 판정 작업 영상 저장<br>· saveImage(jobId, image): ImageLocation |
+| data access | TransactionDAC | 대여·반납 노드와 같은 컴포넌트(이 노드가 쓰는 인터페이스만 표시). 그룹 연결 상한 20 | IInspectionRecord | 거치대 서비스 상태 조회, 판정 결과 조건부 반영, 알림 상태 갱신, 미완료 작업 조회, 투입 시각 조건부 갱신<br>· getDockServiceStatus(dockId): ServiceStatus<br>· applyInspectionResult(jobId, result, reason, imageLocation): ApplyResult<br>· updateNotificationState(jobId, notificationState): void<br>· findIncompleteJobs(now, maxCount): JobList<br>· updateEnqueuedAt(jobId, prevEnqueuedAt): Boolean |
+|  |  |  | IRentalRestriction | 이용자 대여 제한 표시 갱신<br>· updateRestriction(userId, reason, restricted): void |
+| data access | TransactionReplicaDAC | 조회용 복제본 접근(읽기 전용) | ISettlementSource | 확정 대여, 시스템 귀책 취소 예약 읽기 (겹쳐 읽기)<br>· readConfirmedRentals(from, to): RentalList<br>· readFaultCancelledReservations(from, to): ReservationList |
+| data access | SettlementDAC | 정산 DB 접근. [결제 기록]·[취소 기록]의 write-ahead와 부분 고유 제약, [결제 토큰], 정산 대상 lease·버전 | ISettlementRecord | 정산 대상·환불 대기 등록, 대상 가져가기, 정산 결과 반영, 정산 보류<br>· registerSettlements(rentals): Count<br>· registerRefunds(reservations): Count<br>· claimTargets(nodeId, maxCount, lease): TargetList<br>· applySettlementResult(rentalId, version, paymentResult): ApplyResult<br>· holdSettlement(rentalId, version, reason): void |
+|  |  |  | IPaymentRecord | 결제 기록 생성·결과 반영, 취소 기록 전환·결과 반영<br>· createPayment(requestId, targetId, type, amount): Payment<br>· applyPaymentResult(paymentId, result): Payment<br>· startCancel(cancelId): Cancellation<br>· applyCancelResult(cancelId, result): Cancellation |
+|  |  |  | IBillingKey | 빌링키 조회<br>· getBillingKey(userId): BillingKey |
 
 ## 장비 감시 노드
 ## System Structure Model
@@ -130,27 +145,27 @@ SW 컴포넌트가 배치되는 노드는 대여·반납, 후속 처리, 장비 
 
 **그림 5-6. 장비 감시 노드 Structure View (Strict)**
 ![장비 감시 노드 Structure View Strict](../diagrams/draw_io/png/ch5_structure_monitor_strict.png)
-범례: 그림 5-2와 같다. 큰 컴포넌트 안의 컴포넌트는 장비상태조회의 부품이며, Strict 버전에서는 장비상태조회의 바깥 Port(p점검주기·r조회요청·r장비상태기록·r거치대서비스기록·r알림)가 같은 이름의 부품 Port와 외부 인터페이스를 잇는다(Delegation). 판정은 r재조회등록으로 재조회의 I재조회등록을 부른다. 상태조회GW는 조회 결과를 요청한 부품(주기스케줄러·재조회)에 비동기로 돌려주고, 그 부품이 r조회결과로 판정의 I조회결과에 넘긴다. 그래서 상태조회GW는 위 층을 부르지 않는다(Layer 단방향).<!-- 원본: `../diagrams/tools/gen_ch5_structure.py`(→ `../diagrams/draw_io/ch5_structure_monitor_{simple,strict}.drawio`), PNG: `../diagrams/draw_io/png/ch5_structure_monitor_*.png` -->
+범례: 그림 5-2와 같다. 큰 컴포넌트 안의 컴포넌트는 MonitorEquipment의 부품이며, Strict 버전에서는 MonitorEquipment의 바깥 Port(pCheckCycle·rStatusQuery·rEquipmentStatusRecord·rDockService·rNotification)가 같은 이름의 부품 Port와 외부 인터페이스를 잇는다(Delegation). JudgeFault는 rRecheck로 RecheckDevice의 IRecheck를 부른다. StatusQueryGW는 조회 결과를 요청한 부품(ScheduleCheck·RecheckDevice)에 비동기로 돌려주고, 그 부품이 rQueryResult로 JudgeFault의 IQueryResult에 넘긴다. 그래서 StatusQueryGW는 위 층을 부르지 않는다(Layer 단방향).<!-- 원본: `../diagrams/tools/gen_ch5_structure.py`(→ `../diagrams/draw_io/ch5_structure_monitor_{simple,strict}.drawio`), PNG: `../diagrams/draw_io/png/ch5_structure_monitor_*.png` -->
 
 설계 기법은 다음과 같이 적용했다.
-- **적응형 조회 (QA-04)**: 주기스케줄러가 200초에 맡은 구간의 장치를 고르게 배치한다(Ping/Echo). 무응답 장치는 재조회가 30초 간격으로 2회 다시 조회한다(Manage Sampling Rate, Retry).
-- **비동기 조회**: 상태조회GW는 응답을 기다리는 동안 작업자를 붙잡지 않는다. 상태 응답과 시간 초과(2초)는 상태조회의 비동기 완료로 요청한 부품에 돌려주고, 그 부품이 판정에 넘긴다(Introduce Concurrency, Exception detection).
-- **서비스 조정**: 판정이 서비스 조정(Removal from service)과 알림 마무리를 맡는다. 주기스케줄러·재조회·판정은 함께 바뀌는 탐지 규칙이므로 장비상태조회 하나로 묶었다(CCP).
+- **적응형 조회 (QA-04)**: ScheduleCheck가 200초에 맡은 구간의 장치를 고르게 배치한다(Ping/Echo). 무응답 장치는 RecheckDevice가 30초 간격으로 2회 다시 조회한다(Manage Sampling Rate, Retry).
+- **비동기 조회**: StatusQueryGW는 응답을 기다리는 동안 작업자를 붙잡지 않는다. 상태 응답과 시간 초과(2초)는 queryStatus의 비동기 완료로 요청한 부품에 돌려주고, 그 부품이 JudgeFault에 넘긴다(Introduce Concurrency, Exception detection).
+- **서비스 조정**: JudgeFault가 서비스 조정(Removal from service)과 알림 마무리를 맡는다. ScheduleCheck·RecheckDevice·JudgeFault는 함께 바뀌는 탐지 규칙이므로 MonitorEquipment 하나로 묶었다(CCP).
 
 ## Component List
 
 | Layer | Component | Component<br>Responsibility | Provided<br>Interfaces | Provided Interfaces 설명 |
 | --- | --- | --- | --- | --- |
-| business logic | 장비상태조회 | UC-03 전체. 대여소 해시 구간을 lease(10초, 3초마다 갱신)로 맡는다. 부품은 셋이다.<br>· 주기스케줄러: 200초 정기 조회 배치, 미완료 표시<br>· 재조회: 의심·복구 확인 30초, 복구 감시 60초 재조회<br>· 판정: 고장 응답·연속 3회 무응답 판정, 거치대 서비스 조정(예약 취소 포함), 관제·이용자 알림, 후속 처리 상태 "요청 전"→"요청함" | I점검주기 | 장비점검 Timer의 주기 실행<br>· 점검주기실행(주기시각): void |
-|  |  |  | I조회결과 | (부품 판정이 제공, 장비상태조회 안에서만 씀) 주기스케줄러·재조회가 받은 조회 결과를 판정에 넘긴다<br>· 상태응답통보(장치ID, 상태응답, 응답시각): void<br>· 시간초과통보(장치ID, 조회시각): void |
-|  |  |  | I재조회등록 | (부품 재조회가 제공, 장비상태조회 안에서만 씀) 판정이 의심·고장 장치의 재조회를 등록·해제한다<br>· 재조회등록(장치ID, 간격, 횟수): void<br>· 재조회해제(장치ID): void |
-| system access | 상태조회GW | 장치 4종에 각 장치 인터페이스(TCP)로 상태 조회를 비동기로 보내고, 응답 대기 제한(2초)을 잰다. 상태 조회 대역 합계 300Mbps 상한(QA-01) | I조회요청 | 장치 ID·장치 종류·대기 제한으로 상태 조회. 결과(상태 응답 또는 시간 초과)는 비동기 완료로 요청한 부품에 돌려준다<br>· 상태조회(장치ID, 장치종류, 대기제한): 조회결과 (비동기 완료: 상태 응답 또는 시간 초과) |
-| system access | 앱푸시GW | 대여·반납 노드와 같음 | I알림발송 | 대여·반납 노드와 같음 |
-| data access | 장비상태DAC | 대여·반납 노드와 같은 컴포넌트(이 노드가 쓰는 인터페이스만 표시). 구간 lease, 무응답 횟수의 부분 인덱스(QA-04) | I장비상태기록 | 구간 lease 갱신, 점검 목록 조회, 점검 결과·판정 기록, 후속 처리 상태 갱신, 재조회 대상 조회, 미완료 표시<br>· 구간lease갱신(노드ID, 구간목록): 소유구간<br>· 점검목록조회(구간, 주기시각): 장치목록<br>· 점검결과기록(장치ID, 결과, 점검시각): 장치판정입력<br>· 판정기록(장치ID, 판정, 판정시각): void<br>· 후속처리상태갱신(장치ID, 후속처리상태): void<br>· 재조회대상조회(구간): 장치목록<br>· 미완료표시(장치목록): void |
-| data access | 거래DAC | 대여·반납 노드와 같은 컴포넌트(이 노드가 쓰는 인터페이스만 표시). 그룹 연결 상한 10 | I거치대서비스기록 | 거치대 서비스 상태 조건부 변경과 그 거치대 예약의 시스템 귀책 취소<br>· 서비스상태변경(거치대ID목록, 서비스상태, 판정시각): 취소예약목록 |
+| business logic | MonitorEquipment | UC-03 전체. 대여소 해시 구간을 lease(10초, 3초마다 갱신)로 맡는다. 부품은 셋이다.<br>· ScheduleCheck: 200초 정기 조회 배치, 미완료 표시<br>· RecheckDevice: 의심·복구 확인 30초, 복구 감시 60초 재조회<br>· JudgeFault: 고장 응답·연속 3회 무응답 판정, 거치대 서비스 조정(예약 취소 포함), 관제·이용자 알림, 후속 처리 상태 "요청 전"→"요청함" | ICheckCycle | 장비점검 Timer의 주기 실행<br>· runCheckCycle(cycleTime): void |
+|  |  |  | IQueryResult | (부품 JudgeFault가 제공, MonitorEquipment 안에서만 씀) ScheduleCheck·RecheckDevice가 받은 조회 결과를 JudgeFault에 넘긴다<br>· notifyStatus(deviceId, status, respondedAt): void<br>· notifyTimeout(deviceId, queriedAt): void |
+|  |  |  | IRecheck | (부품 RecheckDevice가 제공, MonitorEquipment 안에서만 씀) JudgeFault가 의심·고장 장치의 재조회를 등록·해제한다<br>· registerRecheck(deviceId, interval, count): void<br>· cancelRecheck(deviceId): void |
+| system access | StatusQueryGW | 장치 4종에 각 장치 인터페이스(TCP)로 상태 조회를 비동기로 보내고, 응답 대기 제한(2초)을 잰다. 상태 조회 대역 합계 300Mbps 상한(QA-01) | IStatusQuery | 장치 ID·장치 종류·대기 제한으로 상태 조회. 결과(상태 응답 또는 시간 초과)는 비동기 완료로 요청한 부품에 돌려준다<br>· queryStatus(deviceId, deviceType, timeout): QueryResult (비동기 완료: 상태 응답 또는 시간 초과) |
+| system access | PushGW | 대여·반납 노드와 같음 | INotification | 대여·반납 노드와 같음 |
+| data access | EquipmentStatusDAC | 대여·반납 노드와 같은 컴포넌트(이 노드가 쓰는 인터페이스만 표시). 구간 lease, 무응답 횟수의 부분 인덱스(QA-04) | IEquipmentStatusRecord | 구간 lease 갱신, 점검 목록 조회, 점검 결과·판정 기록, 후속 처리 상태 갱신, 재조회 대상 조회, 미완료 표시<br>· renewZoneLease(nodeId, zones): OwnedZones<br>· listCheckTargets(zone, cycleTime): DeviceList<br>· recordCheckResult(deviceId, result, checkedAt): JudgeInput<br>· recordJudgement(deviceId, judgement, judgedAt): void<br>· updateFollowUpState(deviceId, followUpState): void<br>· listRecheckTargets(zone): DeviceList<br>· markIncomplete(devices): void |
+| data access | TransactionDAC | 대여·반납 노드와 같은 컴포넌트(이 노드가 쓰는 인터페이스만 표시). 그룹 연결 상한 10 | IDockService | 거치대 서비스 상태 조건부 변경과 그 거치대 예약의 시스템 귀책 취소<br>· changeServiceStatus(dockIds, serviceStatus, judgedAt): CancelledReservations |
 
 ## Behavior View
-상세 UC 5개 중 QA와 가장 많이 이어지는 UC 3개를 그린다. UC-01은 QA-01·02·05, UC-03은 QA-04, UC-05는 QA-03이다. QA-02의 노드 장애 처리는 UC 흐름 안에서 보이지 않으므로 장애 시나리오를 따로 그린다(그림 5-12). lifeline은 Structure View 컴포넌트의 인스턴스(인스턴스 이름: 컴포넌트)다. 노드 구획(box)은 Deployment View의 노드와 같다. 장비상태조회의 부품은 "장비상태조회/부품"으로 적었다. 각 노드의 DB·저장소는 DAC 뒤에 있어 lifeline으로 그리지 않는다.
+상세 UC 5개 중 QA와 가장 많이 이어지는 UC 3개를 그린다. UC-01은 QA-01·02·05, UC-03은 QA-04, UC-05는 QA-03이다. QA-02의 노드 장애 처리는 UC 흐름 안에서 보이지 않으므로 장애 시나리오를 따로 그린다(그림 5-12). lifeline은 Structure View 컴포넌트의 인스턴스(인스턴스 이름: 컴포넌트)다. 노드 구획(box)은 Deployment View의 노드와 같다. MonitorEquipment의 부품은 "MonitorEquipment/부품"으로 적었다. 각 노드의 DB·저장소는 DAC 뒤에 있어 lifeline으로 그리지 않는다.
 
 ## UC-01 자전거 반납
 UC-01은 반납 확정(단계 1~9)과 파손 점검(단계 10~13)을 다른 노드에서 처리한다. 그래서 두 그림으로 나누었다. 그림 5-7은 잠금에 성공해 반납이 확정된 경우에만, 판정 작업을 적재한 바로 뒤에서 Interaction Use(ref)로 파손 점검(그림 5-8)을 가리킨다.
@@ -163,20 +178,20 @@ UC-01은 반납 확정(단계 1~9)과 파손 점검(단계 10~13)을 다른 노�
 범례: 세로선 = 컴포넌트 인스턴스(«external» = 노드 밖의 장치·외부 시스템), 회색 묶음(box) = 배치된 노드, 실선·채워진 화살촉 = 동기 요청, 실선·열린 화살촉 = 비동기 메시지, 점선 = 응답, alt·opt = 조건 분기, ref = Interaction Use, 노트 = 상태·조건 설명. Gateway와 장치 사이의 message는 2장 External Interface의 operation이다.<!-- 원본: `../diagrams/puml/ch5/behavior_uc01_return.puml`, `behavior_uc01_inspect.puml`, PNG: `../diagrams/puml/png/behavior_uc01_*.png` -->
 
 4장 결정은 다음 위치에 나타난다.
-- **QA-01**: 반납처리는 반납 확정 표시와 수신 확인을 먼저 보낸 뒤 판정 작업을 비동기로 적재한다. 촬영과 판정은 후속 처리 노드가 한다.
-- **QA-02**: 반납처리시작이 lease와 버전을 기록한다. 반납확정은 버전이 같을 때만 성공하고, 잠금 명령 직전에 lease를 확인한다.
-- **QA-05**: 적재 실패나 작업자 장애는 판정재확인과 큐 재전달이 처리한다. 결과는 조건부 갱신이라 한 번만 반영된다.
+- **QA-01**: ProcessReturn은 반납 확정 표시와 수신 확인을 먼저 보낸 뒤 판정 작업을 비동기로 적재한다. 촬영과 판정은 후속 처리 노드가 한다.
+- **QA-02**: startReturn이 lease와 버전을 기록한다. confirmReturn은 버전이 같을 때만 성공하고, 잠금 명령 직전에 lease를 확인한다.
+- **QA-05**: 적재 실패나 작업자 장애는 RecheckInspection과 큐 재전달이 처리한다. 결과는 조건부 갱신이라 한 번만 반영된다.
 
 ## UC-03 장비 고장 감지
 
 **그림 5-9. UC-03 장비 고장 감지 Sequence Diagram**
 ![UC-03 장비 고장 감지 Sequence](../diagrams/puml/png/behavior_uc03_monitor.png)
-범례: 그림 5-7과 같다. loop = 반복. 장치 4종은 같은 순서로 조회하므로 :대여소장치 하나로 그렸고, 상태조회GW가 장치 종류에 맞는 인터페이스(리더기 상태조회·잠금 장치·카메라·키오스크)로 보낸다.<!-- 원본: `../diagrams/puml/ch5/behavior_uc03_monitor.puml`, PNG: `../diagrams/puml/png/behavior_uc03_monitor.png` -->
+범례: 그림 5-7과 같다. loop = 반복. 장치 4종은 같은 순서로 조회하므로 :대여소장치 하나로 그렸고, StatusQueryGW가 장치 종류에 맞는 인터페이스(리더기 상태조회·잠금 장치·카메라·키오스크)로 보낸다.<!-- 원본: `../diagrams/puml/ch5/behavior_uc03_monitor.puml`, PNG: `../diagrams/puml/png/behavior_uc03_monitor.png` -->
 
 QA-04 DA #2는 다음 위치에 나타난다.
 - **적응형 조회 주기**: 정기 조회는 200초, 의심 장치의 재조회는 30초 간격 2회다.
-- **서비스 조정과 예약 취소**: 서비스상태변경이 대여·반납 중지와 그 거치대 예약의 취소를 한 트랜잭션에 쓴다.
-- **알림 마무리**: 판정기록이 "요청 전"을 남기고, 알림이 끝나면 "요청함"으로 바꾼다.
+- **서비스 조정과 예약 취소**: changeServiceStatus가 대여·반납 중지와 그 거치대 예약의 취소를 한 트랜잭션에 쓴다.
+- **알림 마무리**: recordJudgement가 "요청 전"을 남기고, 알림이 끝나면 "요청함"으로 바꾼다.
 
 ## UC-05 요금 정산·결제 후속 처리
 UC-05는 UC-04 요금 결제를 «include»한다. 그림 5-10은 이를 Interaction Use(ref)로 표현하고, 참조하는 UC-04는 그림 5-11에 그린다.
@@ -186,12 +201,12 @@ UC-05는 UC-04 요금 결제를 «include»한다. 그림 5-10은 이를 Interac
 
 **그림 5-11. UC-04 요금 결제 Sequence Diagram (그림 5-10의 ref)**
 ![UC-04 요금 결제 Sequence](../diagrams/puml/png/behavior_uc04_payment.png)
-범례: 그림 5-7과 같다. 그림 5-11의 "호출자"는 Interaction Use를 부르는 쪽(정산결제)이다.<!-- 원본: `../diagrams/puml/ch5/behavior_uc05_settle.puml`, `behavior_uc04_payment.puml`, PNG: `../diagrams/puml/png/behavior_uc05_settle.png`, `behavior_uc04_payment.png` -->
+범례: 그림 5-7과 같다. 그림 5-11의 "호출자"는 Interaction Use를 부르는 쪽(SettleFees)이다.<!-- 원본: `../diagrams/puml/ch5/behavior_uc05_settle.puml`, `behavior_uc04_payment.puml`, PNG: `../diagrams/puml/png/behavior_uc05_settle.png`, `behavior_uc04_payment.png` -->
 
 QA-03 DA #1은 다음 위치에 나타난다.
-- **대상 가져가기**: 대상가져가기가 lease 30초로 100건씩 가져간다. 노드가 멈추면 lease가 지난 행을 다른 노드가 먼저 가져간다.
-- **write-ahead**: 결제기록생성이 승인 요청보다 먼저 커밋된다.
-- **결과 조회만**: 결과를 모르는 결제는 같은 거래 고유번호로 거래결과조회만 한다.
+- **대상 가져가기**: claimTargets가 lease 30초로 100건씩 가져간다. 노드가 멈추면 lease가 지난 행을 다른 노드가 먼저 가져간다.
+- **write-ahead**: createPayment가 승인 요청보다 먼저 커밋된다.
+- **결과 조회만**: 결과를 모르는 결제는 같은 거래 고유번호로 queryTransaction만 한다.
 
 ## QA-02 대여·반납 노드 장애 시 처리 인수
 반납 처리 중(잠금 명령을 보낸 직후) 대여·반납 노드 1이 멈춘 경우다. 4장 그림 4-8(QA-02 DA #1 Behavior)과 같은 흐름을 5장 컴포넌트 인스턴스와 Interface operation으로 그렸다.
@@ -202,15 +217,15 @@ QA-03 DA #1은 다음 위치에 나타난다.
 
 QA-02 DA #1은 다음 위치에 나타난다.
 - **Timeout**: 부하 분산기가 health check 3회 연속 실패(3초)로 노드 1을 경로에서 뺀다. 인식 리더기는 다른 노드로 재연결해 같은 통보를 다시 보낸다.
-- **lease와 조건부 갱신**: 노드 2의 반납처리는 lease가 남은 행을 보고 새 처리를 시작하지 않는다. lease가 지나면 중단처리정리가 만료처리행인수로 행을 넘겨받고, 조건부 갱신이라 한 노드만 넘겨받는다. 넘겨받은 뒤에는 잠금상태조회를 먼저 하고 결과대로 정리한다.
-- **버전 펜싱**: 넘겨받을 때 버전이 2로 오르므로, 되살아난 노드 1이 버전 1로 보내는 반납확정은 거부된다.
+- **lease와 조건부 갱신**: 노드 2의 ProcessReturn은 lease가 남은 행을 보고 새 처리를 시작하지 않는다. lease가 지나면 RecoverInterrupted가 takeOverExpired로 행을 넘겨받고, 조건부 갱신이라 한 노드만 넘겨받는다. 넘겨받은 뒤에는 queryLockStatus를 먼저 하고 결과대로 정리한다.
+- **버전 펜싱**: 넘겨받을 때 버전이 2로 오르므로, 되살아난 노드 1이 버전 1로 보내는 confirmReturn은 거부된다.
 
 ## Deployment View
 ## Deployment Model
 
 **그림 5-13. Deployment Model**
 ![Deployment Model](../diagrams/draw_io/png/ch5_deployment.png)
-범례: 입체 상자 = Node(«application server» = 애플리케이션 서버, «database server» = DB 서버, «load balancer» = 부하 분산기, «message server» = 메시지 브로커 서버, «storage server» = 영상 저장소, «external device» = 시스템 밖 장치·이용자 단말, «external system» = 외부 시스템, «executionEnvironment» = 노드 안의 실행 환경(SW 플랫폼 / OS), [n] = 노드·장치 수, {…} = 사양·역할), «artifact» = 배포 단위(컴포넌트 1개 = 아티팩트 1개. 같은 이름은 같은 컴포넌트의 복사본. 후속 작업 큐 브로커의 판정작업전달은 브로커에 배포하는 큐 정의), 원통 = DB·큐·저장소, 실선 화살표 = 통신 경로(화살표 = Client → Server 방향, 라벨 = 경로 번호·Protocol·Multiplicity(Client 쪽 수 → Server 쪽 수)), 점선 화살표 = 복제·감시. 경로 내용은 아래 표에 있다.<!-- 원본: `../diagrams/tools/gen_ch5_deployment.py`(실행하면 `../diagrams/draw_io/ch5_deployment.drawio` 생성), PNG: `../diagrams/draw_io/png/ch5_deployment.png` -->
+범례: 입체 상자 = Node(«application server» = 애플리케이션 서버, «database server» = DB 서버, «load balancer» = 부하 분산기, «message server» = 메시지 브로커 서버, «storage server» = 영상 저장소, «external device» = 시스템 밖 장치·이용자 단말, «external system» = 외부 시스템, «executionEnvironment» = 노드 안의 실행 환경(SW 플랫폼 / OS), [n] = 노드·장치 수, {…} = 사양·역할), «artifact» = 배포 단위(컴포넌트 1개 = 아티팩트 1개. 같은 이름은 같은 컴포넌트의 복사본. 후속 작업 큐 브로커의 InspectionQueue는 브로커에 배포하는 큐 정의), 원통 = DB·큐·저장소, 실선 화살표 = 통신 경로(화살표 = Client → Server 방향, 라벨 = 경로 번호·Protocol·Multiplicity(Client 쪽 수 → Server 쪽 수)), 점선 화살표 = 복제·감시. 경로 내용은 아래 표에 있다.<!-- 원본: `../diagrams/tools/gen_ch5_deployment.py`(실행하면 `../diagrams/draw_io/ch5_deployment.drawio` 생성), PNG: `../diagrams/draw_io/png/ch5_deployment.png` -->
 
 | 경로 | Client → Server | Protocol | Multiplicity | 내용 (피크 양) | 2장 External Interface |
 | --- | --- | --- | --- | --- | --- |
@@ -246,7 +261,7 @@ QA-02 DA #1은 다음 위치에 나타난다.
   - DB 서버 4종: PostgreSQL 16. 4장의 부분 고유 제약·부분 인덱스와 "동기 대기 1대 이상 기록 후 커밋"(RPO 0)을 그대로 쓴다.
   - 부하 분산기: HAProxy(L4/L7)와 keepalived(VRRP 가상 IP)로 Active-Standby를 구성한다.
   - 후속 작업 큐 브로커는 AMQP 메시지 브로커(3중 복제 큐), 영상 저장소는 S3 호환 객체 저장소, DB 감시 노드는 상용 DB 고가용성 관리 소프트웨어다. 모든 노드의 OS는 Linux다.
-- **Gateway Port와의 일관성**: 각 경로의 Protocol은 Structure View에서 그 경로를 쓰는 Port의 stereotype과 같다. 예를 들어 C6은 잠금장치GW의 pLock «TCP», C11은 판정작업전달GW·FC의 pQueue «AMQP»다. 경로 표는 4장 노드 구성 전체의 경로이므로, 범위 밖 기능(UC-06~15)만 쓰는 경로(C2, C4, 대여·반납 노드의 C9·C13, 조회 노드의 C13~C15, 후속 처리 노드의 C14)는 Structure View에 대응하는 Port가 없다.
+- **Gateway Port와의 일관성**: 각 경로의 Protocol은 Structure View에서 그 경로를 쓰는 Port의 stereotype과 같다. 예를 들어 C6은 LockGW의 rLockDevice «TCP», C11은 InspectionQueueGW·InspectionFC의 rInspectionQueue «AMQP»다. 경로 표는 4장 노드 구성 전체의 경로이므로, 범위 밖 기능(UC-06~15)만 쓰는 경로(C2, C4, 대여·반납 노드의 C9·C13, 조회 노드의 C13~C15, 후속 처리 노드의 C14)는 Structure View에 대응하는 Port가 없다.
 
 ## Deployment Specification
 
@@ -256,11 +271,11 @@ QA-02 DA #1은 다음 위치에 나타난다.
 | 관리자 단말 | 관리자 앱(개발 범위 밖)이 설치된 관제 PC·태블릿·현장 스마트폰. 관제·정비·상담 요청 | 없음 |
 | 대여소 장치 (인식리더기, 잠금장치, 거치대카메라, 키오스크) | 거치대마다 1대씩, 종류별 50만 대(확대 시 100만 대). 리더기만 시스템에 먼저 통보하고, 나머지는 시스템의 요청에 응답한다 | 없음 |
 | 부하 분산기 [2] | 이용자 단말·관리자 단말·인식 리더기의 연결을 받아 대여·반납 노드와 조회 노드로 나눈다(요청 경로 기준).<br>· Active 1대: 가상 IP로 요청을 받고, 1초 health check 3회 실패한 노드를 경로에서 뺀다.<br>· Standby 1대: Active를 1초마다 확인해 3회 응답이 없으면 약 1초 안에 가상 IP를 넘겨받는다.<br>처리 상태가 없어 넘겨받아도 처리가 갈라지지 않는다(QA-02) | 없음 |
-| 대여·반납 노드 [3] | 반납·대여·예약·결제수단·미결제 결제와 관리자 조치를 처리한다. 지연에 민감한 처리만 모아 다른 처리의 CPU·연결·영상 대역과 나눈다(QA-01).<br>· 필요 용량은 약 2.3 core로 1대분이지만 3대가 모두 처리한다.<br>· 교체 전에 1대가 더 멈춰도 처리하도록 예비를 2대 둔다(QA-02).<br>· 노드가 멈추면 다른 노드의 중단처리정리가 lease 만료(10초) 뒤 처리 중 요청을 넘겨받는다 | 반납처리<br>대여처리<br>중단처리정리 |
-| 후속 처리 노드 [6] | 파손 판정, 정산·결제·환불, 재배치 추천을 처리한다. 반납 확정 뒤 비동기 처리라 지연을 허용한다.<br>· 필요 용량은 약 51 core로 5대분이고, 예비 1대(N+1)를 더해 6대가 모두 처리한다.<br>· 판정은 큐에서 작업을 받고 정산은 정산 DB에서 lease로 가져간다. 1대가 멈추면 판정은 큐 재전달(30초), 정산은 lease 만료(30초) 뒤 다른 노드가 이어받는다(QA-03, QA-05).<br>· 정산 등록 lease를 가진 1대가 정산 대상 등록과 매시간 대사를 맡는다 | 파손판정<br>판정재확인<br>정산결제<br>요금결제 |
-| 장비 감시 노드 [3] | 장치 상태 조회(UC-03)를 처리한다. 응답 대기가 많은 조회를 반납 노드와 나눈다(QA-01).<br>· 필요 용량은 적응형 조회 주기(200초)에서 약 20 core로 2대분이고, 예비 1대를 더해 3대가 모두 처리한다.<br>· 대여소 해시 구간을 lease로 나누어 맡고, 1대가 멈추면 남은 노드가 lease 만료(10초) 뒤 그 구간을 넘겨받는다(QA-04) | 장비상태조회 |
+| 대여·반납 노드 [3] | 반납·대여·예약·결제수단·미결제 결제와 관리자 조치를 처리한다. 지연에 민감한 처리만 모아 다른 처리의 CPU·연결·영상 대역과 나눈다(QA-01).<br>· 필요 용량은 약 2.3 core로 1대분이지만 3대가 모두 처리한다.<br>· 교체 전에 1대가 더 멈춰도 처리하도록 예비를 2대 둔다(QA-02).<br>· 노드가 멈추면 다른 노드의 RecoverInterrupted가 lease 만료(10초) 뒤 처리 중 요청을 넘겨받는다 | ProcessReturn<br>ProcessRental<br>RecoverInterrupted |
+| 후속 처리 노드 [6] | 파손 판정, 정산·결제·환불, 재배치 추천을 처리한다. 반납 확정 뒤 비동기 처리라 지연을 허용한다.<br>· 필요 용량은 약 51 core로 5대분이고, 예비 1대(N+1)를 더해 6대가 모두 처리한다.<br>· 판정은 큐에서 작업을 받고 정산은 정산 DB에서 lease로 가져간다. 1대가 멈추면 판정은 큐 재전달(30초), 정산은 lease 만료(30초) 뒤 다른 노드가 이어받는다(QA-03, QA-05).<br>· 정산 등록 lease를 가진 1대가 정산 대상 등록과 매시간 대사를 맡는다 | InspectDamage<br>RecheckInspection<br>SettleFees<br>PayFee |
+| 장비 감시 노드 [3] | 장치 상태 조회(UC-03)를 처리한다. 응답 대기가 많은 조회를 반납 노드와 나눈다(QA-01).<br>· 필요 용량은 적응형 조회 주기(200초)에서 약 20 core로 2대분이고, 예비 1대를 더해 3대가 모두 처리한다.<br>· 대여소 해시 구간을 lease로 나누어 맡고, 1대가 멈추면 남은 노드가 lease 만료(10초) 뒤 그 구간을 넘겨받는다(QA-04) | MonitorEquipment |
 | 조회 노드 [3] | 대여소 조회, 관제 현황, 이력 조회를 처리한다. 조회용 복제본을 읽어 거래 DB에 부하를 주지 않는다(QA-01, QA-11).<br>· 필요 용량은 약 15 core로 2대분이고, 예비 1대를 더해 3대가 모두 처리한다.<br>· 상태가 없어 1대가 멈추면 부하 분산기가 경로에서 빼기만 하면 된다 | 없음 (조회 기능은 UC-01~05 범위 밖) |
-| 후속 작업 큐 브로커 [3] | 후속 작업 큐(일반 큐, 재투입 큐)를 3대에 복제해 두고, 2대 이상 기록되면 적재를 확인한다. 1대가 멈춰도 메시지를 잃지 않고 전달을 이어간다. 2대 이상이 멈추면 자동 재시작으로 60초 안에 복구하고, 그동안의 작업은 판정재확인이 재투입한다(QA-05) | 판정작업전달 (후속 작업 큐 정의: 일반 큐, 재투입 큐) |
+| 후속 작업 큐 브로커 [3] | 후속 작업 큐(일반 큐, 재투입 큐)를 3대에 복제해 두고, 2대 이상 기록되면 적재를 확인한다. 1대가 멈춰도 메시지를 잃지 않고 전달을 이어간다. 2대 이상이 멈추면 자동 재시작으로 60초 안에 복구하고, 그동안의 작업은 RecheckInspection이 재투입한다(QA-05) | InspectionQueue (후속 작업 큐 정의: 일반 큐 main, 재투입 큐 requeue) |
 | DB 감시 노드 [3] | 상용 DB 고가용성 관리 소프트웨어를 3대에 둔다. 거래·정산 DB 원본을 1초마다 확인하고 원본에 10초 lease를 준다. 2대 이상이 3회 연속 응답 없음을 확인하면 lease 만료 뒤 로그가 가장 앞선 대기 DB를 승격한다(Voting, QA-02). 3대 중 1대가 멈춰도 남은 2대로 다수결을 유지한다. 업무 기능이 없고 직접 만드는 컴포넌트가 없다 | 없음 |
 | 거래 DB 서버 [3] | [대여 정보](반납 확정까지), [자전거 상태], [대여소 현황], [예약 정보], [판정 작업] 등을 둔다.<br>· 원본 1대: 모든 쓰기를 받는다(피크 초당 약 560건).<br>· 동기 대기 2대(다른 랙): 1대 이상이 커밋 로그를 영구 기록해야 커밋된다(RPO 0). 원본이 멈추면 1대가 승격된다(QA-02) | 없음 |
 | 조회용 복제본 서버 [2] | 거래 DB의 비동기 복제본(지연 목표 1초). 2대가 읽기(초당 약 3,000건)를 나누어 받고, 1대가 멈춰도 조회를 계속한다(QA-01, QA-11) | 없음 |

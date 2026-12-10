@@ -7,58 +7,58 @@ skinparam maxMessageSize 260
 hide footbox
 title sd UC-04 요금 결제 (Interaction Use 대상: 기본 흐름, A1~A4, E1·E2)
 
-participant "호출자\n(정산결제)" as CL
+participant "호출자\n(SettleFees)" as CL
 box ":후속 처리 노드" #F7F7F7
-  participant "py: 요금결제" as PY
-  participant "sd: 정산DAC" as SD
-  participant "pg: 결제대행GW" as PGW
-  participant "ng: 앱푸시GW" as NG
+  participant "py: PayFee" as PY
+  participant "sd: SettlementDAC" as SD
+  participant "pg: PaymentGW" as PGW
+  participant "ng: PushGW" as NG
 end box
 participant ":결제대행시스템" as PG <<external>>
 participant ":앱푸시서버" as PUSH <<external>>
 
-CL -> PY : 결제(요청ID, 결제대상ID, 이용자ID, 금액, 유형)
+CL -> PY : pay(requestId, targetId, userId, amount, type)
 activate PY
-PY -> SD : 토큰조회(이용자ID)
-SD --> PY : 빌링키
-PY -> SD : 결제기록생성(요청ID, 결제대상ID, 유형, 금액)
+PY -> SD : getBillingKey(userId)
+SD --> PY : BillingKey
+PY -> SD : createPayment(requestId, targetId, type, amount)
 note right of SD : write-ahead: "승인 요청"으로 커밋하고 거래 고유번호 = 결제 기록 ID.\n(결제 대상 ID, 유형) 부분 고유 제약. 0원이면 "0원 처리"(A2)
-SD --> PY : 결제기록(결제기록ID, 상태)
+SD --> PY : Payment(paymentId, 상태)
 
 alt A1: 같은 대상·유형의 진행 중 기록이 이미 있음
   note over PY : 새 승인 요청 없이 기존 기록의 결과를 돌려준다
 else A2: 0원
   note over PY : 결제 대행 시스템을 호출하지 않고 "승인"을 돌려준다
 else A4: 결제 토큰 없음
-  PY -> SD : 결제결과반영(결제기록ID, "실패")
+  PY -> SD : applyPaymentResult(paymentId, "실패")
   note over PY : 아래 A3의 실패 처리와 같다
 else 승인 요청
-  PY -> PGW : 결제승인요청(빌링키, 금액, 거래고유번호)
+  PY -> PGW : requestApproval(billingKey, amount, txNo)
   PGW -> PG : 결제 승인 요청(빌링키, 금액, 거래 고유번호)
   alt 10초 안에 응답
     PG --> PGW : 승인 결과
-    PGW --> PY : 승인결과
+    PGW --> PY : ApprovalResult
   else E1: 응답 시간 초과
-    PY -> PGW : 거래결과조회(거래고유번호)
+    PY -> PGW : queryTransaction(txNo)
     PGW -> PG : 거래 결과 조회(거래 고유번호)
     PG --> PGW : 거래 결과
-    PGW --> PY : 거래결과
+    PGW --> PY : TransactionResult
   end
   alt 승인
-    PY -> SD : 결제결과반영(결제기록ID, "승인")
+    PY -> SD : applyPaymentResult(paymentId, "승인")
   else A3: 거절
-    PY -> SD : 결제결과반영(결제기록ID, "실패")
+    PY -> SD : applyPaymentResult(paymentId, "실패")
     note right of SD : 이용 요금이면 같은 트랜잭션에서 [미결제 요금] 등록.\n미결제 재결제는 기존 미결제 유지, 예약 수수료는 등록하지 않음
     opt 유형이 "이용 요금"
-      PY -> NG : 알림발송요청(이용자, "결제 실패", 결제기록ID)
+      PY -> NG : sendNotification(이용자, "결제 실패", paymentId)
       NG -> PUSH : 알림 발송 요청(이용자, 결제 실패)
       PUSH --> NG : 접수 응답
     end
   else E2: 결과 확인 불가 ("거래 없음" 또는 조회 무응답)
-    PY -> SD : 결제결과반영(결제기록ID, "결제 확인 중")
+    PY -> SD : applyPaymentResult(paymentId, "결제 확인 중")
     note right of SD : 같은 거래 고유번호로 승인을 다시 요청하지 않는다
   end
 end
-PY --> CL : 결제결과(승인 / 실패 / 결제 확인 중)
+PY --> CL : PaymentResult(승인 / 실패 / 결제 확인 중)
 deactivate PY
 @enduml

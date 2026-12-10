@@ -9,84 +9,84 @@ title sd UC-03 장비 고장 감지 (기본 흐름, A1~A3, E1~E3)
 
 participant ":장비점검Timer" as TM <<timer>>
 box ":장비 감시 노드" #F7F7F7
-  participant "sc: 장비상태조회\n/주기스케줄러" as SC
-  participant "rq: 장비상태조회\n/재조회" as RQ
-  participant "jd: 장비상태조회\n/판정" as JD
-  participant "dg: 상태조회GW" as DG
-  participant "ed: 장비상태DAC" as ED
-  participant "td: 거래DAC" as TD
-  participant "ng: 앱푸시GW" as NG
+  participant "sc: MonitorEquipment\n/ScheduleCheck" as SC
+  participant "rq: MonitorEquipment\n/RecheckDevice" as RQ
+  participant "jd: MonitorEquipment\n/JudgeFault" as JD
+  participant "dg: StatusQueryGW" as DG
+  participant "ed: EquipmentStatusDAC" as ED
+  participant "td: TransactionDAC" as TD
+  participant "ng: PushGW" as NG
 end box
 participant ":대여소장치\n(리더기·잠금장치·\n카메라·키오스크)" as DEV <<external>>
 participant ":앱푸시서버" as PUSH <<external>>
 
-TM -> SC : 점검주기실행(주기시각)
+TM -> SC : runCheckCycle(cycleTime)
 activate SC
-note over SC, ED : 구간 lease는 3초마다 따로 갱신한다(구간lease갱신). 넘겨받은 구간은\n재조회대상조회로 무응답 1~2회·고장·단절 장치를 재조회에 다시 넣는다
-SC -> ED : 점검목록조회(구간, 주기시각)
-ED --> SC : 장치목록 (지난 주기 미완료 장치가 앞)
+note over SC, ED : 구간 lease는 3초마다 따로 갱신한다(renewZoneLease). 넘겨받은 구간은\nlistRecheckTargets로 무응답 1~2회·고장·단절 장치를 RecheckDevice에 다시 넣는다
+SC -> ED : listCheckTargets(zone, cycleTime)
+ED --> SC : DeviceList (지난 주기 미완료 장치가 앞)
 
 loop 장치목록의 장치마다 (200초에 고르게 배치, 비동기)
-  SC ->> DG : 상태조회(장치ID, 장치종류, 2초)
+  SC ->> DG : queryStatus(deviceId, deviceType, 2초)
   DG -> DEV : 상태 조회(장치 ID)
   alt 2초 안에 응답
     DEV --> DG : 상태 응답(기능별 상태, 자가 진단 결과)
-    DG -->> SC : 조회결과(상태응답, 응답시각)
-    SC ->> JD : 상태응답통보(장치ID, 상태응답, 응답시각)
-    JD -> ED : 점검결과기록(장치ID, 결과, 점검시각)
-    ED --> JD : 장치판정입력(이전 상태, 연속 정상·무응답 횟수)
+    DG -->> SC : QueryResult(status, respondedAt)
+    SC ->> JD : notifyStatus(deviceId, status, respondedAt)
+    JD -> ED : recordCheckResult(deviceId, result, checkedAt)
+    ED --> JD : JudgeInput(이전 상태, 연속 정상·무응답 횟수)
     alt A1: 고장 기능이 포함된 응답
       JD -> JD : 판정 "고장"(고장 기능)
       note over JD : 아래 "고장·단절 판정 뒤 조치"로 이어간다
     else A3: 고장·단절이던 장치가 정상 응답
       alt 연속 정상 3회 미만
-        JD ->> RQ : 재조회등록(장치ID, 30초, 2)
+        JD ->> RQ : registerRecheck(deviceId, 30초, 2)
       else 연속 3회 정상이고 자가 진단도 정상
-        JD -> ED : 판정기록(장치ID, "정상", 판정시각)
-        JD -> TD : 서비스상태변경(거치대ID목록, "정상", 판정시각)
-        JD -> NG : 알림발송요청(담당 관제 관리자, "장비 복구", 알림키)
+        JD -> ED : recordJudgement(deviceId, "정상", judgedAt)
+        JD -> TD : changeServiceStatus(dockIds, "정상", judgedAt)
+        JD -> NG : sendNotification(담당 관제 관리자, "장비 복구", notificationKey)
         NG -> PUSH : 알림 발송 요청(관제 관리자, 장비 복구)
-        JD ->> RQ : 재조회해제(장치ID)
+        JD ->> RQ : cancelRecheck(deviceId)
       end
     end
   else E1: 응답 없음
-    DG -->> SC : 조회결과(시간 초과)
-    SC ->> JD : 시간초과통보(장치ID, 조회시각)
-    JD -> ED : 점검결과기록(장치ID, "무응답", 점검시각)
-    ED --> JD : 장치판정입력(연속 무응답 횟수)
+    DG -->> SC : QueryResult(시간 초과)
+    SC ->> JD : notifyTimeout(deviceId, queriedAt)
+    JD -> ED : recordCheckResult(deviceId, "무응답", checkedAt)
+    ED --> JD : JudgeInput(연속 무응답 횟수)
     alt 연속 무응답 1~2회 ("의심")
-      JD ->> RQ : 재조회등록(장치ID, 30초, 2)
-      RQ ->> DG : 상태조회(장치ID, 장치종류, 2초)
-      note right of RQ : 30초 뒤 다시 조회(Manage Sampling Rate).\n결과는 rq가 받아 같은 상태응답통보·시간초과통보로 jd에 넘긴다
+      JD ->> RQ : registerRecheck(deviceId, 30초, 2)
+      RQ ->> DG : queryStatus(deviceId, deviceType, 2초)
+      note right of RQ : 30초 뒤 다시 조회(Manage Sampling Rate).\n결과는 rq가 받아 같은 notifyStatus·notifyTimeout으로 jd에 넘긴다
     else 연속 무응답 3회
       JD -> JD : 판정 "통신 단절"
     end
   end
 
   opt 판정 "고장" 또는 "통신 단절" (A1, E1, A2)
-    JD -> ED : 판정기록(장치ID, 판정, 판정시각)
+    JD -> ED : recordJudgement(deviceId, judgement, judgedAt)
     note right of ED : 후속 처리 상태 "요청 전"을 함께 기록
-    JD -> TD : 서비스상태변경(거치대ID목록, 서비스상태, 판정시각)
+    JD -> TD : changeServiceStatus(dockIds, serviceStatus, judgedAt)
     note right of TD : 리더기·잠금 고장과 단절은 "대여·반납 중지",\n카메라는 "판정 불가", 키오스크는 "안내 불가".\n같은 트랜잭션에서 그 거치대의 "예약됨"을\n"취소(시스템 귀책)", 자전거를 "정비 필요"로 (A2)
-    TD --> JD : 취소예약목록
-    JD -> NG : 알림발송요청(담당 관제 관리자, "장비 고장" 또는 "통신 단절", 알림키)
+    TD --> JD : CancelledReservations
+    JD -> NG : sendNotification(담당 관제 관리자, "장비 고장" 또는 "통신 단절", notificationKey)
     NG -> PUSH : 알림 발송 요청(관제 관리자, 장비 고장)
     PUSH --> NG : 접수 응답
-    NG --> JD : 접수결과
+    NG --> JD : AcceptResult
     opt 취소된 예약이 있음 (A2)
-      JD -> NG : 알림발송요청(이용자, "예약 취소·환불 예정", 예약ID)
+      JD -> NG : sendNotification(이용자, "예약 취소·환불 예정", reservationId)
       NG -> PUSH : 알림 발송 요청(이용자, 예약 취소)
     end
-    JD -> ED : 후속처리상태갱신(장치ID, "요청함")
+    JD -> ED : updateFollowUpState(deviceId, "요청함")
     opt E3: 알림 발송 요청 실패
       note over JD : "요청 전"으로 남겨 5초 주기 재처리가 다시 요청한다.\n알림키(장치 ID, 판정 시각)로 중복을 거른다
     end
-    JD ->> RQ : 재조회등록(장치ID, 60초, 계속)
+    JD ->> RQ : registerRecheck(deviceId, 60초, 계속)
   end
 end
 
 opt E2: 다음 주기까지 조회하지 못한 장치가 남음
-  SC -> ED : 미완료표시(장치목록)
+  SC -> ED : markIncomplete(devices)
 end
 deactivate SC
 note over SC, TD : 예약 수수료 환불(취소 기록 "환불 대기")은 후속 처리 노드의 등록 노드가\n조회용 복제본에서 이 취소를 읽어 만든다 (QA-03, 그림 5-10)
