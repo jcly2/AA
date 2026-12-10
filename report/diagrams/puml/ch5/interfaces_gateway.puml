@@ -17,7 +17,7 @@ interface "I표시" as IF1 <<interface>> {
   +표시요청(거치대ID, 표시내용): 표시결과
 }
 interface "I촬영" as IF2 <<interface>> {
-  .. 제공: 카메라GW ..
+  .. 제공: 거치대카메라GW ..
   +촬영요청(거치대ID): 영상
 }
 interface "I조회요청" as IF3 <<interface>> {
@@ -25,17 +25,17 @@ interface "I조회요청" as IF3 <<interface>> {
   +상태조회(장치ID, 장치종류, 대기제한): 조회결과 (비동기 완료: 상태 응답 또는 시간 초과)
 }
 interface "I빌링키발급" as IF4 <<interface>> {
-  .. 제공: 결제GW ..
+  .. 제공: 결제대행GW ..
   +빌링키발급(카드인증키): 빌링키
 }
 interface "I결제승인" as IF5 <<interface>> {
-  .. 제공: 결제GW ..
+  .. 제공: 결제대행GW ..
   +결제승인요청(빌링키, 금액, 거래고유번호): 승인결과
   +거래결과조회(거래고유번호): 거래결과
   +결제취소요청(원거래고유번호, 취소거래ID, 취소금액): 취소결과
 }
 interface "I알림발송" as IF6 <<interface>> {
-  .. 제공: 알림GW ..
+  .. 제공: 앱푸시GW ..
   +알림발송요청(수신자, 알림유형, 알림키): 접수결과
 }
 interface "I판정작업등록" as IF7 <<interface>> {

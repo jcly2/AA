@@ -91,7 +91,7 @@
         <mxCell id="A_RV__icon" parent="A_RV" style="shape=note;size=5;html=1;fillColor=#F1F1F1;strokeColor=#181818;" value="" vertex="1">
           <mxGeometry height="14" width="12" x="84.0" y="5" as="geometry" />
         </mxCell>
-        <mxCell id="A_RC" parent="N_TX_EE" style="html=1;whiteSpace=wrap;rounded=1;arcSize=6;absoluteArcSize=1;fillColor=#F1F1F1;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;" value="&lt;i&gt;«artifact»&lt;/i&gt;&lt;br&gt;복구스캐너" vertex="1">
+        <mxCell id="A_RC" parent="N_TX_EE" style="html=1;whiteSpace=wrap;rounded=1;arcSize=6;absoluteArcSize=1;fillColor=#F1F1F1;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;" value="&lt;i&gt;«artifact»&lt;/i&gt;&lt;br&gt;중단처리정리" vertex="1">
           <mxGeometry height="41.6" width="116.0" x="511.0" y="254" as="geometry" />
         </mxCell>
         <mxCell id="A_RC__icon" parent="A_RC" style="shape=note;size=5;html=1;fillColor=#F1F1F1;strokeColor=#181818;" value="" vertex="1">

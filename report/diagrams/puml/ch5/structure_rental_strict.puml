@@ -10,7 +10,7 @@ skinparam portFontSize 9
 title 대여·반납 노드 [3] (16 vCPU, 1대 + 예비 2대, 모두 처리)
 
 package "presentation" <<layer>> as L1 {
-  component "대여예약FC" as FC_RNV {
+  component "대여예약결제FC" as FC_RNV {
     portin "pUserApp «HTTP»" as FC_RNV_p0
     portout "r대여요청\n«call»" as FC_RNV_r0
     portout "r예약요청\n«call»" as FC_RNV_r1
@@ -21,7 +21,7 @@ package "presentation" <<layer>> as L1 {
     portout "r관제조치\n«call»" as FC_OPS_r0
     portout "r정비조치\n«call»" as FC_OPS_r1
   }
-  component "반납통보FC" as FC_DEV {
+  component "반납처리FC" as FC_DEV {
     portin "pReader «TCP»" as FC_DEV_p0
     portout "r반납통보\n«call»" as FC_DEV_r0
   }
@@ -31,7 +31,7 @@ package "presentation" <<layer>> as L1 {
 }
 package "business logic" <<layer>> as L2 {
   package "반납·대여" <<package>> as G_RR {
-    component "복구스캐너" as BL_RC {
+    component "중단처리정리" as BL_RC {
       portout "r잠금\n«call»" as BL_RC_r0
       portout "r표시\n«call»" as BL_RC_r1
       portout "r알림\n«call»" as BL_RC_r2
@@ -105,7 +105,7 @@ package "system access" <<layer>> as L3 {
     portin "p판정작업\n«call»" as GW_MQ_p0
     portout "pQueue «AMQP» [3]" as GW_MQ_r0
   }
-  component "알림GW" as GW_PUSH {
+  component "앱푸시GW" as GW_PUSH {
     portin "p알림\n«call»" as GW_PUSH_p0
     portout "pPush «HTTPS» [1]" as GW_PUSH_r0
   }
@@ -117,7 +117,7 @@ package "system access" <<layer>> as L3 {
     portin "p표시\n«call»" as GW_KS_p0
     portout "pKiosk «TCP» [*]" as GW_KS_r0
   }
-  component "결제GW" as GW_PG {
+  component "결제대행GW" as GW_PG {
     portin "p빌링키발급\n«call»" as GW_PG_p0
     portin "p결제승인\n«call»" as GW_PG_p1
     portout "pPG «HTTPS» [1]" as GW_PG_r0

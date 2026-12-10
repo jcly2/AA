@@ -11,7 +11,7 @@ skinparam packageStyle folder
 package "business logic" <<layer>> as L2 {
   component "장비상태조회" as BL_HC {
     component "주기스케줄러\n(200초에 구간 장치 배치,\n구간 lease)" as SC
-    component "재조회큐\n(의심·복구 확인 30초,\n복구 감시 60초)" as RQ
+    component "재조회\n(의심·복구 확인 30초,\n복구 감시 60초)" as RQ
     component "판정\n(고장 응답 / 연속 3회 무응답,\n서비스 조정·알림 마무리)" as JD
     () "I재조회등록" as I_RQ
     () "I조회결과" as I_RES
@@ -26,7 +26,7 @@ package "business logic" <<layer>> as L2 {
 
 package "system access" <<layer>> as L3 {
   component "상태조회GW" as GW_DS
-  component "알림GW" as GW_PUSH
+  component "앱푸시GW" as GW_PUSH
   () "I조회요청" as I_DS
   () "I알림발송" as I_PUSH
 }

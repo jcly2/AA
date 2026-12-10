@@ -7,11 +7,11 @@ skinparam nodesep 30
 skinparam ranksep 30
 title presentation·business logic (대여·반납 노드)
 interface "I태그인식통보" as IF0 <<interface>> {
-  .. 제공: 반납통보FC ..
+  .. 제공: 반납처리FC ..
   +태그인식통보(거치대ID, 자전거ID, 인식시각, 통보일련번호): 수신확인
 }
 interface "I대여예약결제요청" as IF1 <<interface>> {
-  .. 제공: 대여예약FC ..
+  .. 제공: 대여예약결제FC ..
   +대여요청(이용자ID, 자전거ID, 요청ID): 대여결과
   +예약요청(이용자ID, 자전거ID, 요청ID): 예약결과
   +예약취소요청(이용자ID, 예약ID): 처리결과

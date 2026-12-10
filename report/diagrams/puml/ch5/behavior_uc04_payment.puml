@@ -11,8 +11,8 @@ participant "호출자\n(정산결제·예약처리·\n이용자결제관리)" a
 box ":후속 처리 노드 또는 :대여·반납 노드" #F7F7F7
   participant "py: 요금결제" as PY
   participant "sd: 정산DAC" as SD
-  participant "pg: 결제GW" as PGW
-  participant "ng: 알림GW" as NG
+  participant "pg: 결제대행GW" as PGW
+  participant "ng: 앱푸시GW" as NG
 end box
 participant ":결제대행시스템" as PG <<external>>
 participant ":앱푸시서버" as PUSH <<external>>

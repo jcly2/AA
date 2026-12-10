@@ -28,7 +28,7 @@ interface "I조회결과" as IF4 <<interface>> {
   +시간초과통보(장치ID, 조회시각): void
 }
 interface "I재조회등록" as IF5 <<interface>> {
-  .. 제공: 재조회큐 (장비상태조회 내부) ..
+  .. 제공: 재조회 (장비상태조회 내부) ..
   +재조회등록(장치ID, 간격, 횟수): void
   +재조회해제(장치ID): void
 }

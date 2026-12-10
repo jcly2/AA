@@ -13,7 +13,7 @@ package "장비 감시 (노드 4대 + 예비 1대)" as P3 {
     portout "p장치" as HC_OUT
     label " " as SP
     component "주기스케줄러\n(200초에 구간 장치 배치)" as SC
-    component "재조회큐\n(의심·복구 확인 30초, 복구 감시 60초)" as RQ
+    component "재조회\n(의심·복구 확인 30초, 복구 감시 60초)" as RQ
     () "I조회요청" as IPQ
     component "상태조회GW\n(비동기, 대기 제한 2초,\n결과는 요청한 부품에 돌려줌)" as PQ
     () "I조회결과" as IJD

@@ -9,9 +9,9 @@ skinparam packageStyle folder
 
 
 package "presentation" <<layer>> as L1 {
-  component "대여예약FC" as FC_RNV
+  component "대여예약결제FC" as FC_RNV
   component "운영조치FC" as FC_OPS
-  component "반납통보FC" as FC_DEV
+  component "반납처리FC" as FC_DEV
   () "I대여예약결제요청" as I_UAPP
   () "I운영조치요청" as I_AAPP
   () "I태그인식통보" as I_RDR
@@ -30,7 +30,7 @@ package "business logic" <<layer>> as L2 {
   package "반납·대여" <<package>> as G_RR {
     component "대여처리" as BL_RN
     component "반납처리" as BL_RT
-    component "복구스캐너" as BL_RC
+    component "중단처리정리" as BL_RC
   }
   () "I대여요청" as I_RN
   () "I예약요청" as I_RV
@@ -46,8 +46,8 @@ package "system access" <<layer>> as L3 {
   component "잠금장치GW" as GW_LK
   component "키오스크GW" as GW_KS
   component "판정작업전달GW" as GW_MQ
-  component "결제GW" as GW_PG
-  component "알림GW" as GW_PUSH
+  component "결제대행GW" as GW_PG
+  component "앱푸시GW" as GW_PUSH
   () "I잠금제어" as I_LK
   () "I표시" as I_KS
   () "I판정작업등록" as I_MQ

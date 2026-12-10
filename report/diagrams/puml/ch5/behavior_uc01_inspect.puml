@@ -14,10 +14,10 @@ box ":후속 처리 노드" #F7F7F7
   participant "qf: 파손판정FC" as QF
   participant "dm: 파손판정" as DM
   participant "td: 거래DAC" as TD
-  participant "cg: 카메라GW" as CG
+  participant "cg: 거치대카메라GW" as CG
   participant "vd: 반납영상DAC" as VD
   participant "kg: 키오스크GW" as KG
-  participant "ng: 알림GW" as NG
+  participant "ng: 앱푸시GW" as NG
 end box
 participant ":거치대카메라" as CM <<external>>
 participant ":키오스크" as KS <<external>>

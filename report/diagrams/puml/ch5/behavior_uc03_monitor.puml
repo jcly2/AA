@@ -10,19 +10,19 @@ title sd UC-03 장비 고장 감지 (기본 흐름, A1~A3, E1~E3)
 participant ":장비점검Timer" as TM <<timer>>
 box ":장비 감시 노드" #F7F7F7
   participant "sc: 장비상태조회\n/주기스케줄러" as SC
-  participant "rq: 장비상태조회\n/재조회큐" as RQ
+  participant "rq: 장비상태조회\n/재조회" as RQ
   participant "jd: 장비상태조회\n/판정" as JD
   participant "dg: 상태조회GW" as DG
   participant "ed: 장비상태DAC" as ED
   participant "td: 거래DAC" as TD
-  participant "ng: 알림GW" as NG
+  participant "ng: 앱푸시GW" as NG
 end box
 participant ":대여소장치\n(리더기·잠금장치·\n카메라·키오스크)" as DEV <<external>>
 participant ":앱푸시서버" as PUSH <<external>>
 
 TM -> SC : 점검주기실행(주기시각)
 activate SC
-note over SC, ED : 구간 lease는 3초마다 따로 갱신한다(구간lease갱신). 넘겨받은 구간은\n재조회대상조회로 무응답 1~2회·고장·단절 장치를 재조회큐에 다시 넣는다
+note over SC, ED : 구간 lease는 3초마다 따로 갱신한다(구간lease갱신). 넘겨받은 구간은\n재조회대상조회로 무응답 1~2회·고장·단절 장치를 재조회에 다시 넣는다
 SC -> ED : 점검목록조회(구간, 주기시각)
 ED --> SC : 장치목록 (지난 주기 미완료 장치가 앞)
 

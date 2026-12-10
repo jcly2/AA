@@ -32,7 +32,7 @@ package "business logic" <<layer>> as L2 {
       portout "r거치대서비스기록\n«call»" as JD_S
       portout "r알림\n«call»" as JD_N
     }
-    component "재조회큐\n(의심·복구 확인 30초,\n복구 감시 60초)" as RQ {
+    component "재조회\n(의심·복구 확인 30초,\n복구 감시 60초)" as RQ {
       portin "p재조회등록\n«call»" as RQ_P
       portout "r조회요청\n«call»" as RQ_Q
       portout "r조회결과\n«call»" as RQ_R
@@ -49,7 +49,7 @@ package "system access" <<layer>> as L3 {
     portin "p조회요청\n«call»" as GW_DS_I
     portout "pDevice «TCP» [*]" as GW_DS_P
   }
-  component "알림GW" as GW_PUSH {
+  component "앱푸시GW" as GW_PUSH {
     portin "p알림\n«call»" as GW_PUSH_I
     portout "pPush «HTTPS» [1]" as GW_PUSH_P
   }

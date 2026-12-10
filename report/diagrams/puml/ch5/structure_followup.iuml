@@ -25,11 +25,11 @@ package "business logic" <<layer>> as L2 {
 }
 
 package "system access" <<layer>> as L3 {
-  component "카메라GW" as GW_CM
+  component "거치대카메라GW" as GW_CM
   component "키오스크GW" as GW_KS
   component "판정작업전달GW" as GW_MQ
-  component "알림GW" as GW_PUSH
-  component "결제GW" as GW_PG
+  component "앱푸시GW" as GW_PUSH
+  component "결제대행GW" as GW_PG
   () "I촬영" as I_CM
   () "I표시" as I_KS
   () "I판정작업등록" as I_MQ

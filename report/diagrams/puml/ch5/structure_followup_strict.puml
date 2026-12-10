@@ -54,7 +54,7 @@ package "business logic" <<layer>> as L2 {
   () "I추천주기" as I_RB
 }
 package "system access" <<layer>> as L3 {
-  component "카메라GW" as GW_CM {
+  component "거치대카메라GW" as GW_CM {
     portin "p촬영\n«call»" as GW_CM_p0
     portout "pCamera «TCP» [*]" as GW_CM_r0
   }
@@ -62,7 +62,7 @@ package "system access" <<layer>> as L3 {
     portin "p표시\n«call»" as GW_KS_p0
     portout "pKiosk «TCP» [*]" as GW_KS_r0
   }
-  component "알림GW" as GW_PUSH {
+  component "앱푸시GW" as GW_PUSH {
     portin "p알림\n«call»" as GW_PUSH_p0
     portout "pPush «HTTPS» [1]" as GW_PUSH_r0
   }
@@ -70,7 +70,7 @@ package "system access" <<layer>> as L3 {
     portin "p판정작업\n«call»" as GW_MQ_p0
     portout "pQueue «AMQP» [3]" as GW_MQ_r0
   }
-  component "결제GW" as GW_PG {
+  component "결제대행GW" as GW_PG {
     portin "p결제승인\n«call»" as GW_PG_p0
     portout "pPG «HTTPS» [1]" as GW_PG_r0
   }

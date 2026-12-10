@@ -9,12 +9,12 @@ title sd UC-01 자전거 반납 (반납 확정: 단계 1~9, A1, A2, E1~E4)
 
 participant ":인식리더기" as RDR <<external>>
 box ":대여·반납 노드" #F7F7F7
-  participant "fc: 반납통보FC" as FC
+  participant "fc: 반납처리FC" as FC
   participant "rt: 반납처리" as RT
   participant "td: 거래DAC" as TD
   participant "lg: 잠금장치GW" as LG
   participant "kg: 키오스크GW" as KG
-  participant "ng: 알림GW" as NG
+  participant "ng: 앱푸시GW" as NG
   participant "qg: 판정작업전달GW" as QG
 end box
 participant ":잠금장치" as LK <<external>>
