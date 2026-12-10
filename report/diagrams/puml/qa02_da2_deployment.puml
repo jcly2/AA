@@ -16,22 +16,22 @@ node "이용자 단말\n(이용자 앱)" as APPD <<external device>>
 node "대여·반납 조 [1] {처리 1대 + 대기 2대}" as PAIR {
   node "처리 노드 [1] {16 vCPU, 가상 IP}" as N_A <<device>> {
     node "애플리케이션 런타임" as N_A_EE <<executionEnvironment>> {
-      artifact "ProcessReturn" as A_RT <<artifact>>
-      artifact "ProcessRental" as A_RN <<artifact>>
-      artifact "ProcessReservation" as A_RV <<artifact>>
-      artifact "ReplicateState" as A_CP <<artifact>>
-      artifact "TransactionDAC" as A_TD <<artifact>>
-      artifact "SettlementDAC" as A_SD <<artifact>>
+      artifact "반납처리\n(ProcessReturn)" as A_RT <<artifact>>
+      artifact "대여처리\n(ProcessRental)" as A_RN <<artifact>>
+      artifact "예약처리\n(ProcessReservation)" as A_RV <<artifact>>
+      artifact "상태복제\n(ReplicateState)" as A_CP <<artifact>>
+      artifact "거래DAC\n(TransactionDAC)" as A_TD <<artifact>>
+      artifact "정산DAC\n(SettlementDAC)" as A_SD <<artifact>>
     }
   }
   node "대기 노드 [2] {16 vCPU}" as N_S <<device>> {
     node "애플리케이션 런타임" as N_S_EE <<executionEnvironment>> {
-      artifact "ProcessReturn" as S_RT <<artifact>>
-      artifact "ProcessRental" as S_RN <<artifact>>
-      artifact "ProcessReservation" as S_RV <<artifact>>
-      artifact "ReplicateState" as S_CP <<artifact>>
-      artifact "TransactionDAC" as S_TD <<artifact>>
-      artifact "SettlementDAC" as S_SD <<artifact>>
+      artifact "반납처리\n(ProcessReturn)" as S_RT <<artifact>>
+      artifact "대여처리\n(ProcessRental)" as S_RN <<artifact>>
+      artifact "예약처리\n(ProcessReservation)" as S_RV <<artifact>>
+      artifact "상태복제\n(ReplicateState)" as S_CP <<artifact>>
+      artifact "거래DAC\n(TransactionDAC)" as S_TD <<artifact>>
+      artifact "정산DAC\n(SettlementDAC)" as S_SD <<artifact>>
     }
   }
 }

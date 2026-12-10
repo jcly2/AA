@@ -2,7 +2,7 @@
 
 공공자전거 대여 시스템 소프트웨어 아키텍처 명세(2026 AA 인증과제)를 리뷰할 때 쓰는 기준이다. 리뷰어(사람 또는 AI)는 리뷰를 시작하기 전에 이 문서를 먼저 읽는다.
 
-- 작성일: 2026-12-01 (2026-12-06 개정: 4장 Design Decision 체크리스트 3.6절, 전 장 공통 리뷰 판정 원칙 3.0.2절, Final 피드백 패턴 P22~P28 및 제출본 대조 근거 보완 / 2026-12-09 개정: QA-04·05 Design Decision 리뷰 기준을 3.0.2·3.6·3.6.1절에 추가 / 2026-12-10 개정: 5장 리뷰 기준(Module View 표기, 명명, Interface·Operation, Component List, Sequence·Deployment 일관성)을 8.2·8.3절에, 5장 결정을 7절에 추가)
+- 작성일: 2026-12-01 (2026-12-06 개정: 4장 Design Decision 체크리스트 3.6절, 전 장 공통 리뷰 판정 원칙 3.0.2절, Final 피드백 패턴 P22~P28 및 제출본 대조 근거 보완 / 2026-12-09 개정: QA-04·05 Design Decision 리뷰 기준을 3.0.2·3.6·3.6.1절에 추가 / 2026-12-10 개정: 5장 리뷰 기준(Module View 표기, 명명, Interface·Operation, Component List, Sequence·Deployment 일관성)을 8.2·8.3절에, 5장 결정을 7절에 추가 / 2026-12-11 개정: 장별 컴포넌트 이름 표기(3장 한글, 4장 "한글 (영문)", 5장 영문)를 3.6절·7절·8.3절에 추가)
 - 적용 범위: 1~3장(1차 평가)은 3~7절, 4~6장(2차 평가)은 3.0의 A14~A19, 3.0.1 중 해당 장에 적용되는 공통 항목, 3.0.2, 3.5~3.6, 4절(P22~P28), 5절(M6~M16), 8절
 - 양식의 장별 작성 규칙은 `guides/report-template-analysis.md`에 있다. 이 문서는 그 규칙을 **리뷰 관점의 점검 항목**으로 바꾸고, 평가 피드백 패턴, 멘토 코멘트, 이 과제에서 내린 결정을 더한 것이다.
 
@@ -265,6 +265,12 @@
 - [ ] **확대 규모에서도 상한이 병목이 되지 않는다.** 속도 제한·동시 처리 상한은 노드 기준으로 정의해 노드를 늘리면 함께 늘어나게 하고, "확대해도 부담이 늘지 않는다" 같은 표현이 실제로 늘어나는 항목(예: 결과 쓰기)과 맞는지 확인한다.
 - [ ] **규모 기준·보관 용량 명시**: 현재 규모(200만 대)와 확대 규모(400만 대) 중 어느 기준인지 표마다 적고, 영상 보관 기간(`가정 13` 30일) 등 저장 규모 근거와 가정값 출처/검증 계획을 남긴다.
 
+**컴포넌트 이름 표기 (3장 한글 · 4장 한글 (영문) · 5장 영문)**
+- [ ] **4장 컴포넌트는 "한글 (영문)"**: 표는 행마다 처음 나올 때 `반납처리 (ProcessReturn)`, 본문은 QA 절(`Design Decision for …`, `노드 구성 종합`)마다 처음 한 번만 함께 적고 이후는 한글만 쓴다. 괄호 안 문장에서는 한글만 적어 괄호가 겹치지 않게 한다. 한글은 `reviews/naming_ko_en_draft.md` 1절 "현재 이름"·6절 "4장 한글", 영문은 5장 이름과 같다.
+- [ ] **조사는 한글 이름에 맞춘다**: 받침 기준(반납처리는, 판정은, 판정작업전달로). DAC은 "닥"으로 읽어 받침이 있는 것으로 본다(거래DAC과, 정산DAC은). GW·FC는 받침 없음.
+- [ ] **인터페이스·Port는 영문 그대로**(ITransactionRecord, rDevice). 3장은 한글 기능·컴포넌트 이름을 바꾸지 않는다.
+- [ ] **4장 그림도 같은 표기**: PlantUML·draw.io 상자 안은 두 줄(한글, `(영문)`), «artifact»는 세 줄(«artifact», 한글, `(영문)`). 상자가 글자에 맞고 아이콘과 겹치지 않으며, 상자를 키워도 선·다중도 숫자·선 글이 어긋나지 않는다. 영문만 남은 컴포넌트 이름이 없다.
+
 **3장 요구사항·공유 데이터 정합성**
 - [ ] **UC 대상 완전성**: 관련 UC의 모든 핵심 흐름·대상이 포함됐다(예: QA-02에 대여 `UC-02 E3` 중복 요청 포함, QA-03에 `UC-05`의 `[취소 기록]` "환불 대기"·"취소 확인 중" 포함).
 - [ ] **부분 고유 제약 ↔ UC 사후 조건 일치**: 실패 이력과 재시도를 허용하는 부분 고유 제약을 설계할 때, 3장 UC-04 A1/A3 및 Post-condition이 결제 대상·유형별 논리 기록 수와 실패 시도 이력의 관계를 같은 의미로 정의한다. 활성 기록과 실패 이력의 범위를 임의로 가정하지 않는다.
@@ -443,7 +449,7 @@ QA-01 Design Decision을 기준 사례로 삼는다. 다른 QA 절도 아래 형
 | 5장 범위 (12-10) | 5장은 명세 UC-01~05와 QA-01~05를 실현하는 컴포넌트만 그린다. 같은 노드가 맡는 UC-06~15의 컴포넌트(대여·반납 노드의 예약·결제수단·미결제 결제·관제·정비 조치, 후속 처리 노드의 재배치 추천)는 그리지 않는다. 조회 노드는 UC-06·10·11·13·14만 맡으므로 Structure View·Component List 없이 Deployment View에 아티팩트 없는 노드로만 둔다. 4장 노드 표의 "예약 처리"가 5장에 없는 것은 이 결정 때문이며 5장 첫머리 "범위" 문단에 밝혀 둔다. Comm. Path 표는 4장 노드 구성 전체의 경로를 유지하고, 범위 밖 기능만 쓰는 경로는 Structure View에 Port가 없다고 밝힌다 | 5장 첫머리, Deployment View 경로 규칙 |
 | 5장 Interface 명세 위치 (12-10) | 별도 Interface Specification 절(«interface» Class Diagram)을 두지 않는다. operation(이름·인자·반환)은 각 노드 Component List의 "Provided Interfaces 설명"에 `· operation(인자): 반환` 줄로 적는다. 근거: 템플릿 5.1(작성안내 p92–93)의 노드별 항목은 System Structure Model과 Component List뿐이다. 여러 노드에 같은 컴포넌트가 있으면 처음 나온 노드에만 operation을 적고 나머지는 "○○ 노드와 같음" | 5장 "인터페이스 명세" 문단 |
 | 5장 Structure 표기 (12-10) | Module View 표기(작성안내 p9·p14): Layer는 «layer» package, Layer 의존은 점선 화살표, 노드 밖 앱·장치·외부 시스템·DB는 상자 없이 경계 인터페이스(ILockDevice, ITransactionDB 등)로만 그린다. UML component type으로 그리고 인스턴스로 그리지 않는다. Strict는 제공 Port `p…`, 요구 Port `r…`(노드 밖 Port도 같은 규칙: FC는 `pTagNotice`, GW·DAC는 `rLockDevice`·`rTransactionDB`), 인터페이스마다 Port 1개, 노드 밖 통신 Port에 «HTTP»·«TCP»·«AMQP»·«HTTPS»·«SQL»과 상대 수 `[n]`, 노드 안 Port에 «call». 그림 제목은 노드 이름과 대수 `[n]`. 그림은 PlantUML 자동 배치 대신 `gen_ch5_structure.py`가 좌표를 계산해 draw.io로 그린다(12-10): 선은 수직·수평만, 노드 안 연결은 인터페이스마다 결합 기호 하나를 제공 컴포넌트 위에 두고 여러 요구 컴포넌트는 수평선에서 갈라지며 갈림에 검은 점, 같은 층 이웃은 눕힌 결합 기호. Strict는 작성안내 p14처럼 요구 Port의 socket에서 점선 use 화살표로 제공 ball을 가리키고, 층이 다르면 ball을 아래 층 경계에 둔다 | 5장 Structure View 첫머리, 그림 5-2 범례 |
-| 5장 컴포넌트 명명 (12-10, 영문 12-10) | 컴포넌트·인터페이스·Port·operation은 4장·5장 모두 영문으로 쓴다(4장 그림·표도 같은 이름). 작성안내 p37 관행을 축약형으로 쓴다: FrontController → FC(이후 BL을 대표하는 이름 + FC, 예: ReturnFC·RentalFC·InspectionFC), Gateway → GW(장치 + GW, 여러 장치에 같은 목적이면 목적 + GW, 예: LockGW·StatusQueryGW·InspectionQueueGW), DAC는 데이터 + DAC(TransactionDAC 등), BL은 PascalCase 기능 동사구(ProcessReturn, InspectDamage. Handler·Service 등 접미어 없음). 인터페이스는 I + 동작 결과 명사구(IReturnRecord), operation은 lowerCamelCase 동사구(startReturn), 인자는 lowerCamelCase(dockId), 반환 타입은 PascalCase(WorkItem), Port는 p/r + 인터페이스 이름에서 I를 뺀 것(pReturnNotice, rLock). 노드 이름, 공유 데이터 이름, 2장 External Interface operation(Gateway와 장치 사이 message), 설명 문장은 한글로 둔다. 4장과 이름이 달라지는 것(ISP로 나눈 인터페이스, 층을 옮긴 GW, 5장에서 처음 식별한 FC·GW)만 5장 첫머리 "4장 이름과의 대응" 표에 둔다. 이용자 앱은 개발 범위 밖이라 UI 컴포넌트가 없고 FC만 있다. Timer Actor는 노드 스케줄러가 부르는 제공 인터페이스(ISettlementCycle, ICheckCycle)로 나타낸다 | 5장 "4장 이름과의 대응", 컴포넌트 식별 규칙 표 |
+| 5장 컴포넌트 명명 (12-10, 영문 12-10, 한글 병기 12-11) | 3장은 기능·컴포넌트를 한글로 둔다. 4장은 컴포넌트를 "한글 (영문)"으로 적는다: 표는 행마다, 본문은 QA 절마다 처음 한 번 "반납처리 (ProcessReturn)", 이후는 한글만, 그림은 두 줄(한글, (영문)). 5장은 영문만 쓴다. 인터페이스·Port·operation은 4장·5장 모두 영문이다. 작성안내 p37 관행을 축약형으로 쓴다: FrontController → FC(이후 BL을 대표하는 이름 + FC, 예: ReturnFC·RentalFC·InspectionFC), Gateway → GW(장치 + GW, 여러 장치에 같은 목적이면 목적 + GW, 예: LockGW·StatusQueryGW·InspectionQueueGW), DAC는 데이터 + DAC(TransactionDAC 등), BL은 PascalCase 기능 동사구(ProcessReturn, InspectDamage. Handler·Service 등 접미어 없음). 인터페이스는 I + 동작 결과 명사구(IReturnRecord), operation은 lowerCamelCase 동사구(startReturn), 인자는 lowerCamelCase(dockId), 반환 타입은 PascalCase(WorkItem), Port는 p/r + 인터페이스 이름에서 I를 뺀 것(pReturnNotice, rLock). 노드 이름, 공유 데이터 이름, 2장 External Interface operation(Gateway와 장치 사이 message), 설명 문장은 한글로 둔다. 4장과 이름이 달라지는 것(ISP로 나눈 인터페이스, 층을 옮긴 GW, 5장에서 처음 식별한 FC·GW)만 5장 첫머리 "4장 이름과의 대응" 표에 둔다. 이용자 앱은 개발 범위 밖이라 UI 컴포넌트가 없고 FC만 있다. Timer Actor는 노드 스케줄러가 부르는 제공 인터페이스(ISettlementCycle, ICheckCycle)로 나타낸다 | 5장 "4장 이름과의 대응", 컴포넌트 식별 규칙 표 |
 
 결정을 새로 내리거나 바꾸면 이 표에 한 줄 추가한다. 표의 `review.md`, `discussion.md`는 `reviews/`에 있다.
 
@@ -529,7 +535,7 @@ QA-01 Design Decision을 기준 사례로 삼는다. 다른 QA 절도 아래 형
 
 ### 8.3 5장 일관성 점검 순서 (이 과제에서 쓰는 방법)
 
-- [ ] **4장 이름 그대로**: 4장 그림·표의 컴포넌트·인터페이스·노드 이름이 5장에 바뀌지 않고 나온다. 4장과 5장은 같은 영문 이름을 쓴다(7절 "5장 컴포넌트 명명"). 이름이 달라지는 것은 5장 첫머리 "4장 이름과의 대응" 표에 있어야 한다. 4장에 없던 컴포넌트는 "이 장에서 처음 식별한 것"으로 Component List에 있고, 4장 인터페이스를 Client별로 나눈 경우(ISP) 그 대응이 본문에 적혀 있다.
+- [ ] **4장 이름 그대로**: 4장 그림·표의 컴포넌트·인터페이스·노드 이름이 5장에 바뀌지 않고 나온다. 4장 컴포넌트의 "한글 (영문)" 중 영문이 5장 이름과 같다(7절 "5장 컴포넌트 명명"). 이름이 달라지는 것은 5장 첫머리 "4장 이름과의 대응" 표에 있어야 한다. 4장에 없던 컴포넌트는 "이 장에서 처음 식별한 것"으로 Component List에 있고, 4장 인터페이스를 Client별로 나눈 경우(ISP) 그 대응이 본문에 적혀 있다.
 - [ ] **범위**: 5장의 모든 컴포넌트가 UC-01~05 흐름(대안·예외 포함)이나 QA-01~05 결정에 쓰인다. 반대로 UC-01~05의 단계·대안·예외가 쓰는 데이터 접근(예: UC-02 E1의 [장비 상태] 기록)마다 그 일을 하는 컴포넌트와 인터페이스가 있다.
 - [ ] **네 곳 대조**: Structure 그림(Simplified·Strict) ↔ Component List ↔ Sequence lifeline·message ↔ Deployment 아티팩트·Specification의 BL 목록이 같은 이름·같은 집합이다. 그림 원본(`gen_ch5_structure.py`, `gen_ch5_deployment.py`)과 PNG가 최신이다.
 - [ ] **"○○ 노드와 같음"**: 그렇게 적은 칸이 가리키는 노드에 실제로 그 컴포넌트·인터페이스와 설명이 있다. 앞 노드에서 컴포넌트를 지우면 뒤 노드 칸에 설명을 옮긴다.

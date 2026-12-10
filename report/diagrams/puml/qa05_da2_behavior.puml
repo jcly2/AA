@@ -13,9 +13,9 @@ skinparam noteBackgroundColor #FFFFFF
 skinparam noteBorderColor #181818
 hide footbox
 
-participant ":InspectDamage\n(후속 처리 노드 1)" as W1
-participant ":InspectDamage\n(후속 처리 노드 2)" as W2
-participant ":TransactionDAC\n(각 노드)" as TD
+participant ":파손판정\n(InspectDamage)\n(후속 처리 노드 1)" as W1
+participant ":파손판정\n(InspectDamage)\n(후속 처리 노드 2)" as W2
+participant ":거래DAC\n(TransactionDAC)\n(각 노드)" as TD
 participant ":거치대카메라" as CM
 W1 -> TD : 대기 작업 최대 50건 가져감(소유 W1, lease 30초)
 W1 -> CM : 촬영 요청(거치대 ID)

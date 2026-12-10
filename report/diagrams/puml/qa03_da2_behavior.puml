@@ -14,10 +14,10 @@ skinparam noteBorderColor #181818
 hide footbox
 
 participant ":결제처리Timer" as TM
-participant ":SettlementMaster\n(정산 마스터)" as M
-participant ":SettleFees\n(노드 1)" as W1
-participant ":SettleFees\n(노드 2)" as W2
-participant ":SettlementDAC\n(각 노드)" as SDB
+participant ":정산마스터\n(SettlementMaster)\n(정산 마스터)" as M
+participant ":정산결제\n(SettleFees)\n(노드 1)" as W1
+participant ":정산결제\n(SettleFees)\n(노드 2)" as W2
+participant ":정산DAC\n(SettlementDAC)\n(각 노드)" as SDB
 participant ":결제대행시스템" as PG
 TM -> M : 주기 도래
 M -> SDB : 대상 조회(오래된 순)

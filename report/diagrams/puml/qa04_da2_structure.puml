@@ -9,16 +9,16 @@ skinparam ranksep 50
 component "장비점검Timer" as TM <<external>>
 
 package "장비 감시 (노드 4대 + 예비 1대)" as P3 {
-  component "MonitorEquipment\n(그림 4-1의 컴포넌트)" as HC {
+  component "장비상태조회\n(MonitorEquipment)\n(그림 4-1의 컴포넌트)" as HC {
     portout "rDevice" as HC_OUT
     label " " as SP
-    component "ScheduleCheck\n(200초에 구간 장치 배치)" as SC
-    component "RecheckDevice\n(의심·복구 확인 30초, 복구 감시 60초)" as RQ
+    component "주기스케줄러\n(ScheduleCheck)\n(200초에 구간 장치 배치)" as SC
+    component "재조회\n(RecheckDevice)\n(의심·복구 확인 30초, 복구 감시 60초)" as RQ
     () "IStatusQuery" as IPQ
-    component "StatusQueryGW\n(비동기, 대기 제한 2초,\n결과는 요청한 부품에 돌려줌)" as PQ
+    component "상태조회GW\n(StatusQueryGW)\n(비동기, 대기 제한 2초,\n결과는 요청한 부품에 돌려줌)" as PQ
     () "IQueryResult" as IJD
     () "IRecheck" as IRQ
-    component "JudgeFault\n(고장 응답 / 연속 3회 무응답)" as JD
+    component "판정\n(JudgeFault)\n(고장 응답 / 연속 3회 무응답)" as JD
   }
 }
 
@@ -31,9 +31,9 @@ package "대여소 장치" as PX {
 () "IDeviceStatus" as IDS
 
 package "데이터 접근" as PD {
-  component "EquipmentStatusDAC" as ED
+  component "장비상태DAC\n(EquipmentStatusDAC)" as ED
   () "IEquipmentStatusRecord" as IED
-  component "TransactionDAC" as TD
+  component "거래DAC\n(TransactionDAC)" as TD
   () "ITransactionRecord" as ITX
 }
 component "앱푸시서버" as PUSH <<external>>
