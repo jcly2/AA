@@ -5,11 +5,10 @@ skinparam shadowing false
 skinparam linetype ortho
 skinparam nodesep 40
 skinparam ranksep 60
-skinparam packageStyle rectangle
+skinparam packageStyle folder
 
-component "장비점검Timer" as TM <<timer>>
 
-package "business logic" as L2 {
+package "business logic" <<layer>> as L2 {
   component "장비상태조회" as BL_HC {
     component "주기스케줄러\n(200초에 구간 장치 배치,\n구간 lease)" as SC
     component "재조회큐\n(의심·복구 확인 30초,\n복구 감시 60초)" as RQ
@@ -25,29 +24,21 @@ package "business logic" as L2 {
   () "I점검주기" as I_HC
 }
 
-package "system access" as L3 {
+package "system access" <<layer>> as L3 {
   component "상태조회GW" as GW_DS
   component "알림GW" as GW_PUSH
   () "I조회요청" as I_DS
   () "I알림발송" as I_PUSH
 }
 
-package "data access" as L4 {
+package "data access" <<layer>> as L4 {
   component "장비상태DAC" as DA_EQ
   component "거래DAC" as DA_TX
   () "I장비상태기록" as I_EQS
   () "I거치대서비스기록" as I_TXS
 }
 
-component "인식리더기" as EXT_RDR <<external>>
-component "잠금장치" as EXT_LK <<external>>
-component "키오스크" as EXT_KS <<external>>
-component "거치대카메라" as EXT_CM <<external>>
-component "앱 푸시 서버" as EXT_PUSH <<external>>
-component "장비 상태 DB" as EXT_EQDB <<external>>
-component "거래 DB" as EXT_TXDB <<external>>
 
-TM -down-> I_HC
 BL_HC -up- I_HC
 SC -down-( I_DS
 RQ -down-( I_DS
@@ -60,11 +51,18 @@ GW_DS -up- I_DS
 GW_PUSH -up- I_PUSH
 DA_EQ -up- I_EQS
 DA_TX -up- I_TXS
-GW_DS -down- EXT_RDR
-GW_DS -down- EXT_LK
-GW_DS -down- EXT_KS
-GW_DS -down- EXT_CM
-GW_PUSH -down- EXT_PUSH
-DA_EQ -down- EXT_EQDB
-DA_TX -down- EXT_TXDB
+' ---- 노드 밖 요소는 인터페이스로만 둔다
+() "I장치상태" as XI_0
+() "I앱푸시" as XI_3
+() "I장비상태DB" as XI_4
+() "I거래DB" as XI_5
+
+GW_DS -down-( XI_0
+GW_PUSH -down-( XI_3
+DA_EQ -down-( XI_4
+DA_TX -down-( XI_5
 L3 -[hidden]right- L4
+
+' ---- Layer 의존(Module View의 depends-on)
+L2 ..> L3
+L2 ..> L4

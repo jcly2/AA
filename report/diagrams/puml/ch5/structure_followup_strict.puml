@@ -5,20 +5,17 @@ skinparam shadowing false
 skinparam linetype ortho
 skinparam nodesep 25
 skinparam ranksep 60
-skinparam packageStyle rectangle
+skinparam packageStyle folder
 skinparam portFontSize 9
 title 후속 처리 노드 [6] (16 vCPU, 5대 + 예비 1대, 모두 처리)
 
-component "판정작업전달\n(후속 작업 큐 브로커)" as EXT_MQIN <<external>>
-component "결제처리Timer" as TM_ST <<timer>>
-component "재배치추천Timer" as TM_RB <<timer>>
-package "presentation" as L1 {
+package "presentation" <<layer>> as L1 {
   component "파손판정FC" as FC_MQ {
     portin "pQueue «AMQP» [3]" as FC_MQ_p0
     portout "r판정실행\n«call»" as FC_MQ_r0
   }
 }
-package "business logic" as L2 {
+package "business logic" <<layer>> as L2 {
   component "파손판정" as BL_DM {
     portin "p판정실행\n«call»" as BL_DM_p0
     portout "r촬영\n«call»" as BL_DM_r0
@@ -56,7 +53,7 @@ package "business logic" as L2 {
   () "I요금결제" as I_PAY
   () "I추천주기" as I_RB
 }
-package "system access" as L3 {
+package "system access" <<layer>> as L3 {
   component "카메라GW" as GW_CM {
     portin "p촬영\n«call»" as GW_CM_p0
     portout "pCamera «TCP» [*]" as GW_CM_r0
@@ -83,7 +80,7 @@ package "system access" as L3 {
   () "I알림발송" as I_PUSH
   () "I결제승인" as I_PG
 }
-package "data access" as L4 {
+package "data access" <<layer>> as L4 {
   component "반납영상DAC" as DA_IMG {
     portin "p영상기록\n«call»" as DA_IMG_p0
     portout "pImage «HTTPS» [1]" as DA_IMG_r0
@@ -118,16 +115,16 @@ package "data access" as L4 {
   () "I결제토큰조회" as I_STT
   () "I재배치추천기록" as I_EQB
 }
-component "거치대카메라" as X_CM <<external>>
-component "키오스크" as X_KS <<external>>
-component "앱 푸시 서버" as X_PUSH <<external>>
-component "판정작업전달\n(후속 작업 큐 브로커) " as X_MQ <<external>>
-component "결제 대행 시스템" as X_PG <<external>>
-component "영상 저장소" as X_IMG <<external>>
-component "거래 DB" as X_TX <<external>>
-component "조회용 복제본" as X_RP <<external>>
-component "정산 DB" as X_ST <<external>>
-component "장비 상태 DB" as X_EQ <<external>>
+() "I거치대카메라" as X_CM
+() "I키오스크" as X_KS
+() "I앱푸시" as X_PUSH
+() "I판정작업큐" as X_MQ
+() "I결제대행시스템" as X_PG
+() "I영상저장소" as X_IMG
+() "I거래DB" as X_TX
+() "I조회용복제본" as X_RP
+() "I정산DB" as X_ST
+() "I장비상태DB" as X_EQ
 
 FC_MQ_r0 -down-( I_DM
 BL_DM_p0 -up- I_DM
@@ -153,31 +150,33 @@ BL_RB_r0 -down-( I_PUSH
 BL_RB_r1 -down-( I_RPC
 BL_RB_r2 -down-( I_EQB
 GW_CM_p0 -up- I_CM
-GW_CM_r0 -down- X_CM
+GW_CM_r0 -down-( X_CM
 GW_KS_p0 -up- I_KS
-GW_KS_r0 -down- X_KS
+GW_KS_r0 -down-( X_KS
 GW_PUSH_p0 -up- I_PUSH
-GW_PUSH_r0 -down- X_PUSH
+GW_PUSH_r0 -down-( X_PUSH
 GW_MQ_p0 -up- I_MQ
-GW_MQ_r0 -down- X_MQ
+GW_MQ_r0 -down-( X_MQ
 GW_PG_p0 -up- I_PG
-GW_PG_r0 -down- X_PG
+GW_PG_r0 -down-( X_PG
 DA_IMG_p0 -up- I_IMG
-DA_IMG_r0 -down- X_IMG
+DA_IMG_r0 -down-( X_IMG
 DA_TX_p0 -up- I_TXJ
 DA_TX_p1 -up- I_TXL
-DA_TX_r0 -down- X_TX
+DA_TX_r0 -down-( X_TX
 DA_RP_p0 -up- I_RPS
 DA_RP_p1 -up- I_RPC
-DA_RP_r0 -down- X_RP
+DA_RP_r0 -down-( X_RP
 DA_ST_p0 -up- I_STS
 DA_ST_p1 -up- I_STP
 DA_ST_p2 -up- I_STT
-DA_ST_r0 -down- X_ST
+DA_ST_r0 -down-( X_ST
 DA_EQ_p0 -up- I_EQB
-DA_EQ_r0 -down- X_EQ
-EXT_MQIN -down- FC_MQ_p0
-TM_ST -down-> I_ST
-TM_RB -down-> I_RB
+DA_EQ_r0 -down-( X_EQ
+() "I판정작업큐" as EXT_MQIN
+FC_MQ_p0 -up-( EXT_MQIN
+L1 ..> L2
+L2 ..> L3
+L2 ..> L4
 L3 -[hidden]right- L4
 @enduml

@@ -7,13 +7,12 @@ skinparam shadowing false
 skinparam linetype ortho
 skinparam nodesep 25
 skinparam ranksep 60
-skinparam packageStyle rectangle
+skinparam packageStyle folder
 skinparam portFontSize 9
 title 장비 감시 노드 [3] (16 vCPU, 2대 + 예비 1대, 구간 lease)
 
-component "장비점검Timer" as TM <<timer>>
 
-package "business logic" as L2 {
+package "business logic" <<layer>> as L2 {
   component "장비상태조회" as BL_HC {
     portin "p점검주기\n«call»" as BL_HC_T
     portout "r조회요청\n«call»" as BL_HC_Q
@@ -45,7 +44,7 @@ package "business logic" as L2 {
   () "I점검주기" as I_HC
 }
 
-package "system access" as L3 {
+package "system access" <<layer>> as L3 {
   component "상태조회GW" as GW_DS {
     portin "p조회요청\n«call»" as GW_DS_I
     portout "pDevice «TCP» [*]" as GW_DS_P
@@ -58,7 +57,7 @@ package "system access" as L3 {
   () "I알림발송" as I_PUSH
 }
 
-package "data access" as L4 {
+package "data access" <<layer>> as L4 {
   component "장비상태DAC" as DA_EQ {
     portin "p장비상태기록\n«call»" as DA_EQ_I
     portout "pEqDB «SQL» [1]" as DA_EQ_P
@@ -71,15 +70,7 @@ package "data access" as L4 {
   () "I거치대서비스기록" as I_TXS
 }
 
-component "인식리더기" as EXT_RDR <<external>>
-component "잠금장치" as EXT_LK <<external>>
-component "키오스크" as EXT_KS <<external>>
-component "거치대카메라" as EXT_CM <<external>>
-component "앱 푸시 서버" as EXT_PUSH <<external>>
-component "장비 상태 DB" as EXT_EQDB <<external>>
-component "거래 DB" as EXT_TXDB <<external>>
 
-TM -down-> I_HC
 BL_HC_T -up- I_HC
 ' Delegation: 바깥 Port ↔ 부품 Port
 BL_HC_T -down- SC_P
@@ -104,12 +95,18 @@ GW_DS_I -up- I_DS
 GW_PUSH_I -up- I_PUSH
 DA_EQ_I -up- I_EQS
 DA_TX_I -up- I_TXS
-GW_DS_P -down- EXT_RDR
-GW_DS_P -down- EXT_LK
-GW_DS_P -down- EXT_KS
-GW_DS_P -down- EXT_CM
-GW_PUSH_P -down- EXT_PUSH
-DA_EQ_P -down- EXT_EQDB
-DA_TX_P -down- EXT_TXDB
+' ---- 노드 밖 요소는 인터페이스로만 둔다
+() "I장치상태" as XI_0
+() "I앱푸시" as XI_3
+() "I장비상태DB" as XI_4
+() "I거래DB" as XI_5
+
+GW_DS_P -down-( XI_0
+GW_PUSH_P -down-( XI_3
+DA_EQ_P -down-( XI_4
+DA_TX_P -down-( XI_5
 L3 -[hidden]right- L4
+' ---- Layer 의존(Module View의 depends-on)
+L2 ..> L3
+L2 ..> L4
 @enduml

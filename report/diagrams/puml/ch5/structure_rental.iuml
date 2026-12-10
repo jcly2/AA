@@ -5,14 +5,10 @@ skinparam shadowing false
 skinparam linetype ortho
 skinparam nodesep 30
 skinparam ranksep 70
-skinparam packageStyle rectangle
+skinparam packageStyle folder
 
-component "이용자 앱" as EXT_UAPP <<external>>
-component "관리자 앱" as EXT_AAPP <<external>>
-component "인식리더기" as EXT_RDR <<external>>
-component "예약만료Timer" as TM <<timer>>
 
-package "presentation" as L1 {
+package "presentation" <<layer>> as L1 {
   component "대여예약FC" as FC_RNV
   component "운영조치FC" as FC_OPS
   component "반납통보FC" as FC_DEV
@@ -21,7 +17,7 @@ package "presentation" as L1 {
   () "I태그인식통보" as I_RDR
 }
 
-package "business logic" as L2 {
+package "business logic" <<layer>> as L2 {
   package "예약·결제" <<package>> as G_RP {
     component "이용자결제관리" as BL_UP
     component "예약처리" as BL_RV
@@ -46,7 +42,7 @@ package "business logic" as L2 {
   () "I요금결제" as I_PAY
 }
 
-package "system access" as L3 {
+package "system access" <<layer>> as L3 {
   component "잠금장치GW" as GW_LK
   component "키오스크GW" as GW_KS
   component "판정작업전달GW" as GW_MQ
@@ -60,7 +56,7 @@ package "system access" as L3 {
   () "I알림발송" as I_PUSH
 }
 
-package "data access" as L4 {
+package "data access" <<layer>> as L4 {
   component "거래DAC" as DA_TX
   component "정산DAC" as DA_ST
   component "장비상태DAC" as DA_EQ
@@ -78,23 +74,11 @@ package "data access" as L4 {
   () "I장비복구기록" as I_EQR
 }
 
-component "잠금장치" as EXT_LK <<external>>
-component "키오스크" as EXT_KS <<external>>
-component "판정작업전달\n(후속 작업 큐 브로커)" as EXT_MQ <<external>>
-component "결제 대행 시스템" as EXT_PG <<external>>
-component "앱 푸시 서버" as EXT_PUSH <<external>>
-component "거래 DB" as EXT_TXDB <<external>>
-component "정산 DB" as EXT_STDB <<external>>
-component "장비 상태 DB" as EXT_EQDB <<external>>
 
 ' ---- presentation: 제공 인터페이스와 외부 요청자
 FC_RNV -up- I_UAPP
 FC_OPS -up- I_AAPP
 FC_DEV -up- I_RDR
-EXT_UAPP -down-( I_UAPP
-EXT_AAPP -down-( I_AAPP
-EXT_RDR -down-( I_RDR
-TM -down-> I_RVX
 
 ' ---- business logic 제공
 BL_RN -up- I_RN
@@ -180,11 +164,26 @@ FC_OPS -[hidden]right- FC_DEV
 L4 -[hidden]right- L3
 
 ' ---- 노드 밖
-GW_LK -down- EXT_LK
-GW_KS -down- EXT_KS
-GW_MQ -down- EXT_MQ
-GW_PG -down- EXT_PG
-GW_PUSH -down- EXT_PUSH
-DA_TX -down- EXT_TXDB
-DA_ST -down- EXT_STDB
-DA_EQ -down- EXT_EQDB
+' ---- 노드 밖 요소는 인터페이스로만 둔다
+() "I잠금장치" as XI_0
+() "I키오스크" as XI_1
+() "I판정작업큐" as XI_2
+() "I결제대행시스템" as XI_3
+() "I앱푸시" as XI_4
+() "I거래DB" as XI_5
+() "I정산DB" as XI_6
+() "I장비상태DB" as XI_7
+
+GW_LK -down-( XI_0
+GW_KS -down-( XI_1
+GW_MQ -down-( XI_2
+GW_PG -down-( XI_3
+GW_PUSH -down-( XI_4
+DA_TX -down-( XI_5
+DA_ST -down-( XI_6
+DA_EQ -down-( XI_7
+
+' ---- Layer 의존(Module View의 depends-on)
+L1 ..> L2
+L2 ..> L3
+L2 ..> L4

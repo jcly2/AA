@@ -5,17 +5,14 @@ skinparam shadowing false
 skinparam linetype ortho
 skinparam nodesep 30
 skinparam ranksep 70
-skinparam packageStyle rectangle
+skinparam packageStyle folder
 
-component "판정작업전달\n(후속 작업 큐 브로커)" as EXT_MQIN <<external>>
-component "결제처리Timer" as TM_ST <<timer>>
-component "재배치추천Timer" as TM_RB <<timer>>
 
-package "presentation" as L1 {
+package "presentation" <<layer>> as L1 {
   component "파손판정FC" as FC_MQ
 }
 
-package "business logic" as L2 {
+package "business logic" <<layer>> as L2 {
   component "파손판정" as BL_DM
   component "판정재확인" as BL_RQ
   component "정산결제" as BL_ST
@@ -27,7 +24,7 @@ package "business logic" as L2 {
   () "I추천주기" as I_RB
 }
 
-package "system access" as L3 {
+package "system access" <<layer>> as L3 {
   component "카메라GW" as GW_CM
   component "키오스크GW" as GW_KS
   component "판정작업전달GW" as GW_MQ
@@ -40,7 +37,7 @@ package "system access" as L3 {
   () "I결제승인" as I_PG
 }
 
-package "data access" as L4 {
+package "data access" <<layer>> as L4 {
   component "반납영상DAC" as DA_IMG
   component "거래DAC" as DA_TX
   component "거래복제본DAC" as DA_RP
@@ -57,22 +54,23 @@ package "data access" as L4 {
   () "I재배치추천기록" as I_EQB
 }
 
-component "거치대카메라" as EXT_CM <<external>>
-component "키오스크" as EXT_KS <<external>>
-component "판정작업전달\n(후속 작업 큐 브로커) " as EXT_MQ <<external>>
-component "앱 푸시 서버" as EXT_PUSH <<external>>
-component "결제 대행 시스템" as EXT_PG <<external>>
-component "영상 저장소" as EXT_IMG <<external>>
-component "거래 DB" as EXT_TXDB <<external>>
-component "조회용 복제본" as EXT_RPDB <<external>>
-component "정산 DB" as EXT_STDB <<external>>
-component "장비 상태 DB" as EXT_EQDB <<external>>
 
 ' ---- presentation
-EXT_MQIN -down- FC_MQ
+' ---- 노드 밖 요소는 인터페이스로만 둔다
+() "I거치대카메라" as XI_0
+() "I키오스크" as XI_1
+() "I판정작업큐" as XI_2
+() "I앱푸시" as XI_3
+() "I결제대행시스템" as XI_4
+() "I영상저장소" as XI_5
+() "I거래DB" as XI_6
+() "I조회용복제본" as XI_7
+() "I정산DB" as XI_8
+() "I장비상태DB" as XI_9
+() "I판정작업큐" as XI_IN
+
+FC_MQ -up-( XI_IN
 FC_MQ -down-( I_DM
-TM_ST -down-> I_ST
-TM_RB -down-> I_RB
 
 ' ---- business logic 제공·요구
 BL_DM -up- I_DM
@@ -123,13 +121,18 @@ BL_ST -[hidden]right- BL_RB
 L4 -[hidden]right- L3
 
 ' ---- 노드 밖
-GW_CM -down- EXT_CM
-GW_KS -down- EXT_KS
-GW_MQ -down- EXT_MQ
-GW_PUSH -down- EXT_PUSH
-GW_PG -down- EXT_PG
-DA_IMG -down- EXT_IMG
-DA_TX -down- EXT_TXDB
-DA_RP -down- EXT_RPDB
-DA_ST -down- EXT_STDB
-DA_EQ -down- EXT_EQDB
+GW_CM -down-( XI_0
+GW_KS -down-( XI_1
+GW_MQ -down-( XI_2
+GW_PUSH -down-( XI_3
+GW_PG -down-( XI_4
+DA_IMG -down-( XI_5
+DA_TX -down-( XI_6
+DA_RP -down-( XI_7
+DA_ST -down-( XI_8
+DA_EQ -down-( XI_9
+
+' ---- Layer 의존(Module View의 depends-on)
+L1 ..> L2
+L2 ..> L3
+L2 ..> L4

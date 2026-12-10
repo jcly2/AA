@@ -2,6 +2,7 @@
 
 사용: python gen_structure_strict.py   (같은 폴더에 structure_{rental,followup,query}_strict.puml을 쓴다)
 모든 컴포넌트에 Port를 둔다. 제공 Port는 p, 요구 Port는 r로 시작하고, 인터페이스마다 Port 1개다.
+Layer는 «layer» package로, Layer 의존은 점선 화살표로, 노드 밖 요소는 인터페이스로만 그린다.
 노드 밖과 통신하는 Port에는 통신 방식 stereotype과 상대 수 [n]을, 노드 안 Port에는 «call»을 붙인다.
 그림 제목은 노드 이름과 대수(Multiplicity)다.
 Simplified 그림은 structure_*.iuml(Simplified 본문)과 structure_*_simple.puml이 그린다.
@@ -11,7 +12,16 @@ import os
 
 HEADER = ["skinparam componentStyle uml2", 'skinparam defaultFontName "Malgun Gothic"', "skinparam shadowing false",
           "skinparam linetype ortho", "skinparam nodesep 25", "skinparam ranksep 60",
-          "skinparam packageStyle rectangle", "skinparam portFontSize 9"]
+          "skinparam packageStyle folder", "skinparam portFontSize 9"]
+# 노드 밖 요소는 상자로 그리지 않고 인터페이스만 둔다(Module View, 템플릿 표기)
+EXT_IF = {"잠금장치": "I잠금장치", "키오스크": "I키오스크", "결제 대행 시스템": "I결제대행시스템", "앱 푸시 서버": "I앱푸시",
+          "영상 저장소": "I영상저장소", "거래 DB": "I거래DB", "조회용 복제본": "I조회용복제본", "정산 DB": "I정산DB",
+          "장비 상태 DB": "I장비상태DB", "거치대카메라": "I거치대카메라"}
+
+
+def ext_if(name):
+    return "I판정작업큐" if "후속 작업 큐 브로커" in name else EXT_IF[name]
+
 LAYERS = [("L1", "presentation"), ("L2", "business logic"), ("L3", "system access"), ("L4", "data access")]
 
 # 노드별 정의
@@ -157,14 +167,10 @@ def build(spec):
 
     def pname(n):  # 노드 안 Port는 «call»(같은 프로세스 안의 메서드 호출)
         return n if "«" in n else n + "\\n«call»"
-    for alias, name, _ in spec["ext_in"]:
-        out.append('component "%s" as %s <<external>>' % (name, alias))
-    for alias, name, _ in spec["timers"]:
-        out.append('component "%s" as %s <<timer>>' % (name, alias))
     for lid, lname in LAYERS:
         if lid not in used_layers:
             continue
-        out.append('package "%s" as %s {' % (lname, lid))
+        out.append('package "%s" <<layer>> as %s {' % (lname, lid))
         grouped = {a: g for g in spec.get("groups", []) for a in g[2]}
 
         def emit(c, ind):
@@ -191,7 +197,7 @@ def build(spec):
                 out.append('  () "%s" as %s' % (lab, i))
         out.append("}")
     for x, name in spec["ext_out"].items():
-        out.append('component "%s" as %s <<external>>' % (name, x))
+        out.append('() "%s" as %s' % (ext_if(name), x))
     out.append("")
     for alias, name, layer, prov, req in spec["comps"]:
         for k, (_, ifs) in enumerate(prov):
@@ -199,17 +205,20 @@ def build(spec):
                 out.append("%s_p%d -up- %s" % (alias, k, i))
         for k, (_, target) in enumerate(req):
             if target.startswith("X_"):
-                out.append("%s_r%d -down- %s" % (alias, k, target))
+                out.append("%s_r%d -down-( %s" % (alias, k, target))
             else:
                 out.append("%s_r%d -down-( %s" % (alias, k, target))
-    for alias, _, target in spec["ext_in"]:
+    # 노드 밖 요청자·Timer는 그리지 않는다(FC·업무 컴포넌트의 제공 인터페이스만 남음).
+    # 큐에서 받는 FC는 브로커 인터페이스를 요구한다.
+    for alias, name, target in spec["ext_in"]:
         for t in (target if isinstance(target, list) else [target]):
             if t.startswith("port:"):
-                out.append("%s -down- %s_p0" % (alias, t[5:]))
-            else:
-                out.append("%s -down-( %s" % (alias, t))
-    for alias, _, iface in spec["timers"]:
-        out.append("%s -down-> %s" % (alias, iface))
+                out.append('() "%s" as %s' % (ext_if(name.replace("\\n", " ")), alias))
+                out.append("%s_p0 -up-( %s" % (t[5:], alias))
+    # Layer 의존(Module View의 depends-on)
+    if "L1" in used_layers:
+        out.append("L1 ..> L2")
+    out += ["L2 ..> %s" % low for low in ("L3", "L4") if low in used_layers]
     out += spec["hints"] + ["@enduml", ""]
     return "\n".join(out)
 

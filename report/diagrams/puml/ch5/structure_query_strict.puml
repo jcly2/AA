@@ -5,13 +5,11 @@ skinparam shadowing false
 skinparam linetype ortho
 skinparam nodesep 25
 skinparam ranksep 60
-skinparam packageStyle rectangle
+skinparam packageStyle folder
 skinparam portFontSize 9
 title 조회 노드 [3] (16 vCPU, 2대 + 예비 1대)
 
-component "이용자 앱" as EXT_UAPP <<external>>
-component "관리자 앱" as EXT_AAPP <<external>>
-package "presentation" as L1 {
+package "presentation" <<layer>> as L1 {
   component "현황이력조회FC" as FC_Q {
     portin "pApp «HTTP»" as FC_Q_p0
     portout "r대여소조회\n«call»" as FC_Q_r0
@@ -22,7 +20,7 @@ package "presentation" as L1 {
   () "I관제현황조회요청" as I_AQ
   () "I이력조회요청" as I_HR
 }
-package "business logic" as L2 {
+package "business logic" <<layer>> as L2 {
   component "대여소조회" as BL_SQ {
     portin "p대여소조회\n«call»" as BL_SQ_p0
     portout "r현황조회\n«call»" as BL_SQ_r0
@@ -42,7 +40,7 @@ package "business logic" as L2 {
   () "I관제현황" as I_CQ
   () "I이력조회" as I_HQ
 }
-package "data access" as L4 {
+package "data access" <<layer>> as L4 {
   component "거래복제본DAC" as DA_RP {
     portin "p현황조회\n«call»" as DA_RP_p0
     portin "p이력읽기\n«call»" as DA_RP_p1
@@ -61,9 +59,9 @@ package "data access" as L4 {
   () "I장비현황읽기" as I_EQV
   () "I결제이력읽기" as I_STH
 }
-component "조회용 복제본" as X_RP <<external>>
-component "장비 상태 DB" as X_EQ <<external>>
-component "정산 DB" as X_ST <<external>>
+() "I조회용복제본" as X_RP
+() "I장비상태DB" as X_EQ
+() "I정산DB" as X_ST
 
 FC_Q_p0 -up- I_UQ
 FC_Q_p0 -up- I_AQ
@@ -82,13 +80,11 @@ BL_HQ_r0 -down-( I_RPH
 BL_HQ_r1 -down-( I_STH
 DA_RP_p0 -up- I_RPC
 DA_RP_p1 -up- I_RPH
-DA_RP_r0 -down- X_RP
+DA_RP_r0 -down-( X_RP
 DA_EQ_p0 -up- I_EQV
-DA_EQ_r0 -down- X_EQ
+DA_EQ_r0 -down-( X_EQ
 DA_ST_p0 -up- I_STH
-DA_ST_r0 -down- X_ST
-EXT_UAPP -down-( I_UQ
-EXT_UAPP -down-( I_HR
-EXT_AAPP -down-( I_AQ
-EXT_AAPP -down-( I_HR
+DA_ST_r0 -down-( X_ST
+L1 ..> L2
+L2 ..> L4
 @enduml

@@ -18,13 +18,15 @@
 | 다른 노드·장치·외부 시스템으로 나가는 출력 | Gateway(GW) | system access |
 | DB·저장소 접근 | Data Access Component(DAC) | data access |
 
-이용자 앱과 관리자 앱은 개발 범위 밖이다(2장 가정 2). 그래서 presentation 층에는 UI가 없고, 앱 요청을 받는 Front Controller만 있다. Timer Actor(장비점검·결제처리·예약만료·재배치추천)는 노드의 스케줄러가 주기 신호를 보내는 «timer»로 그린다.
+이용자 앱과 관리자 앱은 개발 범위 밖이다(2장 가정 2). 그래서 presentation 층에는 UI가 없고, 앱 요청을 받는 Front Controller만 있다. Timer Actor(장비점검·결제처리·예약만료·재배치추천)는 노드의 스케줄러가 주기마다 호출하는 제공 인터페이스(I예약만료·I정산주기·I추천주기·I점검주기)로 나타낸다.
 
 **컴포넌트 명명**: 작성안내의 명명 지침을 따른다. 업무 컴포넌트는 유스케이스의 기능을 동사로(반납처리, 파손판정 등), Front Controller는 뒤에 오는 업무 컴포넌트를 대표하는 이름 + FC(반납통보FC, 대여예약FC, 운영조치FC, 파손판정FC, 현황이력조회FC), Gateway는 접근하는 장치·외부 시스템 + GW(잠금장치GW 등) 또는 여러 장치에 같은 목적으로 접근하면 목적 + GW(상태조회GW, 판정작업전달GW), DAC는 관리하는 데이터 + DAC(거래DAC, 정산DAC, 장비상태DAC, 반납영상DAC, 거래복제본DAC)로 짓는다. 인터페이스 이름은 호출하는 쪽이 아니라 동작 결과로 짓는다(I태그인식통보, I대여예약결제요청 등).
 
 **4장과의 이름 일관성**: 컴포넌트·인터페이스·노드 이름은 4장 그림·표와 같다(예: 반납처리, 복구스캐너, 정산결제, 주기스케줄러·재조회큐·판정·상태조회GW, 판정작업전달, 거래DAC, I반납통보, I대여요청, I현황조회, I조회요청). 4장에 없던 컴포넌트(FC, 잠금장치GW 같은 GW, 요금결제, 관제조치처리, 관제현황조회 등)는 이 장에서 처음 식별한 것이며 Component List에 적는다. 4장 그림 4-1의 I거래기록은 Client별로 나누었다(ISP): I반납기록, I대여기록, I처리행인수, I예약기록, I관제조치기록, I정비완료기록, I대여제한기록, I판정결과기록, I거치대서비스기록. 같은 이유로 정산DAC의 인터페이스는 I결제기록·I미결제조회·I결제토큰조회·I결제토큰저장으로, 결제GW의 인터페이스는 I빌링키발급·I결제승인으로 나누었다. 4장에서 장비상태조회 안의 부품이던 상태조회GW는 장치로 나가는 출력이므로 이름은 그대로 두고 system access 층에 둔다. 4장의 판정작업전달은 후속 작업 큐 브로커에 배포하는 큐(일반·재투입)이며, 대여·반납 노드는 판정작업전달GW로 적재하고 후속 처리 노드는 파손판정FC로 받는다.
 
 ## Structure View
+Structure View는 작성안내의 기준대로 SEI의 Module View에 대응한다. 컴포넌트는 구현 단위(module)이고, Layer는 «layer» package, 업무 묶음은 «package»(Is-part-of), Layer 사이의 허용된 호출은 점선 의존 화살표(Depends-on)로 그린다. 노드 밖의 앱·장치·외부 시스템·DB는 상자로 그리지 않고, 노드 경계의 인터페이스(FC가 제공하는 요청 인터페이스, GW·DAC가 요구하는 장치·외부 시스템·DB 인터페이스)로만 나타낸다.
+
 SW 컴포넌트가 배치되는 노드는 대여·반납, 후속 처리, 장비 감시, 조회 노드이며, 이 4개 노드의 구조를 아래에 그린다. DB 감시 노드에는 상용 DB 고가용성 관리 소프트웨어(다수결 감시·자동 승격, 4장 QA-02)만 두고 직접 만드는 컴포넌트가 없으므로 Structure View를 그리지 않는다. 여러 노드에 같은 이름으로 있는 컴포넌트(요금결제, GW, DAC)는 같은 컴포넌트의 복사본이다. 제공 인터페이스도 같다.
 
 **Multiplicity**: 컴포넌트는 노드마다 1개씩 배치하므로, 인스턴스 수는 그 노드 그룹의 대수와 같다. 대여·반납 3, 후속 처리 6, 장비 감시 3, 조회 3이다. 인스턴스끼리는 상태를 나누지 않고 DB의 lease·조건부 갱신으로 일을 나눈다(QA-02·QA-03·QA-04). 그래서 몇 대가 함께 떠 있어도 처리가 둘로 갈라지지 않는다.
@@ -40,7 +42,7 @@ SW 컴포넌트가 배치되는 노드는 대여·반납, 후속 처리, 장비 
 
 **그림 5-2. 대여·반납 노드 Structure View (Strict)**
 ![대여·반납 노드 Structure View Strict](../diagrams/puml/png/structure_rental_strict.png)
-범례: 사각형 묶음 = Layer(package), Layer 안의 «package» 묶음 = 업무 묶음, 아이콘이 있는 사각형 = Component(«external» = 노드 밖의 앱·장치·외부 시스템·저장소, «timer» = 주기 신호를 보내는 Timer Actor), 원(ball) = 제공 인터페이스, 반원(socket) = 요구 인터페이스, 경계의 작은 사각형 = Port(Strict. p로 시작 = 제공 Port, r로 시작 = 요구 Port, 인터페이스마다 1개. «HTTP»·«TCP»·«AMQP»·«HTTPS»·«SQL» = 노드 밖과의 통신 방식, [n] = 상대 노드·장치 수. «call» = 노드 안의 메서드 호출). 그림 제목 = 노드 이름과 대수 [n], 화살표 = Timer의 주기 신호.<!-- 원본: Simplified `../diagrams/puml/ch5/structure_rental.iuml`·`structure_rental_simple.puml`, Strict `gen_structure_strict.py`(실행하면 `structure_rental_strict.puml` 생성), PNG: `../diagrams/puml/png/structure_rental_*.png` -->
+범례: «layer» 탭 묶음 = Layer, Layer 안의 «package» 묶음 = 업무 묶음, 점선 화살표 = Layer 의존(위 층이 아래 층을 호출), 아이콘이 있는 사각형 = Component, 원(ball) = 제공 인터페이스, 반원(socket) = 요구 인터페이스(아래쪽 끝의 I잠금장치·I거래DB 등 = 노드 밖 장치·외부 시스템·DB의 인터페이스), 경계의 작은 사각형 = Port(Strict. p로 시작 = 제공 Port, r로 시작 = 요구 Port, 인터페이스마다 1개. «HTTP»·«TCP»·«AMQP»·«HTTPS»·«SQL» = 노드 밖과의 통신 방식, [n] = 상대 노드·장치 수. «call» = 노드 안의 메서드 호출). 그림 제목 = 노드 이름과 대수 [n].<!-- 원본: Simplified `../diagrams/puml/ch5/structure_rental.iuml`·`structure_rental_simple.puml`, Strict `gen_structure_strict.py`(실행하면 `structure_rental_strict.puml` 생성), PNG: `../diagrams/puml/png/structure_rental_*.png` -->
 
 설계 기법은 다음과 같이 적용했다.
 - **Layer**: 층은 아래로만 호출한다. 앱 요청과 장치 통보는 Front Controller가 받아 업무 컴포넌트를 부른다.
@@ -99,7 +101,7 @@ SW 컴포넌트가 배치되는 노드는 대여·반납, 후속 처리, 장비 
 
 **그림 5-4. 후속 처리 노드 Structure View (Strict)**
 ![후속 처리 노드 Structure View Strict](../diagrams/puml/png/structure_followup_strict.png)
-범례: 그림 5-2와 같다. "판정작업전달(후속 작업 큐 브로커)"는 같은 후속 작업 큐 브로커를 받는 쪽(위)과 보내는 쪽(아래)에 나누어 그렸다.<!-- 원본: Simplified `../diagrams/puml/ch5/structure_followup.iuml`·`structure_followup_simple.puml`, Strict `gen_structure_strict.py`(→ `structure_followup_strict.puml`), PNG: `../diagrams/puml/png/structure_followup_*.png` -->
+범례: 그림 5-2와 같다. I판정작업큐(후속 작업 큐 브로커의 판정작업전달 큐)는 받는 쪽(위, 파손판정FC)과 보내는 쪽(아래, 판정작업전달GW)에 나누어 그렸다.<!-- 원본: Simplified `../diagrams/puml/ch5/structure_followup.iuml`·`structure_followup_simple.puml`, Strict `gen_structure_strict.py`(→ `structure_followup_strict.puml`), PNG: `../diagrams/puml/png/structure_followup_*.png` -->
 
 설계 기법은 다음과 같이 적용했다.
 - **판정 작업자 풀 (QA-05)**: 파손판정FC가 브로커에서 작업을 받는다(Point-to-Point Messaging). 노드당 미리 받는 작업은 150건, 판정 동시 실행은 32건이다. 파손판정은 결과 커밋과 알림 요청을 마친 뒤 처리 완료를 돌려주고, 그때 FC가 ack를 보낸다. 판정재확인은 5초마다 미완료 작업을 재투입 큐에 다시 넣는다(Retry).

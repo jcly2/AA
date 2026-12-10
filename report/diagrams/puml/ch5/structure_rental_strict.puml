@@ -5,15 +5,11 @@ skinparam shadowing false
 skinparam linetype ortho
 skinparam nodesep 25
 skinparam ranksep 60
-skinparam packageStyle rectangle
+skinparam packageStyle folder
 skinparam portFontSize 9
 title 대여·반납 노드 [3] (16 vCPU, 1대 + 예비 2대, 모두 처리)
 
-component "이용자 앱" as EXT_UAPP <<external>>
-component "관리자 앱" as EXT_AAPP <<external>>
-component "인식리더기" as EXT_RDR <<external>>
-component "예약만료Timer" as TM <<timer>>
-package "presentation" as L1 {
+package "presentation" <<layer>> as L1 {
   component "대여예약FC" as FC_RNV {
     portin "pUserApp «HTTP»" as FC_RNV_p0
     portout "r대여요청\n«call»" as FC_RNV_r0
@@ -33,7 +29,7 @@ package "presentation" as L1 {
   () "I운영조치요청" as I_AAPP
   () "I태그인식통보" as I_RDR
 }
-package "business logic" as L2 {
+package "business logic" <<layer>> as L2 {
   package "반납·대여" <<package>> as G_RR {
     component "복구스캐너" as BL_RC {
       portout "r잠금\n«call»" as BL_RC_r0
@@ -104,7 +100,7 @@ package "business logic" as L2 {
   () "I반납통보" as I_RT
   () "I요금결제" as I_PAY
 }
-package "system access" as L3 {
+package "system access" <<layer>> as L3 {
   component "판정작업전달GW" as GW_MQ {
     portin "p판정작업\n«call»" as GW_MQ_p0
     portout "pQueue «AMQP» [3]" as GW_MQ_r0
@@ -133,7 +129,7 @@ package "system access" as L3 {
   () "I결제승인" as I_PG
   () "I알림발송" as I_PUSH
 }
-package "data access" as L4 {
+package "data access" <<layer>> as L4 {
   component "정산DAC" as DA_ST {
     portin "p결제토큰조회\n«call»" as DA_ST_p0
     portin "p결제토큰저장\n«call»" as DA_ST_p1
@@ -168,14 +164,14 @@ package "data access" as L4 {
   () "I결제토큰저장" as I_STW
   () "I장비복구기록" as I_EQR
 }
-component "판정작업전달\n(후속 작업 큐 브로커)" as X_MQ <<external>>
-component "앱 푸시 서버" as X_PUSH <<external>>
-component "잠금장치" as X_LK <<external>>
-component "키오스크" as X_KS <<external>>
-component "결제 대행 시스템" as X_PG <<external>>
-component "정산 DB" as X_ST <<external>>
-component "장비 상태 DB" as X_EQ <<external>>
-component "거래 DB" as X_TX <<external>>
+() "I판정작업큐" as X_MQ
+() "I앱푸시" as X_PUSH
+() "I잠금장치" as X_LK
+() "I키오스크" as X_KS
+() "I결제대행시스템" as X_PG
+() "I정산DB" as X_ST
+() "I장비상태DB" as X_EQ
+() "I거래DB" as X_TX
 
 FC_RNV_p0 -up- I_UAPP
 FC_RNV_r0 -down-( I_RN
@@ -226,23 +222,23 @@ BL_PAY_r1 -down-( I_PUSH
 BL_PAY_r2 -down-( I_STP
 BL_PAY_r3 -down-( I_STT
 GW_MQ_p0 -up- I_MQ
-GW_MQ_r0 -down- X_MQ
+GW_MQ_r0 -down-( X_MQ
 GW_PUSH_p0 -up- I_PUSH
-GW_PUSH_r0 -down- X_PUSH
+GW_PUSH_r0 -down-( X_PUSH
 GW_LK_p0 -up- I_LK
-GW_LK_r0 -down- X_LK
+GW_LK_r0 -down-( X_LK
 GW_KS_p0 -up- I_KS
-GW_KS_r0 -down- X_KS
+GW_KS_r0 -down-( X_KS
 GW_PG_p0 -up- I_PGK
 GW_PG_p1 -up- I_PG
-GW_PG_r0 -down- X_PG
+GW_PG_r0 -down-( X_PG
 DA_ST_p0 -up- I_STT
 DA_ST_p1 -up- I_STW
 DA_ST_p2 -up- I_STP
 DA_ST_p3 -up- I_STU
-DA_ST_r0 -down- X_ST
+DA_ST_r0 -down-( X_ST
 DA_EQ_p0 -up- I_EQR
-DA_EQ_r0 -down- X_EQ
+DA_EQ_r0 -down-( X_EQ
 DA_TX_p0 -up- I_TXC
 DA_TX_p1 -up- I_TXM
 DA_TX_p2 -up- I_TXV
@@ -250,10 +246,9 @@ DA_TX_p3 -up- I_TXR
 DA_TX_p4 -up- I_TXP
 DA_TX_p5 -up- I_TXN
 DA_TX_p6 -up- I_TXL
-DA_TX_r0 -down- X_TX
-EXT_UAPP -down-( I_UAPP
-EXT_AAPP -down-( I_AAPP
-EXT_RDR -down-( I_RDR
-TM -down-> I_RVX
+DA_TX_r0 -down-( X_TX
+L1 ..> L2
+L2 ..> L3
+L2 ..> L4
 L3 -[hidden]right- L4
 @enduml
