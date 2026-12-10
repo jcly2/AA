@@ -17,12 +17,19 @@ box ":장비 감시 노드" #F7F7F7
   participant "td: TransactionDAC" as TD
   participant "ng: PushGW" as NG
 end box
-participant ":대여소장치\n(리더기·잠금장치·\n카메라·키오스크)" as DEV <<external>>
-participant ":앱푸시서버" as PUSH <<external>>
+participant ":대여소 장치\n(리더기·잠금 장치·\n카메라·키오스크)" as DEV <<external>>
+participant ":앱 푸시 서버" as PUSH <<external>>
 
 TM -> SC : runCheckCycle(cycleTime)
 activate SC
-note over SC, ED : 구간 lease는 3초마다 따로 갱신한다(renewZoneLease). 넘겨받은 구간은\nlistRecheckTargets로 무응답 1~2회·고장·단절 장치를 RecheckDevice에 다시 넣는다
+SC -> ED : renewZoneLease(nodeId, zones)
+ED --> SC : OwnedZones
+note right of ED : 구간 lease는 주기 조회와 별도로 3초마다 갱신한다
+opt 새로 넘겨받은 구간이 있음
+  RQ -> ED : listRecheckTargets(zone)
+  ED --> RQ : DeviceList
+  note right of RQ : 무응답 1~2회·고장·단절 장치를\n재조회 대상으로 다시 넣는다
+end
 SC -> ED : listCheckTargets(zone, cycleTime)
 ED --> SC : DeviceList (지난 주기 미완료 장치가 앞)
 

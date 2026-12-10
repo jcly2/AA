@@ -6,7 +6,7 @@ skinparam responseMessageBelowArrow true
 skinparam maxMessageSize 260
 hide footbox
 title sd QA-02 대여·반납 노드 장애 시 처리 인수 (반납 처리 중 노드 1이 멈춤)
-participant ":인식리더기" as RDR <<external>>
+participant ":인식 리더기" as RDR <<external>>
 participant ":Load Balancer" as LB <<load balancer>>
 box ":대여·반납 노드 1" #F7F7F7
   participant "fc1: ReturnFC" as FC1
@@ -22,7 +22,7 @@ box ":대여·반납 노드 2" #F7F7F7
   participant "td2: TransactionDAC" as TD2
   participant "ed2: EquipmentStatusDAC" as ED2
 end box
-participant ":잠금장치" as LK <<external>>
+participant ":잠금 장치" as LK <<external>>
 
 RDR -> LB : 태그 인식 통보
 LB -> FC1 : notifyTag(dockId, bikeId, tagTime, noticeSeq)
@@ -49,7 +49,7 @@ activate FC2
 FC2 -> RT2 : acceptReturn(dockId, bikeId, tagTime, noticeSeq)
 activate RT2
 RT2 -> TD2 : startReturn(bikeId, dockId, tagTime, noticeSeq, nodeId=2)
-TD2 --> RT2 : 기존 처리행(반납 처리 중, 소유 노드 1, lease 남음)
+TD2 --> RT2 : WorkItem(기존 결과: 반납 처리 중, 소유 노드 1, lease 남음)
 note over RT2 : 새 처리를 시작하지 않고 진행 중인 처리의 결과를 기다린다.\n같은 호출로 결과를 다시 확인한다(가정 29)
 
 note over RC2 : lease 만료(최대 10초) 뒤 2초 주기 스캔
@@ -72,8 +72,8 @@ else 상태 조회도 응답 없음
   note right of RC2 : 표시·알림은 그림 5-7의 [E3 상태 조회도 응답 없음]과 같다
 end
 
-RT2 -> TD2 : startReturn(같은 통보일련번호)
-TD2 --> RT2 : 기존 결과(반납 확정)
+RT2 -> TD2 : startReturn(bikeId, dockId, tagTime, noticeSeq, nodeId=2)
+TD2 --> RT2 : WorkItem(기존 결과: 반납 확정)
 RT2 --> FC2 : ReturnResult(반납 확정)
 deactivate RT2
 FC2 --> LB : Ack

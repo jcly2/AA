@@ -17,8 +17,8 @@ box ":후속 처리 노드" #F7F7F7
   participant "pg: PaymentGW" as PGW
   participant "ng: PushGW" as NG
 end box
-participant ":결제대행시스템" as PG <<external>>
-participant ":앱푸시서버" as PUSH <<external>>
+participant ":결제 대행 시스템" as PG <<external>>
+participant ":앱 푸시 서버" as PUSH <<external>>
 
 TM -> ST : runSettlementCycle(cycleTime)
 activate ST

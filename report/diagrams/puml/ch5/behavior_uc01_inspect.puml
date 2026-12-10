@@ -19,9 +19,9 @@ box ":후속 처리 노드" #F7F7F7
   participant "kg: KioskGW" as KG
   participant "ng: PushGW" as NG
 end box
-participant ":거치대카메라" as CM <<external>>
+participant ":거치대 카메라" as CM <<external>>
 participant ":키오스크" as KS <<external>>
-participant ":앱푸시서버" as PUSH <<external>>
+participant ":앱 푸시 서버" as PUSH <<external>>
 
 MQ -> QF : 판정 작업 전달 (재투입 큐 먼저, 보이지 않음 30초)
 activate QF

@@ -12,7 +12,7 @@ PNG는 draw.io에서 내보내거나 렌더 도구로 만든다(../draw_io/png/)
 - 노드 밖과의 연결: 위쪽 끝의 ball/socket은 노드 밖에서 오는 요청·주기 호출, 아래쪽 끝의 socket은 장치·외부 시스템·DB의 인터페이스다.
 - Strict: 모든 연결 끝에 Port(작은 사각형)를 두고 이름을 컴포넌트 안에 적는다. 제공 Port는 p, 요구 Port는 r로 시작한다.
   노드 밖과 통신하는 Port에는 통신 방식과 상대 수 [n]을, 노드 안 Port에는 «call»을 붙인다.
-  큰 컴포넌트(장비상태조회)는 바깥 Port가 같은 이름의 부품 Port와 이어진다(Delegation).
+  큰 컴포넌트(MonitorEquipment)는 바깥 Port가 같은 이름의 부품 Port와 이어진다(Delegation).
 """
 import html
 import itertools
@@ -548,7 +548,7 @@ def build(spec, strict):
             d.line([(ex + sg * 26, my), (px - sg * 30, my)], USE)
             d.ball(px - sg * 22, my)
             d.line([(px - sg * 14, my), (px, my)])
-            d.text(i, px - sg * 22 - 70, my + 12, 140, align='center')
+            d.text(i, (ex + px) // 2 - 70, my + 12, 140, align='center')
         else:
             d.line([(ex, my), (jx - 10 if direction == 'west' else jx + 10, my)])
             d.joint(jx, my, direction)
@@ -623,6 +623,12 @@ def build(spec, strict):
             if pt not in pts:
                 pts.append(pt)
         return pts
+    # 목표 x가 다른 인터페이스의 요구 쪽 세로선과 거의 겹치면(12 미만) 제공 컴포넌트 안에서 24 이상 떨어진 가장 가까운 x로 옮긴다
+    for i, prov, cl in (low_down if not strict else []):
+        others = [p[0] for j, _, cl2 in low_down if j != i for p in client_points(j, cl2)]
+        if any(abs(x - target[i]) < 12 for x in others):
+            cand = [x for x in range(X[prov] + 20, X[prov] + W[prov] - 19, 2)]
+            target[i] = max(cand, key=lambda nx: (min(min(abs(x - nx) for x in others), 24), -abs(nx - target[i])))
     segs = {i: ([p[0] for p in client_points(i, cl)], target[i]) for i, _, cl in low_down}
     for k, i in enumerate(order_lanes(segs)):
         prov = next(l[1] for l in low_down if l[0] == i)
@@ -684,7 +690,10 @@ def build(spec, strict):
         x, y, name, where = pt[:4]
         d.port(x, y)
         if where == 'top':
-            d.text(plabel(name), x - 60, y + 7, 120, 34, 'center', 'top', PFS)
+            if any(x == q[0] and q[3] == 'top' and q[1] != y for q in ports):   # Delegation으로 위아래가 이어진 Port
+                d.text(plabel(name), x + 10, y + 7, 120, 34, 'left', 'top', PFS)
+            else:
+                d.text(plabel(name), x - 60, y + 7, 120, 34, 'center', 'top', PFS)
         elif where == 'bot':
             t = pt[4] % 2 if len([q for q in ports if q[3] == 'bot' and q[1] == y and abs(q[0] - x) < 70 and q[0] != x]) else 0
             d.text(plabel(name), x - 60, y - 7 - 34 * (t + 1), 120, 34, 'center', 'bottom', PFS)
@@ -693,7 +702,7 @@ def build(spec, strict):
 
     # ---- Layer 의존(점선 화살표, 층 상자 바깥)
     if spec["presentation"]:
-        d.line([(total_w - 50, P_BOT), (total_w - 50, B_TOP)], DEP)
+        d.line([(total_w - 50, P_BOT), (total_w - 50, B_TOP + TAB)], DEP)
     bm = B_TOP + (B_BOT - B_TOP) // 2
     sl, _ = low_boxes["system"]
     _, dr = low_boxes["data"]

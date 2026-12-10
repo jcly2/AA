@@ -108,7 +108,7 @@ node('UAPP', 'external device', '이용자 단말 [*]\n{이용자 앱, 동시 �
      filled=True)
 node('AAPP', 'external device', '관리자 단말 [1..1,300] {관리자 앱}', 360, 0, 320, 80, filled=True)
 node('DEV', 'external device', '대여소 장치망', 1360, 0, 1120, 200)
-for k, d in enumerate(['인식리더기', '잠금장치', '거치대카메라', '키오스크']):
+for k, d in enumerate(['인식 리더기', '잠금 장치', '거치대 카메라', '키오스크']):
     node('DEV%d' % k, 'external device', '%s [50만..100만]' % d, 40 + k * 270, 80, 240, 80, parent='DEV', filled=True)
 node('PG', 'external system', '결제 대행 시스템 [1]', 2560, 0, 320, 80, filled=True)
 node('PUSH', 'external system', '앱 푸시 서버 [1]', 2560, 160, 320, 80, filled=True)
