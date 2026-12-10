@@ -22,6 +22,7 @@ FONT = 'fontFamily=Malgun Gothic;fontSize=14;'
 INK = 'strokeColor=#181818;'
 LINE = 'endArrow=none;html=1;rounded=0;' + INK
 DEP = 'endArrow=open;endFill=0;dashed=1;html=1;rounded=0;' + INK
+USE = DEP                 # Strict: 요구 socket → 제공 ball 의존(use)
 
 CW, CH = 140, 56          # 컴포넌트 최소 폭·높이(Simplified)
 PW, PH = 220, 84          # 부품(큰 컴포넌트 안) 최소 폭·높이
@@ -152,6 +153,10 @@ class Doc:
             self.vertex('', 'shape=requiredInterface;html=1;fillColor=none;direction=north;' + INK, cx - 10, y, 20, 12)
         else:
             self.vertex('', 'shape=requiredInterface;html=1;fillColor=none;direction=south;' + INK, cx - 10, y - 12, 20, 12)
+
+    def side_socket(self, x, cy, opening):  # x = 선이 닿는 끝, opening = 열린 쪽
+        self.vertex('', 'shape=requiredInterface;html=1;fillColor=none;direction=%s;'
+                    % ('west' if opening == 'right' else 'east') + INK, x if opening == 'right' else x - 12, cy - 10, 12, 20)
 
     def port(self, cx, cy):
         self.vertex('', 'rounded=0;html=1;fillColor=#FFFFFF;' + INK, cx - PT // 2, cy - PT // 2, PT, PT)
@@ -314,7 +319,8 @@ def build(spec, strict):
         x, boxes = 40, {}
         for key in ("system", "data"):
             ids = [c for c, _ in spec[key]]
-            first_off = W[ids[0]] // (len(top[ids[0]]) + 1)
+            n0, w0 = len(top[ids[0]]), W[ids[0]]
+            first_off = (w0 - SP_TOP * n0) // 2 + SP_TOP // 2 if n0 > 1 else w0 // 2
             left_pad = max(30, 150 - first_off)          # 첫 연결선이 층 탭 글자를 지나지 않게
             box_l = x
             x += left_pad
@@ -373,8 +379,8 @@ def build(spec, strict):
         P_COMP = P_SYM + 50 + S
         for c, _ in spec["presentation"]:
             Y[c] = P_COMP
-        P_BOT = P_COMP + max(H[c] for c, _ in spec["presentation"]) + 30
-        B_TOP = P_BOT + 80
+        P_BOT = P_COMP + max(H[c] for c, _ in spec["presentation"]) + (66 if strict else 30)
+        B_TOP = P_BOT + (40 if strict else 80)
     else:
         B_TOP = 0
     has_free = any(row[p] == 'B' for _, p in free)
@@ -402,12 +408,15 @@ def build(spec, strict):
             comp_deleg[comp] = dict(bus_lane=lane_y, joint_y=joint_y)
             H[comp] = p_bot + 26 - Y[comp]
     B_COMP_BOT = max(Y[c] + H[c] for c in bl)
-    B_BOT = B_COMP_BOT + (30 + (40 if strict and parts else 0))
+    B_BOT = B_COMP_BOT + (66 if strict else 30)
     low_down = [l for l in down if row[l[1]] == 'L']
     LANE0 = B_BOT + 30
     J_Y = LANE0 + len(low_down) * LANE + 20
     L_TOP = J_Y + 30
     L_COMP = L_TOP + TAB + 30 + S
+    if strict:                                   # 제공 ball을 층 경계에 두고 수평선 바로 아래에 붙인다
+        L_TOP = LANE0 + len(low_down) * LANE + 34 - TAB
+        L_COMP = L_TOP + TAB + 44
     for c in lower:
         Y[c] = L_COMP
     L_BOT = L_COMP + max(H[c] for c in lower) + 30
@@ -500,11 +509,20 @@ def build(spec, strict):
             continue
         cx = top_x(prov, i)
         c = clients[0]
-        jy = (P_BOT + B_TOP) // 2
-        d.line([(cx, Y[c] + H[c]), (cx, jy - 10)])
-        d.joint(cx, jy)
-        d.line([(cx, jy + 10), (cx, Y[prov])])
-        d.text(i, cx + 14, jy - 18)
+        if strict:                               # 요구 socket - - -> 아래 층 경계의 제공 ball
+            cb, by = Y[c] + H[c], B_TOP + TAB
+            d.line([(cx, cb), (cx, cb + 14)])
+            d.socket(cx, cb + 14)
+            d.line([(cx, cb + 26), (cx, by - 8)], USE)
+            d.ball(cx, by)
+            d.line([(cx, by + 8), (cx, Y[prov])])
+            d.text(i, cx + 12, by + 4)
+        else:
+            jy = (P_BOT + B_TOP) // 2
+            d.line([(cx, Y[c] + H[c]), (cx, jy - 10)])
+            d.joint(cx, jy)
+            d.line([(cx, jy + 10), (cx, Y[prov])])
+            d.text(i, cx + 14, jy - 18)
         port_bot(c, i, 'req', 'r' + short(i))
         port_top(prov, i, 'p' + short(i))
 
@@ -516,10 +534,19 @@ def build(spec, strict):
         else:
             ex, px, direction = X[c], X[prov] + W[prov], 'east'
         jx = (ex + px) // 2
-        d.line([(ex, my), (jx - 10 if direction == 'west' else jx + 10, my)])
-        d.joint(jx, my, direction)
-        d.line([(jx + 10 if direction == 'west' else jx - 10, my), (px, my)])
-        d.text(i, jx - 70, my + 14, 140, align='center')
+        if strict:
+            sg = 1 if direction == 'west' else -1  # 제공 쪽 방향
+            d.line([(ex, my), (ex + sg * 14, my)])
+            d.side_socket(ex + sg * 14, my, 'right' if sg > 0 else 'left')
+            d.line([(ex + sg * 26, my), (px - sg * 30, my)], USE)
+            d.ball(px - sg * 22, my)
+            d.line([(px - sg * 14, my), (px, my)])
+            d.text(i, px - sg * 22 - 70, my + 12, 140, align='center')
+        else:
+            d.line([(ex, my), (jx - 10 if direction == 'west' else jx + 10, my)])
+            d.joint(jx, my, direction)
+            d.line([(jx + 10 if direction == 'west' else jx - 10, my), (px, my)])
+            d.text(i, jx - 70, my + 14, 140, align='center')
         if strict:
             left, right = (ex, px) if direction == 'west' else (px, ex)
             rname, pname_ = 'r' + short(i), 'p' + short(i)
@@ -535,17 +562,26 @@ def build(spec, strict):
         for i, prov, clients in comp_bus[comp]:
             y, cx, jy = info["bus_lane"][i], top_x(prov, i), info["joint_y"]
             xs = [top_x(c, i) for c in clients]
-            for c, ax in zip(clients, xs):
-                d.line([(ax, Y[c]), (ax, y)])
-            lo, hi = min(xs + [cx]), max(xs + [cx])
-            d.line([(lo, y), (hi, y)])
-            for x in xs + [cx]:
-                if lo < x < hi:
-                    d.dot(x, y)
-            d.line([(cx, y), (cx, jy - 10)])
-            d.joint(cx, jy)
-            d.line([(cx, jy + 10), (cx, Y[prov])])
-            d.text(i, cx + 14, jy - 2)
+            if strict:
+                for c, ax in zip(clients, xs):
+                    d.line([(ax, Y[c]), (ax, Y[c] - 14)])
+                    d.socket(ax, Y[c] - 14, 'up')
+                    d.line([(ax, Y[c] - 26), (ax, y), (cx, y), (cx, jy - 8)], USE)
+                d.ball(cx, jy)
+                d.line([(cx, jy + 8), (cx, Y[prov])])
+                d.text(i, cx + 12, jy - 9)
+            else:
+                for c, ax in zip(clients, xs):
+                    d.line([(ax, Y[c]), (ax, y)])
+                lo, hi = min(xs + [cx]), max(xs + [cx])
+                d.line([(lo, y), (hi, y)])
+                for x in xs + [cx]:
+                    if lo < x < hi:
+                        d.dot(x, y)
+                d.line([(cx, y), (cx, jy - 10)])
+                d.joint(cx, jy)
+                d.line([(cx, jy + 10), (cx, Y[prov])])
+                d.text(i, cx + 14, jy - 2)
             port_top(prov, i, 'p' + short(i))
             for c in clients:
                 port_top(c, i, 'r' + short(i))
@@ -588,13 +624,33 @@ def build(spec, strict):
         pts = client_points(i, clients)
         if not strict and len(pts) == 1 and 0 < abs(pts[0][0] - cx) < 12:     # 거의 같은 x면 곧게
             pts = [(cx,) + pts[0][1:]]
-        for ax, ay, owner in pts:
-            d.line([(ax, ay), (ax, y)])
-            if strict:
+        if strict:                               # 요구 socket - - -> 아래 층 경계의 제공 ball
+            body = L_TOP + TAB
+            # 같은 ball로 가는 의존선은 겹치면 점선 무늬가 어긋나 실선처럼 보이므로 한 번씩만 긋는다
+            xs = [p[0] for p in pts]
+            lo, hi = min(xs + [cx]), max(xs + [cx])
+            if hi > lo:
+                d.line([(lo, y), (hi, y)], LINE.replace('endArrow=none;', 'endArrow=none;dashed=1;'))
+            for x in xs + [cx]:
+                if lo < x < hi:
+                    d.dot(x, y)
+            d.line([(cx, y if hi > lo else pts[0][1] + 26), (cx, body - 8)], USE)
+            for ax, ay, owner in pts:
+                d.line([(ax, ay), (ax, ay + 14)])
+                d.socket(ax, ay + 14)
+                if hi > lo:
+                    d.line([(ax, ay + 26), (ax, y)], LINE.replace('endArrow=none;', 'endArrow=none;dashed=1;'))
                 if owner in parts:
                     ports.append((ax, ay, 'r' + short(i), 'obot'))
                 else:
                     port_bot(owner, i, 'req', 'r' + short(i))
+            d.ball(cx, body)
+            d.line([(cx, body + 8), (cx, Y[prov])])
+            d.text(i, cx + 12, body + 4)
+            port_top(prov, i, 'p' + short(i))
+            continue
+        for ax, ay, owner in pts:
+            d.line([(ax, ay), (ax, y)])
         xs = [p[0] for p in pts]
         lo, hi = min(xs + [cx]), max(xs + [cx])
         if hi > lo:
@@ -626,7 +682,7 @@ def build(spec, strict):
             t = pt[4] % 2 if len([q for q in ports if q[3] == 'bot' and q[1] == y and abs(q[0] - x) < 70 and q[0] != x]) else 0
             d.text(plabel(name), x - 60, y - 7 - 34 * (t + 1), 120, 34, 'center', 'bottom', PFS)
         else:                                       # 큰 컴포넌트의 바깥 Port: 이름을 밖에 둔다
-            d.text(plabel(name), x + 8, y + 6, 120, 34, 'left', 'top', PFS)
+            d.text(plabel(name), x + 14, y + 4, 120, 34, 'left', 'top', PFS)
 
     # ---- Layer 의존(점선 화살표, 층 상자 바깥)
     if spec["presentation"]:
