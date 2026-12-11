@@ -166,7 +166,7 @@ QA-01은 종단 간 P95 2.5초·최대 4초를 요구한다. 잠금 장치(1초)
 
 **그림 4-5. QA-01 DA #2 Behavior View (피크에 판정 작업과 반납 통보가 겹칠 때)**
 ![QA-01 DA #2 Behavior View](../diagrams/puml/png/qa01_da2_behavior.png)
-범례: 세로선 = 그림 4-4 컴포넌트의 인스턴스(:타입. 원본 DB는 :원본DAC 뒤의 저장소라 따로 그리지 않음), 실선·채워진 화살촉 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, 노트 = 상태·조건 설명.<!-- 원본: `../diagrams/puml/qa01_da2_behavior.puml`, PNG: `../diagrams/puml/png/qa01_da2_behavior.png` -->
+범례: 세로선 = 그림 4-4 컴포넌트의 인스턴스(:타입. 원본 DB는 :원본DAC 뒤의 저장소라 따로 그리지 않음), 실선·채워진 화살촉 = 요청·메시지, 점선 화살표 = 응답, 열린 화살촉 = 비동기 전달(응답을 기다리지 않음), 노트 = 상태·조건 설명.<!-- 원본: `../diagrams/puml/qa01_da2_behavior.puml`, PNG: `../diagrams/puml/png/qa01_da2_behavior.png` -->
 
 **그림 4-6. QA-01 DA #2 Deployment View (UML Deployment)**
 ![QA-01 DA #2 Deployment View](../diagrams/draw_io/png/qa01_da2_deployment.png)
