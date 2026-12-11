@@ -189,7 +189,7 @@ UC-01은 반납 확정(단계 1~9)과 파손 점검(단계 10~13)을 다른 노�
 
 **그림 5-9. UC-01 자전거 반납 Sequence Diagram (미완료 판정 작업 재투입)**
 ![UC-01 미완료 판정 작업 재투입 Sequence](../diagrams/puml/png/behavior_uc01_recheck.png)
-범례: 세로선 = 컴포넌트 인스턴스(«external» = 노드 밖의 장치·외부 시스템), 회색 묶음(box) = 배치된 노드, 실선·채워진 화살촉 = 동기 요청, 실선·열린 화살촉 = 비동기 메시지, 점선 = 응답, alt·opt = 조건 분기, ref = Interaction Use, 노트 = 상태·조건 설명. Gateway와 장치 사이의 message는 2장 External Interface의 operation이다.<!-- 원본: `../diagrams/puml/ch5/behavior_uc01_return.puml`, `behavior_uc01_inspect.puml`, `behavior_uc01_recheck.puml`, PNG: `../diagrams/puml/png/behavior_uc01_*.png` -->
+범례: 세로선 = 컴포넌트 인스턴스(«external» = 노드 밖의 장치·외부 시스템), 회색 묶음(box) = 배치된 노드, 실선·채워진 화살촉 = 동기 요청, 실선·열린 화살촉 = 비동기 메시지, 점선 = 응답, alt·opt = 조건 분기, ref = Interaction Use, 노트 = 상태·조건 설명. Gateway와 장치 사이의 message는 2장 External Interface의 operation이다. 브로커와 주고받는 message(적재, 작업 전달, 보이지 않음 연장, 처리 완료)는 AMQP 메시지라 operation이 아니며, 인자는 실어 보내는 판정 작업 내용이다. 노드 구획 밖의 lifeline은 노드 밖의 장치·외부 시스템이다. 단 Timer(장비점검·결제처리)는 3장의 Timer Actor라 노드 밖에 그렸고 실제 호출은 그 노드의 스케줄러가 한다. 그림 5-13의 호출자는 후속 처리 노드의 SettleFees다. 리더기 통보는 Load Balancer를 L4로 그대로 지나가므로 Load Balancer는 장애 처리를 그린 그림 5-14에만 그렸다.<!-- 원본: `../diagrams/puml/ch5/behavior_uc01_return.puml`, `behavior_uc01_inspect.puml`, `behavior_uc01_recheck.puml`, PNG: `../diagrams/puml/png/behavior_uc01_*.png` -->
 
 4장 결정은 다음 위치에 나타난다.
 - **QA-01**: ProcessReturn은 반납 확정 표시를 마치면 결과를 돌려주고, ReturnFC가 곧바로 수신 확인을 보낸다. 이용자 알림과 판정 작업 적재는 그 뒤에 이어서 하므로 반납 응답 시간에 들지 않는다(그림 5-7). 촬영과 판정은 후속 처리 노드가 한다.

@@ -52,7 +52,7 @@ loop 장치목록의 장치마다 (200초에 고르게 배치, 비동기)
         JD -> ED : recordJudgement(deviceId, "정상", judgedAt)
         JD -> TD : changeServiceStatus(dockIds, "정상", judgedAt)
         JD -> NG : sendNotification(담당 관제 관리자, "장비 복구", notificationKey)
-        NG -> PUSH : 알림 발송 요청(관제 관리자, 장비 복구)
+        NG -> PUSH : 알림 발송 요청(담당 관제 관리자, 장비 복구)
         JD ->> RQ : cancelRecheck(deviceId)
       end
     end
@@ -77,12 +77,12 @@ loop 장치목록의 장치마다 (200초에 고르게 배치, 비동기)
     note right of TD : 리더기·잠금 고장과 단절은 "대여·반납 중지",\n카메라는 "판정 불가", 키오스크는 "안내 불가".\n같은 트랜잭션에서 그 거치대의 "예약됨"을\n"취소(시스템 귀책)", 자전거를 "정비 필요"로 (A2)
     TD --> JD : CancelledReservations
     JD -> NG : sendNotification(담당 관제 관리자, "장비 고장" 또는 "통신 단절", notificationKey)
-    NG -> PUSH : 알림 발송 요청(관제 관리자, 장비 고장)
+    NG -> PUSH : 알림 발송 요청(담당 관제 관리자, 장비 고장)
     PUSH --> NG : 접수 응답
     NG --> JD : AcceptResult
     opt 취소된 예약이 있음 (A2)
       JD -> NG : sendNotification(이용자, "예약 취소·환불 예정", reservationId)
-      NG -> PUSH : 알림 발송 요청(이용자, 예약 취소)
+      NG -> PUSH : 알림 발송 요청(이용자, 예약 취소·환불 예정)
     end
     JD -> ED : updateFollowUpState(deviceId, "요청함")
     opt E3: 알림 발송 요청 실패

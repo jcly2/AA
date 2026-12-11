@@ -24,7 +24,7 @@ box ":대여·반납 노드 2" #F7F7F7
 end box
 participant ":잠금 장치" as LK <<external>>
 
-RDR -> LB : 태그 인식 통보
+RDR -> LB : 태그 인식 통보(거치대 ID, 자전거 ID, 인식 시각, 통보 일련번호)
 LB -> FC1 : notifyTag(dockId, bikeId, tagTime, noticeSeq)
 FC1 -> RT1 : acceptReturn(dockId, bikeId, tagTime, noticeSeq)
 RT1 -> TD1 : startReturn(bikeId, dockId, tagTime, noticeSeq, nodeId=1)
@@ -39,11 +39,12 @@ destroy TD1
 note over FC1, TD1 : 노드 1 중단. 수신 확인을 보내지 못함
 
 loop health check 1초 간격
-  LB -> FC1 : health check
+  LB -> FC1 : health check(TCP 연결 확인)
 end
 note over LB : 3회 연속 응답 없음 → 노드 1을 경로에서 뺀다(3초, Timeout)
 
-RDR -> LB : 재연결 후 미확인 통보 재전송(같은 통보일련번호)
+RDR -> LB : 태그 인식 통보(거치대 ID, 자전거 ID, 인식 시각, 통보 일련번호)
+note right of RDR : 재연결 뒤 수신 확인을 받지 못한 통보를\n같은 통보 일련번호로 다시 보낸다
 LB -> FC2 : notifyTag(dockId, bikeId, tagTime, noticeSeq)
 activate FC2
 FC2 -> RT2 : acceptReturn(dockId, bikeId, tagTime, noticeSeq)

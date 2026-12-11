@@ -81,7 +81,7 @@ else "대여 중" 또는 "재배치 중"(A1)
       note over RT : 반납 확정을 유지하고 실패를 노드 운영 로그에 남기며\n(공유 데이터 아님), 알림 발송을 한 번 다시 요청
     end
     RT ->> QG : enqueueJob(jobId, rentalId, bikeId, dockId)
-    QG -> MQ : 일반 큐에 적재 (브로커 2대 이상 기록 뒤 확인)
+    QG -> MQ : 일반 큐에 적재(jobId, rentalId, bikeId, dockId)\n(브로커 2대 이상 기록 뒤 확인)
     note right of QG : 적재 실패는 반납 응답에 영향 없음.\nRecheckInspection이 40초 뒤 다시 넣는다 (QA-05, 그림 5-9)
     ref over QG, MQ : UC-01 파손 점검 (그림 5-8)
   else E2: 실패

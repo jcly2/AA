@@ -23,11 +23,12 @@ participant ":거치대 카메라" as CM <<external>>
 participant ":키오스크" as KS <<external>>
 participant ":앱 푸시 서버" as PUSH <<external>>
 
-MQ -> QF : 판정 작업 전달 (재투입 큐 먼저, 보이지 않음 30초)
+MQ -> QF : 판정 작업 전달(jobId, rentalId, bikeId, dockId)\n(재투입 큐 먼저, 보이지 않음 30초)
 activate QF
 QF -> DM : runInspection(jobId, rentalId, bikeId, dockId)
 activate DM
-note over QF : 처리 중 10초마다 보이지 않음 시간 연장
+QF -> MQ : 보이지 않음 연장(jobId, 30초)
+note right of QF : 처리 중 10초마다 연장한다
 DM -> TD : getDockServiceStatus(dockId)
 TD --> DM : ServiceStatus
 
@@ -76,7 +77,7 @@ opt E4: 표시·알림 실패 또는 응답 없음
 end
 DM --> QF : WorkResult
 deactivate DM
-QF -> MQ : 처리 완료(ack)
+QF -> MQ : 처리 완료(ack, jobId)
 deactivate QF
 note over MQ, QF : ack 전에 작업자가 멈추면 30초 뒤 다른 작업자에게 다시 전달된다.\n이미 "완료"면 촬영 없이 남은 표시·알림만 요청한다 (QA-05)
 @enduml

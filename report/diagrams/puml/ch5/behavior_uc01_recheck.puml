@@ -27,7 +27,7 @@ loop 5초마다 (노드 안 스케줄러)
     TD --> RC : Boolean
     alt true: 이 노드가 투입 시각을 갱신함
       RC -> QG : requeueJob(jobId, rentalId, bikeId, dockId)
-      QG -> MQ : 재투입 큐에 적재 (브로커 2대 이상 기록 뒤 확인)
+      QG -> MQ : 재투입 큐에 적재(jobId, rentalId, bikeId, dockId)\n(브로커 2대 이상 기록 뒤 확인)
       QG --> RC : EnqueueResult
       opt 적재 실패
         note over RC : 투입 시각이 이미 갱신되었으므로\n60초 뒤 다음 주기에 다시 고른다
