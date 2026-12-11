@@ -18,11 +18,12 @@ participant ":메시지수신\n(ReceiveMessage)" as IN
 participant ":작업스케줄러\n(ScheduleWork)" as SC
 participant ":우선순위큐\n(PriorityQueue)" as Q
 participant ":공유작업자풀\n(SharedWorkerPool)\n(반납 처리 실행)" as WP
-participant ":원본DAC\n(PrimaryDAC)" as OD
+participant ":거래DAC\n(TransactionDAC)" as OD
 participant ":잠금장치" as LK
 participant ":키오스크" as KS
 note over SC, WP
-같은 노드에서 작업자 대부분이 P3·P4 실행 중(비선점)
+같은 노드·런타임에서 작업자 대부분이 P3·P4 실행 중(비선점)
+판정의 메모리·캐시 점유와 GC 일시 정지는 반납 처리에도 걸림
 end note
 RD -> IN : 태그 인식 통보(거치대 ID, 자전거 ID,\n인식 시각, 통보 일련번호)
 note over IN
@@ -37,19 +38,20 @@ SC -> Q : 가장 높은 우선순위 작업 꺼냄
 Q --> SC : P1 작업(반납 처리)
 SC --> WP : P1 작업(반납 처리)
 activate WP
-WP -> OD : 반납 처리 시작 조건부 갱신(진행 중인 대여 확인,\n최초 인식 시각·통보 일련번호 기록,\n없음 → 반납 처리 중, P1 예약 연결)
+WP -> OD : 반납 처리 시작 조건부 갱신(진행 중인 대여 확인,\n최초 인식 시각·통보 일련번호 기록,\n없음 → 반납 처리 중, 반납·대여·예약 전용 연결)
 WP -> LK : 잠금 명령(거치대 ID)
 LK --> WP : 잠금 결과(성공)
-WP -> OD : 반납 확정 커밋(대여 정보·자전거 상태·\n대여소 현황·판정 작업, P1 예약 연결)
+WP -> OD : 반납 확정 커밋(대여 정보·자전거 상태·\n대여소 현황·판정 작업, 반납·대여·예약 전용 연결)
 note over OD
-원본 DB는 판정·정산·장비 상태 쓰기와 함께 씀
+거래 DB는 두 DA 공통 구성
+(다른 처리의 쓰기는 연결 합계 30 안)
 end note
 WP -> KS : 표시 요청(거치대 ID, 반납 확정)
 KS --> WP : 표시 결과(완료)
 note over RD, KS
-서버 처리 시간 P95 약 0.3초, 최대 약 2.0초 (서버 예산 P95 약 1초, 최대 약 2.5초)
-(지역 단절로 장비 상태 쓰기가 몰리면 서버 최대 2.5초 초과 가능)
-잠금 장치 1초·키오스크 0.5초 응답을 더한 종단 시간 P95 약 1.8초 이내, 최대 약 3.5초 이내
+서버 처리 시간 P95 약 0.2초, 최대 약 1.6초 (서버 예산 P95 약 1초, 최대 약 2.5초)
+(같은 노드 간섭이 커지는 판정·조회 쏠림 때 최대가 더 늘 수 있음)
+잠금 장치 1초·키오스크 0.5초 응답을 더한 종단 시간 P95 약 1.7초 이내, 최대 약 3.1초 이내
 (목표 P95 2.5초, 최대 4초)
 end note
 note over WP, KS
