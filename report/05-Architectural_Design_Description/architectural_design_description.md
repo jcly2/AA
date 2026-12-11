@@ -137,7 +137,7 @@ SW 컴포넌트가 배치되는 노드는 대여·반납, 후속 처리, 장비 
 |  |  |  | IRentalRestriction | 이용자 대여 제한 표시 갱신<br>· updateRestriction(userId, reason, restricted): void |
 | data access | TransactionReplicaDAC | 조회용 복제본 접근(읽기 전용) | ISettlementSource | 확정 대여, 시스템 귀책 취소 예약 읽기 (겹쳐 읽기)<br>· readConfirmedRentals(from, to): RentalList<br>· readFaultCancelledReservations(from, to): ReservationList |
 | data access | SettlementDAC | 정산 DB 접근. [결제 기록]·[취소 기록]의 write-ahead와 부분 고유 제약, [결제 토큰], 정산 대상 lease·버전 | ISettlementRecord | 정산 대상·환불 대기 등록, 대상 가져가기, 정산 결과 반영, 정산 보류<br>· registerSettlements(rentals): Count<br>· registerRefunds(reservations): Count<br>· claimTargets(nodeId, maxCount, lease): TargetList<br>· applySettlementResult(rentalId, version, paymentResult): ApplyResult<br>· holdSettlement(rentalId, version, reason): void |
-|  |  |  | IPaymentRecord | 결제 기록 생성·결과 반영, 취소 기록 전환·결과 반영<br>· createPayment(requestId, targetId, type, amount): Payment<br>· applyPaymentResult(paymentId, result): Payment<br>· startCancel(cancelId): Cancellation<br>· applyCancelResult(cancelId, result): Cancellation |
+|  |  |  | IPaymentRecord | 결제 기록 생성·결과 반영, 취소 기록 전환·결과 반영<br>· createPayment(requestId, targetId, type, amount): Payment<br>· applyPaymentResult(paymentId, result): Payment (예약을 만들지 못한 예약 수수료가 승인이면 같은 트랜잭션에서 "환불 대기" 취소 기록 생성, UC-05 A3)<br>· startCancel(cancelId): Cancellation<br>· applyCancelResult(cancelId, result): Cancellation |
 |  |  |  | IBillingKey | 빌링키 조회<br>· getBillingKey(userId): BillingKey |
 
 ## 장비 감시 노드
@@ -176,7 +176,7 @@ SW 컴포넌트가 배치되는 노드는 대여·반납, 후속 처리, 장비 
 | data access | TransactionDAC | 대여·반납 노드와 같은 컴포넌트(이 노드가 쓰는 인터페이스만 표시). 그룹 연결 상한 10 | IDockService | 거치대 서비스 상태 조건부 변경과 그 거치대 예약의 시스템 귀책 취소<br>· changeServiceStatus(dockIds, serviceStatus, judgedAt): CancelledReservations |
 
 ## Behavior View
-상세 UC 5개 중 QA와 이어지는 UC 4개를 그린다. UC-01은 QA-01·02·05, UC-02는 QA-02·06, UC-03은 QA-04, UC-05는 QA-03이다. UC-04는 UC-05가 포함(«include»)하는 결제 부분만 그린다. QA-02의 노드 장애 처리는 UC 흐름 안에서 보이지 않으므로 장애 시나리오를 따로 그린다(그림 5-14). lifeline은 Structure View 컴포넌트의 인스턴스다. 한 그림에 같은 컴포넌트의 인스턴스가 하나뿐이므로 인스턴스 이름은 생략하고 ":컴포넌트"로 적는다(그림 5-14의 두 노드 인스턴스는 노드 구획으로 구분한다). 노드 구획(box)은 Deployment View의 노드와 같다. MonitorEquipment의 부품은 "MonitorEquipment/부품"으로 적었다. 각 노드의 DB·저장소는 DAC 뒤에 있어 lifeline으로 그리지 않는다.
+3장에서 상세 명세한 UC 5개(Architectural driver)를 모두 그린다. UC-01은 QA-01·02·05, UC-02는 QA-02·06, UC-03은 QA-04, UC-05는 QA-03과 이어진다. UC-04는 UC-05가 포함(«include»)하므로 그림 5-12에서 Interaction Use(ref)로 부르고, 기본·대안·예외 흐름을 그림 5-13에 그린다. QA-02의 노드 장애 처리는 UC 흐름 안에서 보이지 않으므로 장애 시나리오를 따로 그린다(그림 5-14). lifeline은 Structure View 컴포넌트의 인스턴스다. 한 그림에 같은 컴포넌트의 인스턴스가 하나뿐이므로 인스턴스 이름은 생략하고 ":컴포넌트"로 적는다(그림 5-14의 두 노드 인스턴스는 노드 구획으로 구분한다). 노드 구획(box)은 Deployment View의 노드와 같다. MonitorEquipment의 부품은 "MonitorEquipment/부품"으로 적었다. 각 노드의 DB·저장소는 DAC 뒤에 있어 lifeline으로 그리지 않는다.
 
 ## UC-01 자전거 반납
 UC-01은 반납 확정(단계 1~9)과 파손 점검(단계 10~13)을 다른 노드에서 처리한다. 그래서 두 그림으로 나누었다. 그림 5-7은 잠금에 성공해 반납이 확정된 경우에만, 판정 작업을 적재한 바로 뒤에서 Interaction Use(ref)로 파손 점검(그림 5-8)을 가리킨다. 적재에 실패했거나 판정 중 작업자가 멈춘 작업을 다시 넣는 재투입(QA-05)은 그림 5-9에 따로 그렸다.
@@ -231,7 +231,8 @@ UC-05는 UC-04 요금 결제를 «include»한다. 그림 5-12는 이를 Interac
 QA-03 DA #1은 다음 위치에 나타난다.
 - **대상 가져가기**: claimTargets가 lease 30초로 100건씩 가져간다. 노드가 멈추면 lease가 지난 행을 다른 노드가 먼저 가져간다.
 - **write-ahead**: createPayment가 승인 요청보다 먼저 커밋된다.
-- **결과 조회만**: 결과를 모르는 결제는 같은 거래 고유번호로 queryTransaction만 한다.
+- **결과 조회만**: 결과를 모르는 결제는 같은 거래 고유번호로 queryTransaction만 한다. 응답이 없으면 다음 주기에 다시 조회하고, 24시간이 지나면 "수기 확인 대상"으로 바꾼다(E1).
+- **A3 환불 대기**: 예약을 만들지 못한 예약 수수료가 승인으로 확인되면, applyPaymentResult가 같은 트랜잭션에서 [취소 기록]을 "환불 대기"로 만든다. 환불은 다음 주기의 A4가 한다.
 
 ## QA-02 대여·반납 노드 장애 시 처리 인수
 반납 처리 중(잠금 명령을 보낸 직후) 대여·반납 노드 1이 멈춘 경우다. 4장 그림 4-8(QA-02 DA #1 Behavior)과 같은 흐름을 5장 컴포넌트 인스턴스와 Interface operation으로 그렸다.
