@@ -164,9 +164,9 @@ QA-01은 종단 간 P95 2.5초·최대 4초를 요구한다. 잠금 장치(1초)
 
 그림에서 DA #1과 달리 모든 처리가 한 노드의 공유작업자풀 (SharedWorkerPool)에 있고, 장치와는 rDevice Port 하나로(ILockControl·IDisplay·ICapture·IDeviceStatus 모두), DB와는 원본DAC (PrimaryDAC) 하나로(영상 저장소는 반납영상DAC) 이어지는 것을 확인할 수 있다. 반납 처리를 지키는 것은 작업스케줄러 (ScheduleWork)와 우선순위큐 (PriorityQueue)(P1 우선, P1 전용 core)와 원본DAC의 P1 예약 연결이다.
 
-**그림 4-5. QA-01 DA #2 Behavior View (피크에 판정 작업과 반납 통보가 겹칠 때)**
+**그림 4-5. QA-01 DA #2 Behavior View (피크에 판정·상태 조회와 반납 통보가 겹칠 때, UC-01 단계 1~7과 판정 요청)**
 ![QA-01 DA #2 Behavior View](../diagrams/puml/png/qa01_da2_behavior.png)
-범례: 세로선 = 그림 4-4 컴포넌트의 인스턴스(:타입. 원본 DB는 :원본DAC 뒤의 저장소라 따로 그리지 않음), 실선·채워진 화살촉 = 요청·메시지, 점선 화살표 = 응답, 열린 화살촉 = 비동기 전달(응답을 기다리지 않음), 노트 = 상태·조건 설명.<!-- 원본: `../diagrams/puml/qa01_da2_behavior.puml`, PNG: `../diagrams/puml/png/qa01_da2_behavior.png` -->
+범례: 세로선 = 그림 4-4 컴포넌트의 인스턴스(:타입. 원본 DB는 :원본DAC 뒤의 저장소라 따로 그리지 않음), 실선·채워진 화살촉 = 요청·메시지, 점선 화살표 = 응답, 열린 화살촉 = 비동기 전달(응답을 기다리지 않음), 세로 막대 = 처리 중, 노트 = 상태·조건 설명.<!-- 원본: `../diagrams/puml/qa01_da2_behavior.puml`, PNG: `../diagrams/puml/png/qa01_da2_behavior.png` -->
 
 **그림 4-6. QA-01 DA #2 Deployment View (UML Deployment)**
 ![QA-01 DA #2 Deployment View](../diagrams/draw_io/png/qa01_da2_deployment.png)
