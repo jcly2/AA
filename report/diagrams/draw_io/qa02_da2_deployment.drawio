@@ -166,6 +166,66 @@
         <mxCell id="SBY" parent="D_SB_EE" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=8;html=1;whiteSpace=wrap;fillColor=#F1F1F1;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;" value="거래 DB 대기본" vertex="1">
           <mxGeometry height="47.6" width="118" x="29" y="52" as="geometry" />
         </mxCell>
+        <mxCell id="e0_m0" value="*" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="195.8" y="377.1" width="20" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="e0_m1" value="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="334.7" y="350.1" width="20" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="e1_m0" value="*" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="183.4" y="511.9" width="20" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="e1_m1" value="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="425.9" y="384.0" width="20" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="e2_m0" value="*" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="186.6" y="121.6" width="20" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="e2_m1" value="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="343.9" y="166.3" width="20" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="e3_m0" value="*" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="190.4" y="253.0" width="20" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="e3_m1" value="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="340.1" y="271.0" width="20" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="e4_m0" value="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="759.3" y="196.3" width="20" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="e4_m1" value="2" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="907.3" y="192.3" width="20" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="e5_m0" value="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="785.2" y="316.1" width="20" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="e5_m1" value="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="855.0" y="584.8" width="20" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="e6_m0" value="2" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1250.3" y="418.7" width="20" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="e6_m1" value="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="958.0" y="594.5" width="20" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="e7_m0" value="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="957.8" y="618.6" width="20" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="e7_m1" value="2" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1401.2" y="602.4" width="20" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="e8_m0" value="3" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="677.1" y="596.3" width="20" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="e8_m1" value="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="894.4" y="654.5" width="20" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="e9_m0" value="3" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="677.3" y="643.3" width="20" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="e9_m1" value="2" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1456.0" y="674.6" width="20" height="18" as="geometry" />
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>

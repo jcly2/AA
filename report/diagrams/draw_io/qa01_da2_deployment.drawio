@@ -138,6 +138,36 @@
         <mxCell id="IMG" value="반납 영상" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=8;html=1;whiteSpace=wrap;fillColor=#F1F1F1;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="D_IMG_EE">
           <mxGeometry x="38" y="52" width="100" height="60" as="geometry" />
         </mxCell>
+        <mxCell id="d1_m0" value="*" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="302.4" y="136.7" width="20" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="d1_m1" value="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="657.6" y="206.3" width="20" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_m0" value="*" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="249.2" y="432.4" width="20" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_m1" value="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="650.8" y="251.6" width="20" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="d3_m0" value="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="813.1" y="251.1" width="20" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="d3_m1" value="13" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1094.9" y="287.9" width="24" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="d4_m0" value="13" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1542.9" y="150.8" width="24" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="d4_m1" value="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1855.1" y="154.6" width="20" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="d5_m0" value="13" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1544.9" y="501.6" width="24" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="d5_m1" value="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1883.1" y="452.2" width="20" height="18" as="geometry" />
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
