@@ -162,7 +162,7 @@ QA-01은 종단 간 P95 2.5초·최대 4초를 요구한다. 잠금 장치(1초)
 ![QA-01 DA #2 Structure View](../diagrams/draw_io/png/qa01_da2_structure.png)
 범례: 폴더 모양 묶음 = package("공용 노드 (13대)"는 13대 모두 같은 구성인 노드 1대, "대여소 장치"는 외부 장치, "데이터 접근"은 저장소 접근 컴포넌트를 묶은 것), 컴포넌트 아이콘 사각형 = Component(공유작업자풀 안의 컴포넌트는 작업자가 실행하는 처리), «external» = 외부 장치, 컴포넌트 경계의 작은 사각형 = Port, 원(ball)과 반원(socket)의 맞물림 = 인터페이스의 제공·요구(assembly), 반원 없는 원 = 시스템 밖 이용자 앱(생략)의 요청을 받는 제공 인터페이스.<!-- 원본: `../diagrams/draw_io/qa01_da2_structure.drawio`, PNG: `../diagrams/draw_io/png/qa01_da2_structure.png` -->
 
-그림에서 DA #1과 달리 모든 처리가 한 노드의 공유작업자풀 (SharedWorkerPool)에 있고, 장치와는 rDevice Port 하나로(ILockControl·IDisplay·ICapture·IDeviceStatus 모두), 저장소와는 원본DAC (PrimaryDAC) 하나로 이어지는 것을 확인할 수 있다. 반납 처리를 지키는 것은 작업스케줄러 (ScheduleWork)와 우선순위큐 (PriorityQueue)(P1 우선, P1 전용 core)와 원본DAC의 P1 예약 연결이다.
+그림에서 DA #1과 달리 모든 처리가 한 노드의 공유작업자풀 (SharedWorkerPool)에 있고, 장치와는 rDevice Port 하나로(ILockControl·IDisplay·ICapture·IDeviceStatus 모두), DB와는 원본DAC (PrimaryDAC) 하나로(영상 저장소는 반납영상DAC) 이어지는 것을 확인할 수 있다. 반납 처리를 지키는 것은 작업스케줄러 (ScheduleWork)와 우선순위큐 (PriorityQueue)(P1 우선, P1 전용 core)와 원본DAC의 P1 예약 연결이다.
 
 **그림 4-5. QA-01 DA #2 Behavior View (피크에 판정 작업과 반납 통보가 겹칠 때)**
 ![QA-01 DA #2 Behavior View](../diagrams/puml/png/qa01_da2_behavior.png)
