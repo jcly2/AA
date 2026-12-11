@@ -2,7 +2,7 @@
 
 공공자전거 대여 시스템 소프트웨어 아키텍처 명세(2026 AA 인증과제)를 리뷰할 때 쓰는 기준이다. 리뷰어(사람 또는 AI)는 리뷰를 시작하기 전에 이 문서를 먼저 읽는다.
 
-- 작성일: 2026-12-01 (2026-12-06 개정: 4장 Design Decision 체크리스트 3.6절, 전 장 공통 리뷰 판정 원칙 3.0.2절, Final 피드백 패턴 P22~P28 및 제출본 대조 근거 보완 / 2026-12-09 개정: QA-04·05 Design Decision 리뷰 기준을 3.0.2·3.6·3.6.1절에 추가 / 2026-12-10 개정: 5장 리뷰 기준(Module View 표기, 명명, Interface·Operation, Component List, Sequence·Deployment 일관성)을 8.2·8.3절에, 5장 결정을 7절에 추가 / 2026-12-11 개정: 장별 컴포넌트 이름 표기(3장 한글, 4장 "한글 (영문)", 5장 영문)를 3.6절·7절·8.3절에 추가)
+- 작성일: 2026-12-01 (2026-12-06 개정: 4장 Design Decision 체크리스트 3.6절, 전 장 공통 리뷰 판정 원칙 3.0.2절, Final 피드백 패턴 P22~P28 및 제출본 대조 근거 보완 / 2026-12-09 개정: QA-04·05 Design Decision 리뷰 기준을 3.0.2·3.6·3.6.1절에 추가 / 2026-12-10 개정: 5장 리뷰 기준(Module View 표기, 명명, Interface·Operation, Component List, Sequence·Deployment 일관성)을 8.2·8.3절에, 5장 결정을 7절에 추가 / 2026-12-11 개정: 장별 컴포넌트 이름 표기(3장 한글, 4장 "한글 (영문)", 5장 영문)를 3.6절·7절·8.3절에 추가 / 2026-12-11 개정: 5장 Behavior·Deployment 작성 방법 대조 기준(driver UC 전체 realization, 브로커·외부 message 인자, 노드 밖 lifeline, 인스턴스 역할 표기, 동시 연결 수, 실행 환경 QA 근거, Specification의 BL·외부 노드 QA 역할)을 8.2·8.3절에, 제출 docx 장 재구성 시 주의점을 6절에, Deployed BL 영문 결정을 7절에 추가)
 - 적용 범위: 1~3장(1차 평가)은 3~7절, 4~6장(2차 평가)은 3.0의 A14~A19, 3.0.1 중 해당 장에 적용되는 공통 항목, 3.0.2, 3.5~3.6, 4절(P22~P28), 5절(M6~M16), 8절
 - 양식의 장별 작성 규칙은 `guides/report-template-analysis.md`에 있다. 이 문서는 그 규칙을 **리뷰 관점의 점검 항목**으로 바꾸고, 평가 피드백 패턴, 멘토 코멘트, 이 과제에서 내린 결정을 더한 것이다.
 
@@ -400,6 +400,9 @@ QA-01 Design Decision을 기준 사례로 삼는다. 다른 QA 절도 아래 형
 | 4~6장 템플릿 안내문·다른 과제 예시 잔존 | 양식 파일에서 시작 | "Elevator", "주차장", `<작성` 검색 |
 | 목차 미갱신, 띄어쓰기 붙음 | 목차 필드 | "StakeholderList", "Decisionfor" 검색 |
 | 그림이 최신본이 아님 | 이미지 수동 삽입 | 내장 이미지 해상도·내용을 `report/diagrams/` 최신본과 비교 |
+| md로 장을 다시 만들면 사용자가 Word에서 조정한 표 열 너비·단락 간격이 사라짐 | 장 전체 재구성 | 재구성 전후 같은 순서의 표·단락을 비교해 `tblGrid`·`tcW`·`spacing`을 옛 docx에서 옮긴다(12-11: 4장 표 25개·단락 2곳) |
+| 목차 갱신용으로 Word가 다시 저장하면 다른 장의 공백이 사라짐 | Word 재저장 때 run 정리(12-11: 3장 노란 강조 앞 공백 1개) | 재저장 전후 1~3장 본문을 글자 단위로 비교한다. 목차 갱신은 사용자가 연 Word가 아닌 별도 인스턴스로 하고, 원본은 백업한다 |
+| 5장 Component List 표가 지나치게 길어짐 | 자동 열 너비로 책임 열이 좁아짐 | 열 너비를 고정하고(예: 1100·1650·2900·1550·2264 dxa) 좌측 정렬한다. PDF로 쪽 수를 확인 |
 
 **docx에 반드시 있어야 하는 근거 문장** (md에는 있으나 과거 제출본에서 빠졌던 것)
 
@@ -449,6 +452,7 @@ QA-01 Design Decision을 기준 사례로 삼는다. 다른 QA 절도 아래 형
 | 5장 범위 (12-10) | 5장은 명세 UC-01~05와 QA-01~05를 실현하는 컴포넌트만 그린다. 같은 노드가 맡는 UC-06~15의 컴포넌트(대여·반납 노드의 예약·결제수단·미결제 결제·관제·정비 조치, 후속 처리 노드의 재배치 추천)는 그리지 않는다. 조회 노드는 UC-06·10·11·13·14만 맡으므로 Structure View·Component List 없이 Deployment View에 아티팩트 없는 노드로만 둔다. 4장 노드 표의 "예약 처리"가 5장에 없는 것은 이 결정 때문이며 5장 첫머리 "범위" 문단에 밝혀 둔다. Comm. Path 표는 4장 노드 구성 전체의 경로를 유지하고, 범위 밖 기능만 쓰는 경로는 Structure View에 Port가 없다고 밝힌다 | 5장 첫머리, Deployment View 경로 규칙 |
 | 5장 Interface 명세 위치 (12-10) | 별도 Interface Specification 절(«interface» Class Diagram)을 두지 않는다. operation(이름·인자·반환)은 각 노드 Component List의 "Provided Interfaces 설명"에 `· operation(인자): 반환` 줄로 적는다. 근거: 템플릿 5.1(작성안내 p92–93)의 노드별 항목은 System Structure Model과 Component List뿐이다. 여러 노드에 같은 컴포넌트가 있으면 처음 나온 노드에만 operation을 적고 나머지는 "○○ 노드와 같음" | 5장 "인터페이스 명세" 문단 |
 | 5장 Structure 표기 (12-10) | Module View 표기(작성안내 p9·p14): Layer는 «layer» package, Layer 의존은 점선 화살표, 노드 밖 앱·장치·외부 시스템·DB는 상자 없이 경계 인터페이스(ILockDevice, ITransactionDB 등)로만 그린다. UML component type으로 그리고 인스턴스로 그리지 않는다. Strict는 제공 Port `p…`, 요구 Port `r…`(노드 밖 Port도 같은 규칙: FC는 `pTagNotice`, GW·DAC는 `rLockDevice`·`rTransactionDB`), 인터페이스마다 Port 1개, 노드 밖 통신 Port에 «HTTP»·«TCP»·«AMQP»·«HTTPS»·«SQL»과 상대 수 `[n]`, 노드 안 Port에 «call». 그림 제목은 노드 이름과 대수 `[n]`. 그림은 PlantUML 자동 배치 대신 `gen_ch5_structure.py`가 좌표를 계산해 draw.io로 그린다(12-10): 선은 수직·수평만, 노드 안 연결은 인터페이스마다 결합 기호 하나를 제공 컴포넌트 위에 두고 여러 요구 컴포넌트는 수평선에서 갈라지며 갈림에 검은 점, 같은 층 이웃은 눕힌 결합 기호. Strict는 작성안내 p14처럼 요구 Port의 socket에서 점선 use 화살표로 제공 ball을 가리키고, 층이 다르면 ball을 아래 층 경계에 둔다 | 5장 Structure View 첫머리, 그림 5-2 범례 |
+| 5장 Deployed BL Components 표기 (12-11) | Deployment Specification의 Deployed BL Components 칸도 영문만 쓴다. "영문 (한글)"을 검토했으나 5장 영문 규칙, 4장 "한글 (영문)"과의 순서가 어긋나고, 5장에서 처음 식별한 PayFee는 한글 이름이 없어 그대로 둔다. 4장과의 연결은 5장 첫머리 "4장 이름과의 대응" 표가 맡는다 | 5장 Deployment Specification |
 | 5장 컴포넌트 명명 (12-10, 영문 12-10, 한글 병기 12-11) | 3장은 기능·컴포넌트를 한글로 둔다. 4장은 컴포넌트를 "한글 (영문)"으로 적는다: 표는 행마다, 본문은 QA 절마다 처음 한 번 "반납처리 (ProcessReturn)", 이후는 한글만, 그림은 두 줄(한글, (영문)). 5장은 영문만 쓴다. 인터페이스·Port·operation은 4장·5장 모두 영문이다. 작성안내 p37 관행을 축약형으로 쓴다: FrontController → FC(이후 BL을 대표하는 이름 + FC, 예: ReturnFC·RentalFC·InspectionFC), Gateway → GW(장치 + GW, 여러 장치에 같은 목적이면 목적 + GW, 예: LockGW·StatusQueryGW·InspectionQueueGW), DAC는 데이터 + DAC(TransactionDAC 등), BL은 PascalCase 기능 동사구(ProcessReturn, InspectDamage. Handler·Service 등 접미어 없음). 인터페이스는 I + 동작 결과 명사구(IReturnRecord), operation은 lowerCamelCase 동사구(startReturn), 인자는 lowerCamelCase(dockId), 반환 타입은 PascalCase(WorkItem), Port는 p/r + 인터페이스 이름에서 I를 뺀 것(pReturnNotice, rLock). 노드 이름, 공유 데이터 이름, 2장 External Interface operation(Gateway와 장치 사이 message), 설명 문장은 한글로 둔다. 4장과 이름이 달라지는 것(ISP로 나눈 인터페이스, 층을 옮긴 GW, 5장에서 처음 식별한 FC·GW)만 5장 첫머리 "4장 이름과의 대응" 표에 둔다. 이용자 앱은 개발 범위 밖이라 UI 컴포넌트가 없고 FC만 있다. Timer Actor는 노드 스케줄러가 부르는 제공 인터페이스(ISettlementCycle, ICheckCycle)로 나타낸다 | 5장 "4장 이름과의 대응", 컴포넌트 식별 규칙 표 |
 
 결정을 새로 내리거나 바꾸면 이 표에 한 줄 추가한다. 표의 `review.md`, `discussion.md`는 `reviews/`에 있다.
@@ -523,6 +527,10 @@ QA-01 Design Decision을 기준 사례로 삼는다. 다른 QA 절도 아래 형
 - **Component List** [Final p92–93]: 열은 `Layer | Component | Component Responsibility | Provided Interfaces | Provided Interfaces 설명`이고, 제공 인터페이스가 여러 개면 앞 세 칸을 비운 줄로 잇는다. 설명 칸에 기능 설명과 operation(`· operation(인자): 반환`)이 있다(7절 결정). 그림의 컴포넌트·인터페이스와 표의 행이 빠짐없이 같다. 복합 컴포넌트 안의 부품 인터페이스도 "부품 ○○이 제공, 안에서만 씀"으로 적는다.
 - **Interface 명세**: 모든 제공 인터페이스에 operation·인자·반환 타입이 정의되어 있고(이 과제는 Component List 설명 칸), Sequence의 message가 그 operation과 이름·인자가 같다. Component·Port multiplicity가 성능·가용성 설계(4장 결정)와 맞다.
 - **Sequence**: lifeline은 컴포넌트 인스턴스(`인스턴스: 컴포넌트`)이고 노드 구획(box)이 Deployment의 노드와 같다. 복합 컴포넌트의 부품은 `컴포넌트/부품`으로, DB·저장소는 DAC 뒤에 있으므로 lifeline으로 그리지 않는다. message는 받는 쪽 인터페이스 operation이고 인자가 일치한다(Gateway와 장치 사이는 2장 External Interface의 operation). alt/opt/loop를 쓰고, «include»는 Interaction Use(ref)로 표현한다. UC와 동작이 일치한다. 템플릿은 Detailed UC 3개(QA와 관련이 클수록 좋음)이며 [Final p94], UC 흐름에 드러나지 않는 QA(노드 장애 인수 등)는 별도 Sequence로 그려도 된다.
+  - **driver UC 전체 realization** [작성 방법 5.2]: 3장에서 상세 명세한 UC(이 과제는 UC-01~05)가 모두 Sequence로 있다. «include»로 부르는 UC(UC-04)도 ref 대상 그림으로 전체 흐름을 그린다. 도입 문장이 "일부 UC만 그린다"처럼 읽히면 지적한다.
+  - **대안·예외 흐름**: 각 UC의 A·E 흐름이 alt·opt·loop 조각이나 노트로 모두 나오고, 그림 제목의 흐름 목록(예: "A1~A5, E1~E4")이 그림 내용과 같다. 여러 분기에 걸치는 예외(예: UC-05 E1은 A1·A5 모두)는 해당 분기마다 표시한다. 본문이 "그림 5-n에 있다"고 가리키는 동작이 그 그림에 실제로 있다.
+  - **노드 밖과 주고받는 message의 인자**: 장치·외부 시스템으로 가는 message는 3장 UC 시나리오의 외부 인터페이스 operation 문구와 인자를 그대로 쓴다(예: `알림 발송 요청(담당 관제 관리자, 장비 고장)`). 브로커 메시지(적재, 작업 전달, 보이지 않음 연장, 처리 완료)는 AMQP 메시지라 operation이 아니지만 실어 보내는 내용을 인자로 적는다(`판정 작업 전달(jobId, rentalId, bikeId, dockId)`). 본문이 말하는 메시지가 그림에 모두 있다. 노트로만 둔 동작은 message로 바꿀 수 있는지 본다.
+  - **노드 구획 밖 lifeline**: 장치·외부 시스템 외에 노드 밖에 둔 lifeline(Timer Actor, Interaction Use를 부르는 호출자)과 생략한 경유 노드(Load Balancer)는 범례에 그 이유와 실제 배치 노드를 적는다. 노드 안의 계산은 자기 호출(self message)로 둔다.
 - **Deployment**
   - EE는 «external» 노드, External Interface는 Comm. Path로 잇는다. 존재·방향·Protocol·Multiplicity가 모두 맞아야 한다.
   - 서버 → 스마트폰 방향 Comm. Path는 지적 대상이다.
@@ -532,6 +540,15 @@ QA-01 Design Decision을 기준 사례로 삼는다. 다른 QA 절도 아래 형
   - Comm. Path의 Protocol·방향은 Gateway port의 Protocol, Provided·Required 인터페이스와 일관되어야 한다.
   - 노드 이름과 역할(Primary, Hot/Warm/Cold Spare 등)을 쓰고, Spec의 BL 컴포넌트가 Structure와 같아야 한다.
   - 노드 안의 «artifact»는 그 노드 Structure View의 컴포넌트와 1:1로 같다(FC·GW·DAC 포함). 범위 밖이라 Structure View가 없는 노드는 아티팩트 없이 그 사실을 표시한다.
+  - **경로 방향과 브로커 전달** [작성 방법 5.3.1]: 방향은 먼저 보내는 쪽 → 받는 쪽이다. 브로커가 소비자가 맺은 구독 연결 위에서 작업을 보내면 브로커 → 소비자로 그리고, 적재(C11a)와 전달(C11b)을 다른 경로로 나눈다. 4장 그림과 Sequence의 방향이 같아야 한다. 브로커에 들어오는 경로만 있고 나가는 경로가 없으면 지적한다.
+  - **노드 인스턴스 역할 표기**: 여러 대인 노드는 이름 옆 `{…}`에 인스턴스 역할을 적고 범례에 뜻을 둔다. 이 과제의 표기는 다음과 같다. 모두 처리(N+k) = 필요한 N대에 예비 k대를 더해 모두 처리, Primary = 모든 쓰기를 받는 원본, warm spare = 평소 처리하지 않고 원본 로그를 받다가 승격(Passive Redundancy), Active·Standby = 처리 중 1대와 넘겨받을 대기 1대, 리더·복제 = 큐마다 적재·전달을 맡는 1대와 기록을 받아 두다 넘겨받는 2대. 실제 역할과 다른 표기(예: 리더·복제 구조인데 "3대 모두 처리")는 지적한다.
+  - **동시에 유지하는 연결 수**: 상대가 많은 경로(장치)는 상시 연결인지 요청마다 연결하는지와 동시 연결 수를 적는다. 요청마다 연결하면 동시 연결 수 = 초당 요청 수 × 응답 시간(2장 품질 수준)이다. 상시 연결은 노드당 개수와 1대 장애 때 남은 노드가 받는 개수를 적는다. DB는 연결 풀 상한을 적는다.
+  - **실행 환경의 QA 근거**: «execution environment»는 Protocol 일치에 더해 그 플랫폼을 고른 QA 근거를 적는다(예: Netty 비동기 I/O로 상시 연결을 적은 스레드로 유지 → QA-01, HAProxy TLS 종료·keepalived → QA-02).
+- **Deployment Specification** [작성 방법 5.3.2]
+  - Deployment Model의 노드마다 한 행이 있고, 행 이름이 그림의 노드 이름과 같다(예: "대여소 장치망").
+  - Description에 기능과 QA 측면의 역할이 있다. 외부 장치·외부 시스템 행도 QA 역할을 적는다(예: 장치 응답 시간은 QA-01·05 계산의 전제, 결제 대행 응답 지연은 QA-03 Stimulus, 앱 푸시는 QA-04·05 알림 경로).
+  - Multiplicity가 2 이상이면 인스턴스마다 역할을 적는다(원본·대기, 리더·복제, 등록 lease를 가진 1대 등). 그림의 `{…}` 표기와 같은 용어를 쓴다.
+  - Deployed BL Components는 Structure View의 business logic 층 컴포넌트만 적는다. 큐 정의·FC·GW·DAC는 적지 않고 "없음"으로 두며, 배포 아티팩트는 Description에 적는다. 이름은 영문만 쓴다(7절).
 
 ### 8.3 5장 일관성 점검 순서 (이 과제에서 쓰는 방법)
 
@@ -540,6 +557,8 @@ QA-01 Design Decision을 기준 사례로 삼는다. 다른 QA 절도 아래 형
 - [ ] **네 곳 대조**: Structure 그림(Simplified·Strict) ↔ Component List ↔ Sequence lifeline·message ↔ Deployment 아티팩트·Specification의 BL 목록이 같은 이름·같은 집합이다. 그림 원본(`gen_ch5_structure.py`, `gen_ch5_deployment.py`)과 PNG가 최신이다.
 - [ ] **"○○ 노드와 같음"**: 그렇게 적은 칸이 가리키는 노드에 실제로 그 컴포넌트·인터페이스와 설명이 있다. 앞 노드에서 컴포넌트를 지우면 뒤 노드 칸에 설명을 옮긴다.
 - [ ] **Comm. Path ↔ Port**: 경로의 Protocol·방향이 그 경로를 쓰는 GW·FC·DAC Port의 stereotype과 같다. Port가 없는 경로는 범위 밖 기능용이라고 밝혀져 있다.
+- [ ] **message ↔ operation 자동 대조**: Sequence PlantUML의 `A -> B : op(인자)`를 읽어, 받는 쪽 컴포넌트의 Component List operation 이름·인자 수와 대조하는 스크립트로 확인한다(12-11: 내부 message 113개 일치). 브로커·장치·외부 시스템 message는 3장 operation 문구와 따로 대조한다.
+- [ ] **Deployment 그림 선**: `gen_ch5_deployment.py`로 다시 만든 뒤, 선이 상자를 관통하거나 다른 선과 겹치는 곳이 없는지 drawio 좌표로 검사하고, 선 라벨이 다른 선을 가리지 않는지 PNG로 본다. 그림 5-15는 렌더 창이 작으면 잘리므로 3400×2400 창으로 렌더한다.
 - [ ] **그림 번호**: 절·그림을 지우거나 옮긴 뒤 번호와 참조, 조사를 3.0.1 방법으로 다시 확인한다.
 
 ---
