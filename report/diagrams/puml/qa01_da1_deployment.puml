@@ -13,6 +13,7 @@ node "대여소 장치망" as DEVNET <<external device>> {
   node "거치대카메라" as CM <<external device>>
 }
 node "이용자 단말\n(이용자 앱)" as APPD <<external device>>
+node "Load Balancer" as LB <<device>>
 
 node "대여·반납 노드 [1] {16 vCPU}" as N_TX <<device>> {
   node "애플리케이션 런타임" as N_TX_EE <<executionEnvironment>> {
@@ -90,15 +91,16 @@ A_MON_ED -[hidden]> A_MON_TD
 A_HC -[hidden]- A_MON_TD
 A_SQ -[hidden]- A_QR_RDA
 
-RDR -- N_TX : 태그 인식 통보\n초당 100건
+DEVNET -- LB : 태그 인식 통보\n초당 100건
 LK -- N_TX : 잠금 명령·결과
 KS -- N_TX : 표시 요청·결과\n(잠금·해제와 합계 초당 약 400건 왕복)
-APPD -- N_TX : 대여·예약 요청\n초당 약 130건
+APPD -- LB
+LB -- N_TX : 태그 인식 통보 초당 100건,\n대여·예약 요청 초당 약 130건
 CM -- N_AF : 촬영 요청·영상\n약 400Mbps
 DEVNET -- N_MON : 상태 조회 초당 약 2.5만 건\n약 200Mbps, 동시 응답 대기 약 1.25만 건
-APPD -- N_QR : 대여소 조회\n초당 3,000건
+LB -- N_QR : 대여소 조회\n초당 3,000건
 
-N_TX -- TDB : 커밋 초당 약 460건\n연결 풀 100(가정값)
+N_TX -- TDB : 커밋 초당 약 460건\n연결 합계 100(가정값)
 N_TX -- SDB : 예약 수수료 결제 기록
 N_TX .[norank].> N_MQ : 판정 요청(비동기)
 N_MQ .[norank].> N_AF : 판정 작업 전달
@@ -110,5 +112,5 @@ N_MON -- TDB : 대여소 단위 서비스 중지\n연결 상한 10(가정값)
 N_MON -- EDB : 바뀐 상태만
 N_QR -- RDB : 읽기 초당 3,000건
 TDB .[norank].> RDB : 비동기 로그 복제\n지연 1초 이내(가정값)
-note bottom of DEVNET : 장치망 수신 회선 1Gbps(가정값)\n영상 상한 500Mbps\n상태 조회 상한 300Mbps
+note bottom of DEVNET : 장치망 수신 회선 1Gbps(가정값)\n영상 상한 500Mbps\n상태 조회 상한 300Mbps\n(판정·상태 조회 노드의\n노드별 요청률 상한으로 지킴)
 @enduml
