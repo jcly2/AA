@@ -94,6 +94,7 @@ KS -[norank]- IKS
 RT_OUT -[norank]-( IKS
 ICM - CM
 DM_OUT -[norank]-( ICM
+DM_OUT -[norank]-( IKS
 ' All four device types provide the status query interface.
 RDR -[norank]- IDS
 LK -[norank]- IDS

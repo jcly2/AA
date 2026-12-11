@@ -126,7 +126,7 @@
         <mxCell id="d3_m1" value="13" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
           <mxGeometry x="1094.9" y="287.9" width="24" height="18" as="geometry" />
         </mxCell>
-        <mxCell id="d6" value="잠금·해제·표시 초당 약 400건 왕복&lt;br&gt;촬영·영상 약 400Mbps (합계 상한 500Mbps, 가정값)&lt;br&gt;상태 조회 초당 약 2.5만 건, 약 200Mbps (상한 300Mbps, 가정값)&lt;br&gt;노드당 상태 응답 대기 상한 1,500건(가정값)&lt;br&gt;대역 상한은 노드별 요청률 상한으로 지킴&lt;br&gt;응답은 요청을 보낸 노드로 바로 돌아옴" style="strokeColor=#181818;strokeWidth=1;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;endArrow=none;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.2;exitDx=0;exitDy=0;entryX=0;entryY=0.0728;entryDx=0;entryDy=0;" edge="1" parent="1" source="DEVNET" target="N">
+        <mxCell id="d6" value="잠금·해제·표시 초당 약 400건 왕복, 판정 뒤 대여 가능 표시 초당 최대 100건&lt;br&gt;촬영·영상 약 400Mbps (합계 상한 500Mbps, 가정값)&lt;br&gt;상태 조회 초당 약 2.5만 건, 약 200Mbps (상한 300Mbps, 가정값)&lt;br&gt;노드당 상태 응답 대기 상한 1,500건(가정값)&lt;br&gt;대역 상한은 노드별 요청률 상한으로 지킴&lt;br&gt;응답은 요청을 보낸 노드로 바로 돌아옴" style="strokeColor=#181818;strokeWidth=1;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;endArrow=none;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.2;exitDx=0;exitDy=0;entryX=0;entryY=0.0728;entryDx=0;entryDy=0;" edge="1" parent="1" source="DEVNET" target="N">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="d6_m0" value="*" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
@@ -144,7 +144,7 @@
         <mxCell id="C_TX" value="거래 DB" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=8;html=1;whiteSpace=wrap;fillColor=#F1F1F1;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="D_TX_EE">
           <mxGeometry x="33" y="42" width="160" height="32" as="geometry" />
         </mxCell>
-        <mxCell id="s_TX" value="반납·대여·예약 커밋 초당 약 460건&lt;br&gt;판정 결과 등 다른 쓰기 초당 약 100건&lt;br&gt;(연결 합계 100·30, 가정값)" style="strokeColor=#181818;strokeWidth=1;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;endArrow=none;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.0952;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="N" target="D_TX">
+        <mxCell id="s_TX" value="반납·대여·예약 커밋 초당 약 460건&lt;br&gt;판정 결과 등 다른 쓰기 초당 약 100건&lt;br&gt;(연결 상한 반납 70·대여·예약 80·다른 처리 30, 가정값)" style="strokeColor=#181818;strokeWidth=1;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;endArrow=none;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.0952;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="N" target="D_TX">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="s_TX_m0" value="13" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
