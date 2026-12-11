@@ -141,7 +141,7 @@ Y = LANE_TOP + 14 * LANE_STEP + 40
 DBMS = 'PostgreSQL 16 / Linux'
 store_node('RP', 'database server', '조회용 복제본 서버 [2] {비동기 복제, 2대 모두 읽기}', DBMS, '거래 DB 복제본', 0, Y, 400)
 store_node('TDB', 'database server', '거래 DB 서버 [3] {Primary 1, 동기 대기(warm spare) 2}', DBMS, '거래 DB', 480, Y, 400)
-store_node('MQ', 'message server', '후속 작업 큐 브로커 [3] {3대 모두 처리, 3대 중 2대 기록}', 'AMQP 메시지 브로커(3중 복제 큐) / Linux',
+store_node('MQ', 'message server', '후속 작업 큐 브로커 [3] {큐마다 리더 1 + 복제 2, 3대 중 2대 기록}', 'AMQP 메시지 브로커(3중 복제 큐) / Linux',
            None, 960, Y, 400, art='InspectionQueue (main·requeue)')
 store_node('SDB', 'database server', '정산 DB 서버 [3] {Primary 1, 동기 대기(warm spare) 2}', DBMS, '정산 DB', 1440, Y, 400)
 store_node('IMG', 'storage server', '영상 저장소 [1식] {3중 복제, 약 130TB}', 'S3 호환 객체 저장소 / Linux',
