@@ -72,7 +72,7 @@ def store_node(cid, stereo, name, ee, db, x, y, w, art=None):
 n_edge = [0]
 
 
-def edge(src, dst, label, dashed=False, exit_=None, entry=None, pts=None, lpos=None):
+def edge(src, dst, label, dashed=False, exit_=None, entry=None, pts=None, lpos=None, loff=None):
     n_edge[0] += 1
     st = EDGE + ('dashed=1;' if dashed else '')
     if exit_:
@@ -80,10 +80,11 @@ def edge(src, dst, label, dashed=False, exit_=None, entry=None, pts=None, lpos=N
     if entry:
         st += 'entryX=%s;entryY=%s;entryDx=0;entryDy=0;' % entry
     cells.append('<mxCell id="c%d" value="%s" style="%s" edge="1" parent="1" source="%s" target="%s">'
-                 '<mxGeometry %srelative="1" as="geometry">%s</mxGeometry></mxCell>'
+                 '<mxGeometry %srelative="1" as="geometry">%s%s</mxGeometry></mxCell>'
                  % (n_edge[0], esc(label), esc(st), src, dst, ('x="%s" ' % lpos) if lpos is not None else '',
                     '<Array as="points">%s</Array>' % ''.join('<mxPoint x="%d" y="%d"/>' % q for q in pts)
-                    if pts else ''))
+                    if pts else '',
+                    '<mxPoint x="%d" y="%d" as="offset"/>' % loff if loff else ''))
 
 
 LANE_STEP = 24  # lane 사이 간격
@@ -96,11 +97,11 @@ def lane_edges(specs, top, step=LANE_STEP):
     for src, dst, label, ex, en, *lp in specs:
         sx = GEO[src][0] + float(ex) * GEO[src][2]
         tx = GEO[dst][0] + float(en) * GEO[dst][2]
-        rows.append((abs(sx - tx), sx, tx, src, dst, label, ex, en, lp[0] if lp else None))
+        rows.append((abs(sx - tx), sx, tx, src, dst, label, ex, en, lp[0] if lp else None, lp[1] if len(lp) > 1 else None))
     rows.sort(key=lambda r: r[0])
-    for k, (_, sx, tx, src, dst, label, ex, en, lpos) in enumerate(rows):
+    for k, (_, sx, tx, src, dst, label, ex, en, lpos, loff) in enumerate(rows):
         y = top + k * step
-        edge(src, dst, label, exit_=(ex, '1'), entry=(en, '0'), pts=[(sx, y), (tx, y)], lpos=lpos)
+        edge(src, dst, label, exit_=(ex, '1'), entry=(en, '0'), pts=[(sx, y), (tx, y)], lpos=lpos, loff=loff)
 
 
 # ---- 외부 장치·시스템
@@ -114,22 +115,22 @@ node('PG', 'external system', '결제 대행 시스템 [1]', 2560, 0, 320, 80, f
 node('PUSH', 'external system', '앱 푸시 서버 [1]', 2560, 160, 320, 80, filled=True)
 
 # ---- Load Balancer
-node('LB', 'load balancer', 'Load Balancer [2] {Active-Standby, 가상 IP}', 160, 160, 560, 140)
+node('LB', 'load balancer', 'Load Balancer [2] {Active 1, Standby(warm spare) 1, 가상 IP}', 160, 160, 560, 140)
 node('LB_ee', 'executionEnvironment', 'HAProxy(L4/L7) · keepalived(VRRP) / Linux', 20, 60, 520, 60, parent='LB')
 
 # ---- 애플리케이션 노드
-app_node('QR', '조회 노드 [3] {16 vCPU, 2대 + 예비 1대}', 'JRE 17 · Tomcat 10(«HTTP») / Linux (조회 기능은 UC-01~05 범위 밖)',
+app_node('QR', '조회 노드 [3] {16 vCPU, 3대 모두 처리(N+1)}', 'JRE 17 · Tomcat 10(«HTTP») / Linux (조회 기능은 UC-01~05 범위 밖)',
          [],  # 조회 기능(UC-06·10·11·13·14)은 UC-01~05 범위 밖이라 아티팩트를 그리지 않는다
          0, 400, 520)
-app_node('TX', '대여·반납 노드 [3] {16 vCPU, 1대 + 예비 2대, 모두 처리}', 'JRE 17 · Tomcat 10(«HTTP») · Netty(«TCP») / Linux',
+app_node('TX', '대여·반납 노드 [3] {16 vCPU, 3대 모두 처리(N+2)}', 'JRE 17 · Tomcat 10(«HTTP») · Netty(«TCP») / Linux',
          ['RentalFC', 'ReturnFC', 'ProcessRental', 'ProcessReturn', 'RecoverInterrupted', 'LockGW', 'KioskGW', 'InspectionQueueGW',
           'PushGW', 'TransactionDAC', 'EquipmentStatusDAC'],
          600, 400, 560)
-app_node('AF', '후속 처리 노드 [6] {16 vCPU, 5대 + 예비 1대, 모두 처리}', 'JRE 17 / Linux',
+app_node('AF', '후속 처리 노드 [6] {16 vCPU, 6대 모두 처리(N+1)}', 'JRE 17 / Linux',
          ['InspectionFC', 'InspectDamage', 'RecheckInspection', 'SettleFees', 'PayFee', 'CameraGW', 'KioskGW',
           'InspectionQueueGW', 'PaymentGW', 'PushGW', 'TransactionDAC', 'SettlementDAC', 'ReturnImageDAC', 'TransactionReplicaDAC'],
          1240, 400, 560)
-app_node('MON', '장비 감시 노드 [3] {16 vCPU, 2대 + 예비 1대, 구간 lease}', 'JRE 17 / Linux',
+app_node('MON', '장비 감시 노드 [3] {16 vCPU, 3대 모두 처리(N+1), 구간 lease}', 'JRE 17 / Linux',
          ['MonitorEquipment', 'StatusQueryGW', 'PushGW', 'EquipmentStatusDAC', 'TransactionDAC'],
          1880, 400, 560)
 
@@ -138,16 +139,16 @@ APP_BOTTOM = max(GEO[k][1] + GEO[k][3] for k in ('QR', 'TX', 'AF', 'MON'))
 LANE_TOP = APP_BOTTOM + 40  # 애플리케이션 노드 바로 아래부터 lane 15개
 Y = LANE_TOP + 14 * LANE_STEP + 40
 DBMS = 'PostgreSQL 16 / Linux'
-store_node('RP', 'database server', '조회용 복제본 서버 [2] {비동기 복제}', DBMS, '거래 DB 복제본', 0, Y, 400)
-store_node('TDB', 'database server', '거래 DB 서버 [3] {원본 1, 동기 대기 2}', DBMS, '거래 DB', 480, Y, 400)
-store_node('MQ', 'message server', '후속 작업 큐 브로커 [3] {3대 중 2대 기록}', 'AMQP 메시지 브로커(3중 복제 큐) / Linux',
+store_node('RP', 'database server', '조회용 복제본 서버 [2] {비동기 복제, 2대 모두 읽기}', DBMS, '거래 DB 복제본', 0, Y, 400)
+store_node('TDB', 'database server', '거래 DB 서버 [3] {Primary 1, 동기 대기(warm spare) 2}', DBMS, '거래 DB', 480, Y, 400)
+store_node('MQ', 'message server', '후속 작업 큐 브로커 [3] {3대 모두 처리, 3대 중 2대 기록}', 'AMQP 메시지 브로커(3중 복제 큐) / Linux',
            None, 960, Y, 400, art='InspectionQueue (main·requeue)')
-store_node('SDB', 'database server', '정산 DB 서버 [3] {원본 1, 동기 대기 2}', DBMS, '정산 DB', 1440, Y, 400)
+store_node('SDB', 'database server', '정산 DB 서버 [3] {Primary 1, 동기 대기(warm spare) 2}', DBMS, '정산 DB', 1440, Y, 400)
 store_node('IMG', 'storage server', '영상 저장소 [1식] {3중 복제, 약 130TB}', 'S3 호환 객체 저장소 / Linux',
            '반납 영상 (30일)', 1920, Y, 400)
-store_node('EDB', 'database server', '장비 상태 DB 서버 [2] {원본 1, 비동기 대기 1}', DBMS, '장비 상태 DB', 2400, Y, 480)
+store_node('EDB', 'database server', '장비 상태 DB 서버 [2] {Primary 1, 비동기 대기(warm spare) 1}', DBMS, '장비 상태 DB', 2400, Y, 480)
 # DB 감시 노드: 상용 DB 고가용성 관리 소프트웨어만 두므로 아티팩트가 없다(Structure View 대상 아님)
-node('DW', 'application server', 'DB 감시 노드 [3] {다수결}', 960, Y + 320, 400, 160)
+node('DW', 'application server', 'DB 감시 노드 [3] {3대 모두 감시, 다수결}', 960, Y + 320, 400, 160)
 node('DW_ee', 'executionEnvironment', 'DB 고가용성 관리 소프트웨어 (다수결 감시·자동 승격) / Linux',
      20, 60, 360, 80, parent='DW')
 
@@ -183,8 +184,8 @@ up_edge(5, 'TX', 1140, 'PUSH', 2620, 0, 'C10 «HTTPS» 3 → 1', ('0.1875', '1')
 up_edge(6, 'AF', 1760, 'PUSH', 2720, 0, 'C10 «HTTPS» 6 → 1', ('0.5', '1'))
 up_edge(7, 'MON', 2400, 'PUSH', 2820, 0, 'C10 «HTTPS» 3 → 1', ('0.8125', '1'))
 lane_edges([
-    ('TX', 'MQ', 'C11 «AMQP» 3 → 3', '0.8', '0.2'),
-    ('AF', 'MQ', 'C11 «AMQP» 6 → 3', '0.1', '0.8', -0.7),   # 라벨을 노드 쪽 세로선으로 옮겨 C13과 겹치지 않게
+    ('TX', 'MQ', 'C11a «AMQP» 3 → 3', '0.8', '0.2'),
+    ('AF', 'MQ', 'C11a «AMQP» 6 → 3', '0.1', '0.8', -0.7, (-72, 0)),   # 라벨을 노드 쪽 세로선 왼쪽으로(C13·C11b와 겹치지 않게)
     ('TX', 'TDB', 'C12 «SQL» 3 → 1', '0.2', '0.5'),
     ('AF', 'TDB', 'C12 «SQL» 6 → 1', '0.3', '0.8'),
     ('MON', 'TDB', 'C12 «SQL» 3 → 1', '0.1', '0.75'),
@@ -199,6 +200,10 @@ lane_edges([
     ('AF', 'RP', 'C15 «SQL» 6 → 2', '0.2', '0.8'),
     ('AF', 'IMG', 'C16 «HTTPS» 6 → 1', '0.7', '0.5'),
 ], top=LANE_TOP)
+# C11b: 브로커가 후속 처리 노드의 구독 연결로 작업을 보낸다(4장 그림 4-21, 그림 5-8과 같은 방향). 브로커 위에서 곧게 올라간다
+C11B_X = 1324
+edge('MQ', 'AF', 'C11b «AMQP» 3 → 6', exit_=('%.4f' % ((C11B_X - GEO['MQ'][0]) / GEO['MQ'][2]), '0'),
+     entry=('%.4f' % ((C11B_X - GEO['AF'][0]) / GEO['AF'][2]), '1'), lpos=-0.9, loff=(66, 0))
 # C17: 두 DB 서버 사이가 좁아 라벨이 선을 가리므로 아래로 돌려 라벨을 선 위에 둔다
 edge('TDB', 'RP', 'C17 «DB 복제» 1 → 2', dashed=True, exit_=('0.1', '1'), entry=('0.9', '1'),
      pts=[(520, Y + 250), (360, Y + 250)])
