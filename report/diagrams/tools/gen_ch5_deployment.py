@@ -157,14 +157,31 @@ edge('AAPP', 'LB', 'C2 «HTTPS» * → 1', exit_=('0.5', '1'), entry=('0.7', '0'
 edge('DEV0', 'LB', 'C3 «TCP» * → 1', exit_=('0.5', '0'), entry=('1', '0.4'))
 edge('LB', 'QR', 'C4 «HTTP» 1 → 3', exit_=('0.2', '1'), entry=('0.5', '0'))
 edge('LB', 'TX', 'C5 «HTTP»·«TCP» 1 → 3', exit_=('0.8', '1'), entry=('0.5', '0'))
-edge('TX', 'DEV', 'C6 «TCP» 3 → *', exit_=('0.8', '0'), entry=('0.25', '1'))
-edge('AF', 'DEV', 'C7 «TCP» 6 → *', exit_=('0.5', '0'), entry=('0.5', '1'))
-edge('MON', 'DEV', 'C8 «TCP» 3 → *', exit_=('0.5', '0'), entry=('0.8', '1'))
-edge('TX', 'PG', 'C9 «HTTPS» 3 → 1', exit_=('0.96', '0'), entry=('0.2', '1'), pts=[(1137, 340), (2624, 340)])
-edge('AF', 'PG', 'C9 «HTTPS» 6 → 1', exit_=('0.9', '0'), entry=('0.4', '1'), pts=[(1744, 340), (2688, 340)])
-edge('TX', 'PUSH', 'C10 «HTTPS» 3 → 1', exit_=('0.99', '0'), entry=('0.3', '1'), pts=[(1154, 360), (2656, 360)])
-edge('AF', 'PUSH', 'C10 «HTTPS» 6 → 1', exit_=('0.95', '0'), entry=('0.55', '1'), pts=[(1772, 360), (2736, 360)])
-edge('MON', 'PUSH', 'C10 «HTTPS» 3 → 1', exit_=('0.9', '0'), entry=('0.8', '1'), pts=[(2384, 360), (2816, 360)])
+# 위쪽(장치·외부 시스템)으로 가는 선: 선마다 자기 높이(lane)를 주고, 교차가 가장 적은 순서로 둔다(10곳, 모두 직각).
+# 장치는 표의 대상 장치로 직접 잇는다(C6 → 잠금 장치·키오스크, C7 → 거치대 카메라·키오스크). C8은 4종 모두라 장치망으로.
+# 결제 대행 시스템은 앱 푸시 서버 위에 있으므로 C9는 장치망과 앱 푸시 사이 통로로 올라가 왼쪽으로 들어간다.
+UP_TOP, UP_STEP = 232, 20
+
+
+def up_edge(k, src, sx, dst, tx, ty, label, entry):
+    """src 위쪽 sx에서 나가 lane k 높이로 가로지른 뒤 (tx, ty)에서 dst로 들어간다."""
+    y = UP_TOP + k * UP_STEP
+    x0 = GEO[src][0]
+    pts = [(sx, y), (tx, y)] + ([(tx, ty)] if entry[0] == '0' else [])
+    edge(src, dst, label, exit_=('%.4f' % ((sx - x0) / GEO[src][2]), '0'), entry=entry, pts=pts)
+
+
+DEVX = [GEO['DEV'][0] + 40 + k * 270 for k in range(4)]   # 장치 상자 왼쪽 x (폭 240)
+up_edge(0, 'TX', 1000, 'DEV1', DEVX[1] + 120, 0, 'C6 «TCP» 3 → *', ('0.5', '1'))
+up_edge(0, 'TX', 1000, 'DEV3', DEVX[3] + 80, 0, '', ('0.3333', '1'))            # 같은 C6의 갈래
+up_edge(1, 'AF', 1500, 'DEV2', DEVX[2] + 120, 0, 'C7 «TCP» 6 → *', ('0.5', '1'))
+up_edge(1, 'AF', 1500, 'DEV3', DEVX[3] + 160, 0, '', ('0.6667', '1'))           # 같은 C7의 갈래
+up_edge(2, 'MON', 2100, 'DEV', 2195, 0, 'C8 «TCP» 3 → *', ('%.4f' % ((2195 - GEO['DEV'][0]) / GEO['DEV'][2]), '1'))
+up_edge(3, 'TX', 1100, 'PG', 2500, 25, 'C9 «HTTPS» 3 → 1', ('0', '0.3125'))
+up_edge(4, 'AF', 1700, 'PG', 2530, 55, 'C9 «HTTPS» 6 → 1', ('0', '0.6875'))
+up_edge(5, 'TX', 1140, 'PUSH', 2620, 0, 'C10 «HTTPS» 3 → 1', ('0.1875', '1'))
+up_edge(6, 'AF', 1760, 'PUSH', 2720, 0, 'C10 «HTTPS» 6 → 1', ('0.5', '1'))
+up_edge(7, 'MON', 2400, 'PUSH', 2820, 0, 'C10 «HTTPS» 3 → 1', ('0.8125', '1'))
 lane_edges([
     ('TX', 'MQ', 'C11 «AMQP» 3 → 3', '0.8', '0.2'),
     ('AF', 'MQ', 'C11 «AMQP» 6 → 3', '0.1', '0.8', -0.7),   # 라벨을 노드 쪽 세로선으로 옮겨 C13과 겹치지 않게
@@ -182,7 +199,9 @@ lane_edges([
     ('AF', 'RP', 'C15 «SQL» 6 → 2', '0.2', '0.8'),
     ('AF', 'IMG', 'C16 «HTTPS» 6 → 1', '0.7', '0.5'),
 ], top=LANE_TOP)
-edge('TDB', 'RP', 'C17 비동기 복제', dashed=True, exit_=('0', '0.6'), entry=('1', '0.6'))
+# C17: 두 DB 서버 사이가 좁아 라벨이 선을 가리므로 아래로 돌려 라벨을 선 위에 둔다
+edge('TDB', 'RP', 'C17 «DB 복제» 1 → 2', dashed=True, exit_=('0.1', '1'), entry=('0.9', '1'),
+     pts=[(520, Y + 250), (360, Y + 250)])
 edge('DW', 'TDB', 'C18 «TCP» 3 → 3', dashed=True, exit_=('0', '0.5'), entry=('0.5', '1'))
 edge('DW', 'SDB', 'C18 «TCP» 3 → 3', dashed=True, exit_=('1', '0.5'), entry=('0.5', '1'))
 

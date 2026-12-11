@@ -250,7 +250,7 @@ QA-02 DA #1은 다음 위치에 나타난다.
 
 **그림 5-15. Deployment Model**
 ![Deployment Model](../diagrams/draw_io/png/ch5_deployment.png)
-범례: 입체 상자 = Node(«application server» = 애플리케이션 서버, «database server» = DB 서버, «load balancer» = Load Balancer, «message server» = 메시지 브로커 서버, «storage server» = 영상 저장소, «external device» = 시스템 밖 장치·이용자 단말, «external system» = 외부 시스템, «executionEnvironment» = 노드 안의 실행 환경(SW 플랫폼 / OS), [n] = 노드·장치 수, {…} = 사양·역할), «artifact» = 배포 단위(컴포넌트 1개 = 아티팩트 1개. 같은 이름은 같은 컴포넌트의 복사본. 후속 작업 큐 브로커의 InspectionQueue는 브로커에 배포하는 큐 정의), 원통 = DB·큐·저장소, 실선 화살표 = 통신 경로(화살표 = Client → Server 방향, 라벨 = 경로 번호·Protocol·Multiplicity(Client 쪽 수 → Server 쪽 수)), 점선 화살표 = 복제·감시. 경로 내용은 아래 표에 있다.<!-- 원본: `../diagrams/tools/gen_ch5_deployment.py`(실행하면 `../diagrams/draw_io/ch5_deployment.drawio` 생성), PNG: `../diagrams/draw_io/png/ch5_deployment.png` -->
+범례: 입체 상자 = Node(«application server» = 애플리케이션 서버, «database server» = DB 서버, «load balancer» = Load Balancer, «message server» = 메시지 브로커 서버, «storage server» = 영상 저장소, «external device» = 시스템 밖 장치·이용자 단말, «external system» = 외부 시스템, «executionEnvironment» = 노드 안의 실행 환경(SW 플랫폼 / OS), [n] = 노드·장치 수, {…} = 사양·역할), «artifact» = 배포 단위(컴포넌트 1개 = 아티팩트 1개. 같은 이름은 같은 컴포넌트의 복사본. 후속 작업 큐 브로커의 InspectionQueue는 브로커에 배포하는 큐 정의), 원통 = DB·큐·저장소, 실선 화살표 = 통신 경로(화살표 = Client → Server 방향, 라벨 = 경로 번호·Protocol·Multiplicity(Client 쪽 수 → Server 쪽 수). 한 경로가 갈라지면 대상 장치마다 그린 것(C6, C7)), 점선 화살표 = 복제·감시. 경로 내용은 아래 표에 있다.<!-- 원본: `../diagrams/tools/gen_ch5_deployment.py`(실행하면 `../diagrams/draw_io/ch5_deployment.drawio` 생성), PNG: `../diagrams/draw_io/png/ch5_deployment.png` -->
 
 | 경로 | Client → Server | Protocol | Multiplicity | 내용 (피크 양) | 2장 External Interface |
 | --- | --- | --- | --- | --- | --- |
