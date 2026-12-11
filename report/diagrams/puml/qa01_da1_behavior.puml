@@ -45,7 +45,11 @@ note over RD, KS
 잠금 장치 1초·키오스크 0.5초 응답을 더한 종단 시간 P95 약 1.7초 이내, 최대 약 2.65초 이내
 (목표 P95 2.5초, 최대 4초)
 end note
+note over RT, KS
+단계 8~9 앱 푸시 알림도 확정 커밋 뒤에 보내 반납 응답 시간에 들지 않는다
+(앱 푸시 서버 연결은 QA-03에서 다룸)
+end note
 RT ->> MQ : 판정 요청(대여 ID, 자전거 ID, 거치대 ID)
 deactivate RT
-MQ ->> DM : 판정 작업 전달
+MQ ->> DM : 판정 작업 전달(대여 ID, 자전거 ID, 거치대 ID)
 @enduml
