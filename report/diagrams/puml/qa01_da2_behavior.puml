@@ -16,6 +16,7 @@ hide footbox
 participant ":인식리더기" as RD
 participant ":메시지수신\n(ReceiveMessage)" as IN
 participant ":작업스케줄러\n(ScheduleWork)" as SC
+participant ":우선순위큐\n(PriorityQueue)" as Q
 participant ":공유작업자풀\n(SharedWorkerPool)\n(반납 처리 실행)" as WP
 participant ":원본DAC\n(PrimaryDAC)" as OD
 participant ":잠금장치" as LK
@@ -25,8 +26,11 @@ note over SC, WP
 end note
 RD -> IN : 태그 인식 통보
 IN -> SC : 작업 등록
-SC -> SC : P1 큐에 넣음(가장 높은 우선순위)
-SC -> WP : P1 전용 core의 작업자에 배정
+SC -> Q : P1 큐에 넣음(가장 높은 우선순위)
+WP -> SC : 다음 작업 요청(P1 전용 core 작업자)
+SC -> Q : 가장 높은 우선순위 작업 꺼냄
+Q --> SC : P1 작업(반납 처리)
+SC --> WP : P1 작업(반납 처리)
 WP -> OD : 반납 처리 상태 조건부 갱신(P1 예약 연결)
 WP -> LK : 잠금 명령(거치대 ID)
 LK --> WP : 잠금 결과(성공)
@@ -40,5 +44,6 @@ note over RD, KS
 서버 처리 시간 P95 약 0.3초, 최대 약 2.0초
 (지역 단절로 장비 상태 쓰기가 몰리면 2.5초 초과 가능)
 end note
-WP -> SC : 판정 요청을 P4 큐에 넣음
+WP -> SC : 작업 등록(판정 요청)
+SC -> Q : P4 큐에 넣음
 @enduml
