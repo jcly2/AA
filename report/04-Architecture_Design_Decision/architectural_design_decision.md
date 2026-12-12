@@ -782,7 +782,7 @@ QA-04는 두 DA의 장비상태조회 (MonitorEquipment) 내부 구성(재조회
 
 **그림 4-17. QA-04 DA #1 Behavior View (지역 통신 단절, 장치 1대 기준)**
 ![QA-04 DA #1 Behavior View](../diagrams/puml/png/qa04_da1_behavior.png)
-범례: 세로선 = 그림 4-15·4-16의 요소 인스턴스(:타입, 괄호 안은 배치된 노드. :장비점검Timer는 UC-03의 Timer Actor. 장비 상태 DB와 거래 DB는 각 DAC 뒤의 저장소라 따로 그리지 않음), 실선·채워진 화살촉 = 요청·메시지, 자기 화살표 = 내부 처리, loop 상자 = 반복, 노트 = 상태·조건 설명. 후속 처리 상태("요청 전"→"요청함") 갱신은 본문의 공통 규칙을 따르며 그림에서는 생략함.<!-- 원본: `../diagrams/puml/qa04_da1_behavior.puml`, PNG: `../diagrams/puml/png/qa04_da1_behavior.png` -->
+범례: 세로선 = 그림 4-15·4-16의 요소 인스턴스(:타입, 괄호 안은 배치된 노드. :장비점검Timer는 UC-03의 Timer Actor. 장비 상태 DB와 거래 DB는 각 DAC 뒤의 저장소라 따로 그리지 않음), 실선·채워진 화살촉 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, loop 상자 = 반복, alt 상자 = 조건 분기(가로 점선으로 나뉜 갈래 중 하나만 실행), opt 상자 = 조건이 맞을 때만 실행, 노트 = 상태·조건·시간 설명. 후속 처리 상태("요청 전"→"요청함") 갱신은 본문의 공통 규칙을 따르며 그림에서는 생략함.<!-- 원본: `../diagrams/puml/qa04_da1_behavior.puml`, PNG: `../diagrams/puml/png/qa04_da1_behavior.png` -->
 
 ## Design Approach #2 Description: 적응형 조회 주기
 **핵심 기법**: 평소에는 모든 장치를 200초마다 조회한다. 조회에 한 번 응답하지 않은 장치는 "의심" 상태로 두고 재조회 큐에 넣어 30초 간격으로 두 번 더 조회한다(Manage Sampling Rate). 세 번 모두 응답이 없으면 통신 단절로 판정한다. 통신 단절·고장 상태의 장치는 재조회 큐에서 60초 간격으로 계속 조회하고(복구 감시), 정상을 응답하면 30초 간격으로 두 번 더 조회해 연속 3회 정상(UC-03 A3)을 빨리 확인한다.
@@ -822,7 +822,7 @@ IStatusQuery·IQueryResult는 그림 4-15의 표와 같다.
 
 **그림 4-20. QA-04 DA #2 Behavior View (지역 통신 단절, 장치 1대 기준)**
 ![QA-04 DA #2 Behavior View](../diagrams/puml/png/qa04_da2_behavior.png)
-범례: 세로선 = 그림 4-18·4-19의 요소 인스턴스(그 밖에는 그림 4-17과 같음), 실선·채워진 화살촉 = 요청·메시지, 자기 화살표 = 내부 처리, loop 상자 = 반복, 노트 = 상태·조건 설명. 후속 처리 상태("요청 전"→"요청함") 갱신은 본문의 공통 규칙을 따르며 그림에서는 생략함.<!-- 원본: `../diagrams/puml/qa04_da2_behavior.puml`, PNG: `../diagrams/puml/png/qa04_da2_behavior.png` -->
+범례: 세로선 = 그림 4-18·4-19의 요소 인스턴스(그 밖에는 그림 4-17과 같음), 실선·채워진 화살촉 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, loop 상자 = 반복, alt 상자 = 조건 분기(가로 점선으로 나뉜 갈래 중 하나만 실행), opt 상자 = 조건이 맞을 때만 실행, 노트 = 상태·조건·시간 설명. 후속 처리 상태("요청 전"→"요청함") 갱신은 본문의 공통 규칙을 따르며 그림에서는 생략함.<!-- 원본: `../diagrams/puml/qa04_da2_behavior.puml`, PNG: `../diagrams/puml/png/qa04_da2_behavior.png` -->
 
 ## Decision (1페이지 이내)
 **QA-04 대규모 장치 고장 탐지**: DA #1 고정 주기 전수 조회 vs DA #2 적응형 조회 주기
