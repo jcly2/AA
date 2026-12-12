@@ -788,8 +788,8 @@ QA-04는 두 DA의 장비상태조회 (MonitorEquipment) 내부 구성(재조회
 **핵심 기법**: 평소에는 모든 장치를 200초마다 조회한다. 조회에 한 번 응답하지 않은 장치는 "의심" 상태로 두고 재조회 큐에 넣어 30초 간격으로 두 번 더 조회한다(Manage Sampling Rate). 세 번 모두 응답이 없으면 통신 단절로 판정한다. 통신 단절·고장 상태의 장치는 재조회 큐에서 60초 간격으로 계속 조회하고(복구 감시), 정상을 응답하면 30초 간격으로 두 번 더 조회해 연속 3회 정상(UC-03 A3)을 빨리 확인한다.
 
 **그림 4-18. QA-04 DA #2 Structure View (UML Component Type, 장비상태조회의 내부 구성)**
-![QA-04 DA #2 Structure View](../diagrams/puml/png/qa04_da2_structure.png)
-범례: 그림 4-15와 같다. DA #2에서는 재조회가 더해져, 판정이 요구하는 IRecheck를 제공하고 상태조회GW (StatusQueryGW)의 IStatusQuery를 요구한다.<!-- 원본: `../diagrams/puml/qa04_da2_structure.puml`, PNG: `../diagrams/puml/png/qa04_da2_structure.png` -->
+![QA-04 DA #2 Structure View](../diagrams/draw_io/png/qa04_da2_structure.png)
+범례: 그림 4-15와 같다(노드 수는 확대 규모 기준으로, 4대 + 예비 1대(N+1)이며 5대 모두 평소에도 조회에 참여한다). DA #2에서는 재조회가 더해져, 판정이 요구하는 IRecheck를 제공하고 상태조회GW (StatusQueryGW)의 IStatusQuery를 요구한다.<!-- 원본: `../diagrams/draw_io/qa04_da2_structure.drawio`(요소·연결 원본 `../diagrams/puml/qa04_da2_structure.puml`, 배치는 손으로 정리), PNG: `../diagrams/draw_io/png/qa04_da2_structure.png` -->
 
 | 인터페이스 | 제공 | 요구 | 내용 |
 | --- | --- | --- | --- |
