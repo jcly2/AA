@@ -108,14 +108,14 @@ def lane_edges(specs, top, step=LANE_STEP):
 node('UAPP', 'external device', '이용자 단말 [*]\n{이용자 앱, 동시 접속 최대 10만}'.replace('\n', ' '), 0, 0, 320, 80,
      filled=True)
 node('AAPP', 'external device', '관리자 단말 [1..1,300] {관리자 앱}', 360, 0, 320, 80, filled=True)
-node('DEV', 'external device', '대여소 장치망', 1360, 0, 1120, 200)
+node('DEV', 'external device', '대여소 장치망 {운영기관 전용 사설망(유선 VPN·LTE 사설 APN), 2장 가정 9}', 1360, 0, 1120, 200)
 for k, d in enumerate(['인식 리더기', '잠금 장치', '거치대 카메라', '키오스크']):
     node('DEV%d' % k, 'external device', '%s [50만..100만]' % d, 40 + k * 270, 80, 240, 80, parent='DEV', filled=True)
 node('PG', 'external system', '결제 대행 시스템 [1]', 2560, 0, 320, 80, filled=True)
 node('PUSH', 'external system', '앱 푸시 서버 [1]', 2560, 160, 320, 80, filled=True)
 
 # ---- Load Balancer
-node('LB', 'load balancer', 'Load Balancer [2] {Active 1, Standby(warm spare) 1, 가상 IP}', 160, 160, 560, 140)
+node('LB', 'load balancer', 'Load Balancer [2] {Active 1, Standby(warm spare) 1, 가상 IP, TLS 종료}', 160, 160, 560, 140)
 node('LB_ee', 'executionEnvironment', 'HAProxy(L7) · keepalived(VRRP, IPVS) / Linux', 20, 60, 520, 60, parent='LB')
 
 # ---- 애플리케이션 노드
@@ -186,19 +186,19 @@ up_edge(7, 'MON', 2400, 'PUSH', 2820, 0, 'C10 «HTTPS» 3 → 1', ('0.8125', '1'
 lane_edges([
     ('TX', 'MQ', 'C11a «AMQP» 3 → 3', '0.8', '0.2'),
     ('AF', 'MQ', 'C11a «AMQP» 6 → 3', '0.1', '0.8', -0.7, (-72, 0)),   # 라벨을 노드 쪽 세로선 왼쪽으로(C13·C11b와 겹치지 않게)
-    ('TX', 'TDB', 'C12 «SQL» 3 → 1', '0.2', '0.5'),
-    ('AF', 'TDB', 'C12 «SQL» 6 → 1', '0.3', '0.8'),
-    ('MON', 'TDB', 'C12 «SQL» 3 → 1', '0.1', '0.75'),
-    ('TX', 'SDB', 'C13 «SQL» 3 → 1', '0.6', '0.2'),
-    ('AF', 'SDB', 'C13 «SQL» 6 → 1', '0.5', '0.5'),
-    ('QR', 'SDB', 'C13 «SQL» 3 → 1', '0.9', '0.1'),
-    ('TX', 'EDB', 'C14 «SQL» 3 → 1', '0.4', '0.1'),
-    ('AF', 'EDB', 'C14 «SQL» 6 → 1', '0.9', '0.3'),
-    ('MON', 'EDB', 'C14 «SQL» 3 → 1', '0.8', '0.6'),
-    ('QR', 'EDB', 'C14 «SQL» 3 → 1', '0.7', '0.9'),
-    ('QR', 'RP', 'C15 «SQL» 3 → 2', '0.3', '0.5'),
-    ('AF', 'RP', 'C15 «SQL» 6 → 2', '0.2', '0.8'),
-    ('AF', 'IMG', 'C16 «HTTPS» 6 → 1', '0.7', '0.5'),
+    ('TX', 'TDB', 'C12 «SQL·JDBC» 3 → 1', '0.2', '0.5'),
+    ('AF', 'TDB', 'C12 «SQL·JDBC» 6 → 1', '0.3', '0.8'),
+    ('MON', 'TDB', 'C12 «SQL·JDBC» 3 → 1', '0.1', '0.75'),
+    ('TX', 'SDB', 'C13 «SQL·JDBC» 3 → 1', '0.6', '0.2'),
+    ('AF', 'SDB', 'C13 «SQL·JDBC» 6 → 1', '0.5', '0.5'),
+    ('QR', 'SDB', 'C13 «SQL·JDBC» 3 → 1', '0.9', '0.1'),
+    ('TX', 'EDB', 'C14 «SQL·JDBC» 3 → 1', '0.4', '0.1'),
+    ('AF', 'EDB', 'C14 «SQL·JDBC» 6 → 1', '0.9', '0.3'),
+    ('MON', 'EDB', 'C14 «SQL·JDBC» 3 → 1', '0.8', '0.6'),
+    ('QR', 'EDB', 'C14 «SQL·JDBC» 3 → 1', '0.7', '0.9'),
+    ('QR', 'RP', 'C15 «SQL·JDBC» 3 → 2', '0.3', '0.5'),
+    ('AF', 'RP', 'C15 «SQL·JDBC» 6 → 2', '0.2', '0.8'),
+    ('AF', 'IMG', 'C16 «HTTPS·S3 API» 6 → 1', '0.7', '0.5'),
 ], top=LANE_TOP)
 # C11b: 브로커가 후속 처리 노드의 구독 연결로 작업을 보낸다(4장 그림 4-21, 그림 5-8과 같은 방향). 브로커 위에서 곧게 올라간다
 C11B_X = 1324
