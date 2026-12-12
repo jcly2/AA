@@ -9,22 +9,22 @@
             
           </mxGeometry>
         </mxCell>
-        <mxCell id="e1" edge="1" parent="1" source="APPD" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;entryDy=0;entryDx=0;entryY=1;entryX=0.25;exitDy=0;exitDx=0;exitY=0.5;exitX=1;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;" target="N_A" value="대여·예약 요청&lt;br&gt;대여 초당 100건·예약 30건">
+        <mxCell id="e1" edge="1" parent="1" source="APPD" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;entryDy=0;entryDx=0;entryY=1;entryX=0.25;exitDy=0;exitDx=0;exitY=0.5;exitX=1;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;" target="N_A" value="대여·예약 요청(가상 IP)&lt;br&gt;대여 초당 100건·예약 30건">
           <mxGeometry relative="1" as="geometry">
             
           </mxGeometry>
         </mxCell>
-        <mxCell id="e2" edge="1" parent="1" source="LK" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.45;entryDx=0;entryDy=0;" target="N_A" value="잠금 명령·상태 조회">
+        <mxCell id="e2" edge="1" parent="1" source="LK" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.45;entryDx=0;entryDy=0;" target="N_A" value="잠금 명령·상태 조회&lt;br&gt;초당 약 200건, 정리 때&lt;br&gt;최대 300건 동시 조회&lt;br&gt;(시간 초과 1초)">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="e3" edge="1" parent="1" source="KS" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.75;entryDx=0;entryDy=0;" target="N_A" value="표시 요청">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e4" edge="1" parent="1" source="N_A" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;entryDy=0;entryDx=0;entryY=0.5;entryX=0;exitDy=0;exitDx=0;exitY=0.5;exitX=1;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;" target="N_S" value="체크포인트 건당 3회&lt;br&gt;heartbeat 1초">
+        <mxCell id="e4" edge="1" parent="1" source="N_A" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;entryDy=0;entryDx=0;entryY=0.5;entryX=0;exitDy=0;exitDx=0;exitY=0.5;exitX=1;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;" target="N_S" value="체크포인트 건당 3회,&lt;br&gt;1대 이상 확인 뒤 진행&lt;br&gt;heartbeat 1초,&lt;br&gt;3회 누락 시 순번 앞선&lt;br&gt;대기 노드가 가상 IP&lt;br&gt;인계(약 2초)">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e5" edge="1" parent="1" source="N_A" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.9;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="TDB" value="처리 행(버전)&lt;br&gt;확정 커밋">
-          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="800" y="299"/><mxPoint x="800" y="606"/></Array></mxGeometry>
+        <mxCell id="e5" edge="1" parent="1" source="N_A" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=0.9;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="TDB" value="처리 행(버전)&lt;br&gt;확정 커밋&lt;br&gt;정리용 연결 최대 30">
+          <mxGeometry x="-0.66" relative="1" as="geometry"><Array as="points"><mxPoint x="720" y="606"/></Array></mxGeometry>
         </mxCell>
         <mxCell id="e6" edge="1" parent="1" source="N_S" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;dashed=1;endArrow=open;endFill=0;exitX=0.961;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.2;entryDx=0;entryDy=0;" target="TDB" value="인계 뒤 조건부 갱신(버전 +1)">
           <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1234" y="592"/></Array></mxGeometry>
@@ -32,7 +32,7 @@
         <mxCell id="e7" edge="1" parent="1" source="TDB" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.7;exitDx=0;exitDy=0;" target="SBY" value="동기 복제&lt;br&gt;1대 이상 확인 뒤 커밋">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e8" edge="1" parent="1" source="N_DW" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;dashed=1;endArrow=open;endFill=0;exitX=1;exitY=0.6;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="TDB" value="1초 확인·lease 10초">
+        <mxCell id="e8" edge="1" parent="1" source="N_DW" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;dashed=1;endArrow=open;endFill=0;exitX=1;exitY=0.6;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="TDB" value="1초 확인·lease 10초&lt;br&gt;갱신 끊기면 8초에 읽기 전용">
           <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="760" y="593"/><mxPoint x="760" y="700"/><mxPoint x="916" y="700"/></Array></mxGeometry>
         </mxCell>
         <mxCell id="e9" edge="1" parent="1" source="N_DW" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;dashed=1;endArrow=open;endFill=0;exitX=1;exitY=0.85;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="SBY" value="로그 위치 비교&lt;br&gt;승격(세대 번호 +1)">
@@ -197,7 +197,7 @@
           <mxGeometry x="907.3" y="192.3" width="20" height="18" as="geometry" />
         </mxCell>
         <mxCell id="e5_m0" value="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="785.2" y="316.1" width="20" height="18" as="geometry" />
+          <mxGeometry x="726" y="404" width="20" height="18" as="geometry" />
         </mxCell>
         <mxCell id="e5_m1" value="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
           <mxGeometry x="855.0" y="584.8" width="20" height="18" as="geometry" />

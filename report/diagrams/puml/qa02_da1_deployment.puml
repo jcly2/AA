@@ -13,7 +13,7 @@ node "대여소 장치망" as DEVNET <<external device>> {
 }
 node "이용자 단말\n(이용자 앱)" as APPD <<external device>>
 
-node "Load Balancer [2] {Active-Standby}" as LB <<device>>
+node "Load Balancer [2] {Active-Standby}\n서로 1초 확인, 3회 실패 시\n가상 IP 인계(약 1초)" as LB <<device>>
 
 node "대여·반납 노드 [3] {16 vCPU}" as N_TX <<device>> {
   node "애플리케이션 런타임" as N_TX_EE <<executionEnvironment>> {
@@ -48,11 +48,11 @@ A_RN -[hidden]- A_TD
 
 RDR -- LB : 태그 인식 통보\n초당 100건
 APPD -- LB : 대여·예약 요청\n대여 초당 100건·예약 30건
-LB -- N_TX : 요청 전달\nhealth check 1초, 3회 실패 시 제외
-LK -- N_TX : 잠금 명령·상태 조회
+LB -- N_TX : 요청 전달 초당 약 230건\nhealth check 1초, 3회 실패 시 제외
+LK -- N_TX : 잠금 명령·상태 조회 초당 약 200건\nlease 2초 이상 남을 때만 명령\n정리 때 상태 조회 최대 300건 동시(시간 초과 1초)
 KS -- N_TX : 표시 요청
-N_TX -- TDB : 처리 행(소유·버전·lease 10초)\n확정 커밋\nlease 만료 행 스캔 2초
+N_TX -- TDB : 처리 행(소유·버전·lease 10초)\n확정 커밋\nlease 만료 행 스캔 2초\n정리용 연결 최대 30
 TDB -- SBY : 동기 복제\n1대 이상 확인 뒤 커밋
-N_DW ..> TDB : 1초 확인·lease 10초
+N_DW ..> TDB : 1초 확인·lease 10초\n갱신 끊기면 8초에 읽기 전용
 N_DW ..> SBY : 로그 위치 비교\n승격(세대 번호 +1)
 @enduml
