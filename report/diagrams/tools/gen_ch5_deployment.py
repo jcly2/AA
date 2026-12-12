@@ -209,6 +209,7 @@ edge('TDB', 'RP', 'C17 «DB 복제» 1 → 2', dashed=True, exit_=('0.1', '1'), 
      pts=[(520, Y + 250), (360, Y + 250)])
 edge('DW', 'TDB', 'C18 «TCP» 3 → 3', dashed=True, exit_=('0', '0.5'), entry=('0.5', '1'))
 edge('DW', 'SDB', 'C18 «TCP» 3 → 3', dashed=True, exit_=('1', '0.5'), entry=('0.5', '1'))
+edge('DW', 'EDB', 'C18 «TCP» 3 → 2', dashed=True, exit_=('1', '0.8'), entry=('0.5', '1'))
 
 if __name__ == '__main__':
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'draw_io', 'ch5_deployment.drawio')
