@@ -35,6 +35,7 @@ else A4: 결제 토큰 없음
 else 승인 요청
   PY -> PGW : requestApproval(billingKey, amount, txNo)
   PGW -> PG : 결제 승인 요청(빌링키, 금액, 거래 고유번호)
+  note right of PGW : 비동기 I/O로 응답을 기다린다(작업자를 붙잡지 않음).\n노드당 동시 대기 500건 이하
   alt 10초 안에 응답
     PG --> PGW : 승인 결과
     PGW --> PY : ApprovalResult

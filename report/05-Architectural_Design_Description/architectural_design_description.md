@@ -124,12 +124,12 @@ SW 컴포넌트가 배치되는 노드는 대여·반납, 후속 처리, 장비 
 | presentation | InspectionFC | 후속 작업 큐 브로커의 후속 작업 큐(재투입 큐 먼저)에서 작업을 받아 InspectDamage에 넘긴다. 처리 중에는 10초마다 보이지 않음 시간을 연장하고, 끝나면 ack를 보낸다. 브로커와는 노드 밖 경계 인터페이스 IInspectionDelivery(AMQP)로 주고받는다: 작업 전달, 보이지 않음 연장, 처리 완료(ack). 적재(일반 큐·재투입 큐)는 InspectionQueueGW가 같은 인터페이스로 보낸다. 이 메시지들은 브로커 프로토콜의 메시지라 이 장의 operation으로 정의하지 않는다 | 없음 (브로커에서 받음) | |
 | business logic | InspectDamage | UC-01 단계 10~13과 A3: 촬영(대기 3초, 재요청·재촬영 1회), 판정, 영상 저장, 결과 조건부 반영, 키오스크 표시, 정비 담당자 알림 | IInspection | 판정 작업 1건 실행. 이미 "완료"인 작업은 촬영 없이 남은 표시·알림만 한다<br>· runInspection(jobId, rentalId, bikeId, dockId): WorkResult |
 | business logic | RecheckInspection | 5초마다 기준 시간(처음 40초, 재투입 뒤 60초)이 지난 "대기" 작업과 알림 상태 "요청 전" 작업을, 투입 시각 조건부 갱신에 성공한 것만 재투입 큐에 넣는다(노드당 초당 약 35건, 그림 5-9). 노드 안 스케줄러가 5초마다 부른다. 2장의 Timer Actor가 아닌 시스템 내부 주기 동작이라 제공 인터페이스를 두지 않는다 | 없음 | |
-| business logic | SettleFees | UC-05: 등록 lease를 가진 노드 1대가 정산 대상·환불 대기를 등록하고 매시간 대사한다. 각 노드는 대상을 100건씩 가져가 요금을 계산하고 결제·환불·결과 확인을 PayFee에 맡긴다. 대여 제한 표시를 갱신한다(QA-03) | ISettlementCycle | 결제처리 Timer의 1분 주기 실행<br>· runSettlementCycle(cycleTime): void |
+| business logic | SettleFees | UC-05: 등록 lease를 가진 노드 1대가 정산 대상·환불 대기를 등록하고 매시간 대사한다. 각 노드는 대상을 100건씩 가져가 요금을 계산하고 결제·환불·결과 확인을 PayFee에 맡긴다. 대여 제한 표시를 갱신한다. 대사에서 찾은 불일치와 처리 결과(재등록, 5분 목표 위반 경보, 수기 확인 분리)는 [확인 필요 목록]에 남긴다(QA-03) | ISettlementCycle | 결제처리 Timer의 1분 주기 실행<br>· runSettlementCycle(cycleTime): void |
 | business logic | PayFee | UC-04 요금 결제: write-ahead 결제 기록, 승인 요청, 결과 조회, 실패 시 미결제 등록과 알림. 환불(취소 기록)도 같은 규칙으로 처리(QA-03) | IFeePayment | 결제, 결제 결과 확인, 환불, 환불 결과 확인<br>· pay(requestId, targetId, userId, amount, type): PaymentResult<br>· checkPayment(paymentId): PaymentResult<br>· refund(cancelId): CancelResult<br>· checkRefund(cancelId): CancelResult |
 | system access | CameraGW | 카메라 인터페이스(TCP)로 촬영을 요청하고 영상(JPEG)을 받는다. 영상 수신 대역 합계 500Mbps 상한(QA-01) | ICapture | 거치대 촬영 요청<br>· requestCapture(dockId): Image |
 | system access | KioskGW | 대여·반납 노드와 같음 | IDisplay | 대여·반납 노드와 같음 |
 | system access | InspectionQueueGW | 대여·반납 노드와 같은 컴포넌트(이 노드가 쓰는 인터페이스만 표시). 미완료 판정 작업을 재투입 큐에 적재한다 | IInspectionRequeue | 미완료 판정 작업을 재투입 큐에 다시 등록 (RecheckInspection이 씀). 처음 등록(IInspectionJob, ProcessReturn이 씀)과 쓰는 컴포넌트가 달라 나누었다(ISP)<br>· requeueJob(jobId, rentalId, bikeId, dockId): EnqueueResult |
-| system access | PaymentGW | 결제 인터페이스(HTTPS)로 승인, 거래 결과 조회, 취소를 요청한다. 응답 시간 초과 10초. 노드당 초당 50건 상한, 처리량 초과 응답 시 절반으로 감속(QA-03) | IPaymentApproval | 결제 승인, 거래 결과 조회, 결제 취소<br>· requestApproval(billingKey, amount, txNo): ApprovalResult<br>· queryTransaction(txNo): TransactionResult<br>· requestCancel(originalTxNo, cancelTxId, cancelAmount): CancelResult |
+| system access | PaymentGW | 결제 인터페이스(HTTPS)로 승인, 거래 결과 조회, 취소를 비동기로 요청한다. 결과(응답 또는 시간 초과 10초)는 비동기 완료로 PayFee에 돌려주므로, 기다리는 동안 작업자를 붙잡지 않는다. 노드당 초당 50건 상한(승인·결과 조회·취소 합계). 동시 대기 상한은 노드당 500건(초당 50건 × 10초)이며, 상한에 닿으면 새 요청은 다음 토큰을 기다린다. 처리량 초과 응답 시 절반으로 감속(QA-03) | IPaymentApproval | 결제 승인, 거래 결과 조회, 결제 취소<br>· requestApproval(billingKey, amount, txNo): ApprovalResult<br>· queryTransaction(txNo): TransactionResult<br>· requestCancel(originalTxNo, cancelTxId, cancelAmount): CancelResult |
 | system access | PushGW | 대여·반납 노드와 같음 | INotification | 대여·반납 노드와 같음 |
 | data access | ReturnImageDAC | 영상 저장소(HTTPS 객체 접근)에 반납 영상을 30일 보관한다. 결과 커밋 전에 저장한다 | IImageRecord | 판정 작업 영상 저장<br>· saveImage(jobId, image): ImageLocation |
 | data access | TransactionDAC | 대여·반납 노드와 같은 컴포넌트(이 노드가 쓰는 인터페이스만 표시). 그룹 연결 상한 20 | IInspectionRecord | 판정 작업 1건의 처리 (InspectDamage가 씀): 거치대 서비스 상태 조회, 판정 결과 조건부 반영, 알림 상태 갱신<br>· getDockServiceStatus(dockId): ServiceStatus<br>· applyInspectionResult(jobId, result, reason, imageLocation): ApplyResult<br>· updateNotificationState(jobId, notificationState): void |
@@ -137,7 +137,7 @@ SW 컴포넌트가 배치되는 노드는 대여·반납, 후속 처리, 장비 
 |  |  |  | IRentalRestriction | 이용자 대여 제한 표시 갱신<br>· updateRestriction(userId, reason, restricted): void |
 | data access | TransactionReplicaDAC | 조회용 복제본 접근(읽기 전용) | ISettlementSource | 확정 대여, 시스템 귀책 취소 예약 읽기 (겹쳐 읽기)<br>· readConfirmedRentals(from, to): RentalList<br>· readFaultCancelledReservations(from, to): ReservationList |
 | data access | SettlementDAC | 정산 DB 접근. [결제 기록]·[취소 기록]의 write-ahead와 부분 고유 제약, [결제 토큰], 정산 대상 lease·버전 | ISettlementRecord | 정산 대상·환불 대기 등록, 대상 가져가기, 정산 결과 반영, 정산 보류<br>· registerSettlements(rentals): Count<br>· registerRefunds(reservations): Count<br>· claimTargets(nodeId, maxCount, lease): TargetList<br>· applySettlementResult(rentalId, version, paymentResult): ApplyResult<br>· holdSettlement(rentalId, version, reason): void |
-|  |  |  | IPaymentRecord | 결제 기록 생성·결과 반영, 취소 기록 전환·결과 반영<br>· createPayment(requestId, targetId, type, amount): Payment<br>· applyPaymentResult(paymentId, result): Payment (예약을 만들지 못한 예약 수수료가 승인이면 같은 트랜잭션에서 "환불 대기" 취소 기록 생성, UC-05 A3)<br>· startCancel(cancelId): Cancellation<br>· applyCancelResult(cancelId, result): Cancellation |
+|  |  |  | IPaymentRecord | 결제 기록 생성·결과 반영, 취소 기록 전환·결과 반영<br>· createPayment(requestId, targetId, type, amount): Payment<br>· applyPaymentResult(paymentId, result): Payment (예약을 만들지 못한 예약 수수료가 승인이면 같은 트랜잭션에서 "환불 대기" 취소 기록 생성, UC-05 A3)<br>· startCancel(cancelId): Cancellation<br>· applyCancelResult(cancelId, result): Cancellation (결과 조회가 실패이면 "환불 대기"로 되돌려 다음 주기에 같은 취소 거래 ID로 다시 요청, UC-05 A5) |
 |  |  |  | IBillingKey | 빌링키 조회<br>· getBillingKey(userId): BillingKey |
 
 ## 장비 감시 노드
@@ -176,7 +176,7 @@ SW 컴포넌트가 배치되는 노드는 대여·반납, 후속 처리, 장비 
 | data access | TransactionDAC | 대여·반납 노드와 같은 컴포넌트(이 노드가 쓰는 인터페이스만 표시). 그룹 연결 상한 10 | IDockService | 거치대 서비스 상태 조건부 변경과 그 거치대 예약의 시스템 귀책 취소<br>· changeServiceStatus(dockIds, serviceStatus, judgedAt): CancelledReservations |
 
 ## Behavior View
-3장에서 상세 명세한 UC 5개(Architectural driver)를 모두 그린다. UC-01은 QA-01·02·05, UC-02는 QA-02·06, UC-03은 QA-04, UC-05는 QA-03과 이어진다. UC-04는 UC-05가 포함(«include»)하므로 그림 5-12에서 Interaction Use(ref)로 부르고, 기본·대안·예외 흐름을 그림 5-13에 그린다. QA-02의 노드 장애 처리는 UC 흐름 안에서 보이지 않으므로 장애 시나리오를 따로 그린다(그림 5-14). lifeline은 Structure View 컴포넌트의 인스턴스다. 한 그림에 같은 컴포넌트의 인스턴스가 하나뿐이므로 인스턴스 이름은 생략하고 ":컴포넌트"로 적는다(그림 5-14의 두 노드 인스턴스는 노드 구획으로 구분한다). 노드 구획(box)은 Deployment View의 노드와 같다. MonitorEquipment의 부품은 "MonitorEquipment/부품"으로 적었다. 각 노드의 DB·저장소는 DAC 뒤에 있어 lifeline으로 그리지 않는다.
+3장에서 상세 명세한 UC 5개(Architectural driver)를 모두 그린다. UC-01은 QA-01·02·05, UC-02는 QA-02·06, UC-03은 QA-04, UC-05는 QA-03과 이어진다. UC-04는 UC-05가 포함(«include»)하므로 그림 5-12에서 Interaction Use(ref)로 부르고, 기본·대안·예외 흐름을 그림 5-13에 그린다. QA-02의 노드 장애 처리는 UC 흐름 안에서 보이지 않으므로 장애 시나리오를 따로 그린다(그림 5-14). QA-03의 정산 노드 장애 인계(승인 요청 뒤 노드 중단 → lease 만료 → 다른 노드가 같은 거래 고유번호로 결과 조회)는 4장 그림 4-12와 같아 다시 그리지 않고, 그림 5-12 끝의 노트로 요약한다. lifeline은 Structure View 컴포넌트의 인스턴스다. 한 그림에 같은 컴포넌트의 인스턴스가 하나뿐이므로 인스턴스 이름은 생략하고 ":컴포넌트"로 적는다(그림 5-14의 두 노드 인스턴스는 노드 구획으로 구분한다). 노드 구획(box)은 Deployment View의 노드와 같다. MonitorEquipment의 부품은 "MonitorEquipment/부품"으로 적었다. 각 노드의 DB·저장소는 DAC 뒤에 있어 lifeline으로 그리지 않는다.
 
 ## UC-01 자전거 반납
 UC-01은 반납 확정(단계 1~9)과 파손 점검(단계 10~13)을 다른 노드에서 처리한다. 그래서 두 그림으로 나누었다. 그림 5-7은 잠금에 성공해 반납이 확정된 경우에만, 판정 작업을 적재한 바로 뒤에서 Interaction Use(ref)로 파손 점검(그림 5-8)을 가리킨다. 적재에 실패했거나 판정 중 작업자가 멈춘 작업을 다시 넣는 재투입(QA-05)은 그림 5-9에 따로 그렸다.
@@ -265,7 +265,7 @@ QA-02 DA #1은 다음 위치에 나타난다.
 | C6 | 대여·반납 노드 → 잠금 장치·키오스크 | TCP | 3 → * | 잠금·해제·잠금 상태 조회, 표시 요청 (초당 약 400건 왕복). 동시 연결 약 400개(잠금 응답 최대 1초 기준, 노드당 약 130개) | 잠금 장치·키오스크 인터페이스 |
 | C7 | 후속 처리 노드 → 거치대 카메라·키오스크 | TCP | 6 → * | 촬영 요청·영상(초당 100건, 약 400Mbps, 상한 500Mbps), 판정 결과 표시. 동시 연결 약 200개(촬영 응답 2초 기준, 노드당 약 35개) | 카메라·키오스크 인터페이스 |
 | C8 | 장비 감시 노드 → 장치 4종 | TCP | 3 → * | 상태 조회 (초당 약 1만 건, 상한 300Mbps). 동시 연결 평소 약 5,000개(상태 응답 0.5초 기준, 노드당 약 1,700개), 응답이 없어 대기 제한 2초까지 기다리면 최대 약 2만 개 | 리더기 상태조회·잠금 장치·카메라·키오스크 인터페이스 |
-| C9 | 대여·반납·후속 처리 노드 → 결제 대행 시스템 | HTTPS | 3 → 1, 6 → 1 | 예약 수수료·미결제 결제와 빌링키(대여·반납), 이용 요금 결제·결과 조회·취소(후속 처리, 초당 300건 상한) | 결제 인터페이스 |
+| C9 | 대여·반납·후속 처리 노드 → 결제 대행 시스템 | HTTPS | 3 → 1, 6 → 1 | 예약 수수료·미결제 결제와 빌링키(대여·반납), 이용 요금 결제·결과 조회·취소(후속 처리, 노드당 초당 50건 × 6대 = 300건 상한, 승인·결과 조회·취소 합계. 결제 대행 허용량 500건 중 나머지는 대여·반납 노드의 예약 수수료·미결제 결제와 여유) | 결제 인터페이스 |
 | C10 | 대여·반납·후속 처리·장비 감시 노드 → 앱 푸시 서버 | HTTPS | 3·6·3 → 1 | 반납 확정·확인 필요, 정비 필요·결제 실패·환불·재배치 추천, 고장·단절·복구 알림 | 앱 푸시 인터페이스 |
 | C11a | 대여·반납·후속 처리 노드 → 후속 작업 큐 브로커 | AMQP | 3 → 3, 6 → 3 | 판정 작업 적재: 대여·반납 노드는 일반 큐(초당 100건), 후속 처리 노드는 재투입 큐(RecheckInspection) | |
 | C11b | 후속 작업 큐 브로커 → 후속 처리 노드 | AMQP | 3 → 6 | 판정 작업 전달(재투입 큐 먼저). 후속 처리 노드가 브로커에 연결해 구독하면 브로커가 그 연결로 작업을 보내고, 노드는 처리 중 10초마다 연장하고 끝나면 ack를 보낸다 | |
@@ -290,7 +290,7 @@ QA-02 DA #1은 다음 위치에 나타난다.
   - DB 연결은 노드 그룹마다 연결 풀 상한을 둔다(C12: 대여·반납 노드는 반납 전용 70과 대여·예약 80, 후속 처리 20, 장비 감시 10, QA-01).
 - **실행 환경과 Protocol**: 실행 환경은 그 노드가 받는 Protocol에 맞춘 SW 플랫폼이다.
   - 대여·반납·조회 노드: HTTP 요청을 받으므로 JRE 17 위의 Tomcat 10을 둔다. 대여·반납 노드는 리더기의 상시 TCP 연결(노드당 약 17만 개)도 받으므로 Netty를 함께 둔다. Netty는 비동기 I/O라 연결마다 스레드를 두지 않고 적은 스레드로 많은 연결을 유지해, 반납 통보를 대기 없이 처리한다(QA-01 성능).
-  - 후속 처리·장비 감시 노드: 직접 받는 연결이 없고 브로커·DB·장치로 먼저 연결하므로 JRE 17만 둔다(C11b 작업 전달도 노드가 맺은 구독 연결로 받는다). 장치 응답 대기는 비동기 I/O로 처리해, 기다리는 동안 작업자를 붙잡지 않는다(QA-01, QA-04).
+  - 후속 처리·장비 감시 노드: 직접 받는 연결이 없고 브로커·DB·장치로 먼저 연결하므로 JRE 17만 둔다(C11b 작업 전달도 노드가 맺은 구독 연결로 받는다). 장치 응답 대기와 결제 대행 시스템 응답 대기(최대 10초)는 비동기 I/O로 처리해, 기다리는 동안 작업자를 붙잡지 않는다(QA-01, QA-03, QA-04).
   - DB 서버 4종: PostgreSQL 16. 4장의 부분 고유 제약·부분 인덱스와 "동기 대기 1대 이상 기록 후 커밋"(RPO 0)을 그대로 쓴다.
   - Load Balancer: HAProxy가 HTTPS(C1·C2)를 받아 TLS를 풀고 HTTP로 노드에 넘기며(TLS 종료, C4·C5), 리더기 TCP(C3)는 keepalived의 IPVS(LVS)가 패킷 단위로 넘긴다(연결을 중계하지 않아 노드당 수십만 연결에도 출발 포트 한계가 없다). keepalived(VRRP 가상 IP)로 Active-Standby를 구성해 1대가 멈춰도 약 1초 안에 넘겨받는다(QA-02 가용성).
   - 후속 작업 큐 브로커는 AMQP 메시지 브로커(3중 복제 큐), 영상 저장소는 S3 호환 객체 저장소, DB 감시 노드는 상용 DB 고가용성 관리 소프트웨어다. 모든 노드의 OS는 Linux다.
