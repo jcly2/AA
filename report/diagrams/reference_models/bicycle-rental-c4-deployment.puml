@@ -1,0 +1,79 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Deployment.puml
+
+LAYOUT_WITH_LEGEND()
+title Bicycle Rental System - C4 Deployment Diagram
+
+Person(customer, "Customer", "Uses Mobile / Web App to rent bicycles")
+Person(admin, "Admin", "Manages fleet, users, stations")
+
+Deployment_Node(userDevice, "User Device", "Mobile phone / Laptop") {
+  Container(mobileApp, "Mobile App", "iOS / Android", "Browse bikes, rent, unlock, pay")
+  Container(webApp, "Web App", "Browser", "Bookings & account")
+}
+
+Deployment_Node(aws, "Cloud - AWS", "AWS Cloud") {
+  Deployment_Node(k8s, "Kubernetes Cluster", "Managed K8s / EKS") {
+    Container(apiGateway, "API Gateway", "Gateway", "Routes requests, Auth, Rate Limiting, REST API entrypoint")
+    Container(userService, "User Service", "Service", "User profiles & authentication")
+    Container(bikeService, "Bike Service", "Service", "Bike inventory, status, location")
+    Container(rentalService, "Rental Service", "Service", "Rental lifecycle, Booking & returns")
+    Container(paymentService, "Payment Service", "Service", "Payment processing, Transactions")
+    Container(notificationService, "Notification Service", "Service", "Notifications, Email / Push / SMS")
+  }
+
+  Deployment_Node(dbServer, "Database Server", "Managed DB Infrastructure") {
+    ContainerDb(postgres, "PostgreSQL", "Relational DB", "Users, Rentals, Bikes, Payments")
+    ContainerDb(redis, "Redis Cache", "Cache", "Caching, Sessions, Fast lookup")
+    ContainerDb(kafka, "Kafka", "Event Streaming", "Event streaming, Async messaging")
+    ContainerDb(s3, "Object Storage", "S3", "Rider docs, Bike images, Logs, Reports")
+  }
+}
+
+Deployment_Node(dockStation, "Bike Dock Station", "Physical dock station site") {
+  Container(edgeController, "Edge Controller", "IoT Gateway", "Dock control, Sensor hub, Handles locks")
+}
+
+Deployment_Node(bicycle, "Individual Bicycle", "Bicycle with IoT") {
+  Container(smartLock, "Smart Lock / GPS IoT Device", "IoT Device", "GPS tracking, BLE lock, Telemetry, Battery status")
+}
+
+System_Ext(paymentGateway, "Payment Gateway", "Payment provider, Stripe / PayPal, Card processing")
+System_Ext(mapService, "Map Service", "Maps & location, Geocoding, Routing, Map provider")
+Container(adminConsole, "Admin Console", "Web", "Web admin dashboard, Manage users, bikes, docks")
+
+Rel(customer, mobileApp, "Uses")
+Rel(customer, webApp, "Uses")
+Rel(mobileApp, apiGateway, "HTTPS / REST")
+Rel(webApp, apiGateway, "HTTPS / REST")
+Rel(admin, adminConsole, "Uses")
+Rel(adminConsole, apiGateway, "HTTPS / REST")
+
+Rel(apiGateway, userService, "Routes")
+Rel(apiGateway, bikeService, "Routes")
+Rel(apiGateway, rentalService, "Routes")
+Rel(apiGateway, paymentService, "Routes")
+Rel(apiGateway, notificationService, "Routes")
+
+Rel(userService, postgres, "Read / Write, SQL")
+Rel(bikeService, postgres, "Read / Write, SQL")
+Rel(rentalService, postgres, "Read / Write, SQL")
+Rel(paymentService, postgres, "Read / Write, SQL")
+Rel(bikeService, redis, "Cache, Read / Write")
+Rel(rentalService, redis, "Cache, Read / Write")
+Rel(rentalService, kafka, "Events, Publish / Consume")
+Rel(paymentService, kafka, "Events, Publish / Consume")
+Rel(notificationService, kafka, "Events, Consume")
+Rel(userService, s3, "HTTPS / S3 API")
+Rel(bikeService, s3, "HTTPS / S3 API")
+
+Rel(paymentService, paymentGateway, "HTTPS / REST, Payment")
+Rel(bikeService, mapService, "HTTPS / REST API, Maps")
+Rel(mobileApp, mapService, "HTTPS / REST API, Maps")
+
+Rel(edgeController, apiGateway, "MQTT, Telemetry / Lock status")
+Rel(edgeController, smartLock, "BLE, Lock / Unlock")
+Rel(smartLock, kafka, "MQTT, Telemetry")
+
+SHOW_LEGEND()
+@enduml

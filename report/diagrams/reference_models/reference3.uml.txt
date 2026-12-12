@@ -1,0 +1,95 @@
+@startuml
+!theme plain
+skinparam linetype ortho
+skinparam nodesep 50
+skinparam ranksep 60
+
+title 자전거 대여 시스템 - System Deployment View
+
+' 1. 현장 엣지 및 클라이언트 계층
+package "1. Field & Edge Layer (현장 및 클라이언트)" as FieldLayer #F4F6F9 {
+    node "Smart Bike IoT Node\n(자전거 단말)" as Bike {
+        component [MCU Firmware]
+        component [GPS / LTE-M Modem]
+        component [BLE Module]
+        component [Smart Lock Actuator]
+    }
+
+    node "Station Kiosk Node\n(거치대/키오스크 - 선택)" as Kiosk {
+        component [Embedded OS]
+        component [RFID/NFC & Docking Sensor]
+    }
+
+    node "User Mobile Device\n(iOS / Android)" as Mobile {
+        component [Mobile App]
+        component [QR Scanner & Local Cache]
+    }
+}
+
+' 2. 네트워크 및 보안 경계 계층
+package "2. Edge & Security Perimeter (보안 및 게이트웨이)" as PerimeterLayer #EBF3FA {
+    node "CDN / WAF / DDoS" as WAF
+    node "API Gateway Cluster" as APIGW
+    node "IoT Message Broker Cluster\n(MQTT / CoAP)" as IoTBroker
+}
+
+' 3. 클라우드 애플리케이션 계층
+package "3. Cloud Compute Layer (Kubernetes Cluster)" as CloudCompute #E8F5E9 {
+    node "Core Microservices (Pods)" as CorePods {
+        component [Rental Service\n(대여/반납)]
+        component [Fleet & Telemetry Service\n(위치/상태)]
+        component [Billing Service\n(요금/정산)]
+        component [User & Auth Service\n(회원/인증)]
+    }
+
+    node "Async Event Workers (Pods)" as WorkerPods {
+        component [Telemetry Stream Worker]
+        component [Alert & Maintenance Worker]
+    }
+}
+
+' 4. 데이터 및 메시징 계층
+package "4. Data & Messaging Persistence Layer (Multi-AZ)" as DataLayer #FFF8E1 {
+    node "Event Streaming\n(Apache Kafka)" as Kafka
+    node "In-Memory Cache / Geo\n(Redis Cluster)" as Redis
+    database "Primary / Replica DB\n(RDBMS - 회원/대여/결제)" as RDBMS
+    database "Time-Series DB\n(TimescaleDB - GPS/배터리 로그)" as TSDB
+}
+
+' 5. 외부 연동 시스템
+cloud "5. External 3rd-Party Systems" as External #F3E5F5 {
+    [PG 결제 게이트웨이] as PG
+    [지도 / 지오펜싱 API] as MapAPI
+    [Push 알림 (FCM / APNs)] as Push
+}
+
+' ================= 연결 관계 (통신 프로토콜) =================
+
+' 현장 -> 경계
+Mobile -down-> WAF : HTTPS (REST)
+WAF -down-> APIGW : Filtered Traffic
+Kiosk -down-> APIGW : HTTPS / VPN
+Bike -down-> IoTBroker : MQTT over TLS (mTLS)
+
+' 근거리 직접 통신 (음영지역 대응)
+Mobile <-right-> Bike : BLE (잠금 해제 토큰)
+
+' 경계 -> 클라우드 컴퓨트
+APIGW -down-> CorePods : gRPC / HTTP2
+IoTBroker -down-> Kafka : TCP (Telemetry Stream)
+
+' 클라우드 컴퓨트 <-> 데이터 계층
+CorePods -down-> Kafka : Domain Events
+CorePods -down-> Redis : 실시간 위치(Geo) / 분산 락
+CorePods -down-> RDBMS : ACID 트랜잭션 (TCP)
+
+Kafka -up-> WorkerPods : Event Consume
+WorkerPods -down-> TSDB : 시계열 로그 적재
+WorkerPods -down-> Redis : 최신 상태 캐싱 갱신
+
+' 클라우드 컴퓨트 -> 외부 시스템
+CorePods -right-> PG : HTTPS (결제 승인)
+CorePods -right-> MapAPI : HTTPS (경로/구역 조회)
+WorkerPods -right-> Push : HTTPS (알림 발송)
+
+@enduml

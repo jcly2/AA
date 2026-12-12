@@ -1,0 +1,89 @@
+@startuml
+title 자전거 대여 시스템 배포 토폴로지 (System Deployment View)
+left to right direction
+
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam roundcorner 8
+
+skinparam node {
+    BackgroundColor #FFFFFF
+    BorderColor #333333
+}
+
+package "Zone 1: Field / Physical Edge" #F8F9FA {
+    node "Smart Lock\n(MCU / RTOS)" as SmartLock
+    node "Station Kiosk\n(Embedded Linux)" as Kiosk
+}
+
+package "Client Devices" #F8F9FA {
+    node "User / Admin\nMobile App" as MobileApp
+}
+
+cloud "Cloud Infrastructure (VPC)" {
+
+    package "Zone 2: Cloud DMZ / Public Subnet" #E3F2FD {
+        node "IoT MQTT Broker\n(EMQX / AWS IoT Core)" as MQTT
+        node "API Gateway & WAF" as APIGW
+        node "CDN\n(Map Tiles / OTA Firmware)" as CDN
+    }
+
+    package "Zone 3: Private App Subnet (Kubernetes Cluster)" #E8F5E9 {
+        node "Streaming Node Group\n(KEDA Auto-scaling)" as StreamNodes {
+            [IoT Telemetry Consumer] as TelemetryConsumer
+        }
+        
+        node "Transaction Node Group\n(HPA Auto-scaling)" as TxNodes {
+            [Rental & Trip Service] as RentalSvc
+            [Fleet & Asset Service] as FleetSvc
+            [Geospatial & Zone Service] as GeoSvc
+            [Billing & Payment Service] as BillingSvc
+        }
+    }
+
+    package "Zone 4: Isolated Data Subnet (Multi-AZ)" #FFF3E0 {
+        queue "Apache Kafka\n(Event Backbone)" as Kafka
+        database "RDBMS\n(PostgreSQL Primary/Replica)" as RDBMS
+        database "Redis Cluster\n(Cache & Distributed Lock)" as Redis
+        database "Time-Series DB\n(TimescaleDB / InfluxDB)" as TSDB
+    }
+}
+
+package "External Services" #F3E5F5 {
+    [PG 결제사] as PG
+    [지도 / 지오코딩 API] as MapAPI
+    [SMS / Push 알림] as Notification
+}
+
+' Zone 1 -> Zone 2 Connections
+SmartLock --> MQTT : MQTT over TLS\n(LTE-M / NB-IoT)
+Kiosk --> MQTT : MQTT over TLS
+SmartLock ..> CDN : OTA Firmware Download
+
+' Client -> Zone 2 Connections
+MobileApp --> APIGW : HTTPS / REST API
+MobileApp ..> CDN : Static Assets / Map Tiles
+
+' Zone 2 -> Zone 3 Connections
+MQTT --> TelemetryConsumer : Device Telemetry &\nLock Events
+APIGW --> RentalSvc : Rental/Return Requests
+APIGW --> FleetSvc : Asset Queries
+APIGW --> GeoSvc : Nearby Bikes Search
+
+' Zone 3 <-> Zone 4 Connections
+TelemetryConsumer --> Kafka : Publish Telemetry Events
+Kafka --> RentalSvc : Consume Lock/Unlock ACK
+Kafka --> FleetSvc : Consume Battery/Status
+TelemetryConsumer --> TSDB : Store GPS Logs
+
+RentalSvc --> RDBMS : Trip Ledger (ACID)
+RentalSvc --> Redis : Distributed Lock & State
+BillingSvc --> RDBMS : Payment Records
+GeoSvc --> Redis : Spatial Index (Geo)
+
+' Zone 3 -> External Connections
+BillingSvc --> PG : 결제 승인 / 취소
+GeoSvc --> MapAPI : 경로 / 주소 변환
+RentalSvc --> Notification : 대여/반납 알림
+
+@enduml

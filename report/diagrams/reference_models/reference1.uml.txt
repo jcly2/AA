@@ -1,0 +1,65 @@
+@startuml
+title Bicycle Rental System - Deployment View (Reference Model)
+skinparam shadowing false
+skinparam nodesep 40
+skinparam ranksep 50
+
+node "User Smartphone" as phone {
+  artifact "Mobile App / Web UI" as app
+}
+
+node "Admin / Maintenance PC" as adminpc {
+  artifact "Admin Web Console" as console
+}
+
+node "Bicycle Station (Edge)" as station {
+  component "Dock / Locking Controller" as lock
+  component "RFID/NFC Reader" as rfid
+  component "Short-range Comm Module" as comm
+}
+
+node "Bicycle" as bike {
+  component "Bicycle Rental Device (SoC)" as bikedev
+}
+
+node "Gateway" as gw {
+  component "Device-Server Gateway" as gwsw
+}
+
+cloud "Internet" as net
+
+node "Web / Caching Server" as web {
+  component "Web Server (Reverse Proxy)" as proxy
+  component "Cache" as cache
+}
+
+node "Application Server Cluster" as appsrv {
+  component "Rental / Return Service" as rental
+  component "Member Management" as member
+  component "Billing / Fare Service" as fare
+  component "Maintenance Management" as maint
+  component "Bike Status / Location Service" as status
+}
+
+database "Database Server" as db {
+  artifact "Members" as t1
+  artifact "Bicycles / Stations" as t2
+  artifact "Rental History" as t3
+}
+
+node "External Payment System (Bank)" as bank {
+  component "Payment API" as pay
+}
+
+phone -- net : HTTPS
+adminpc -- net : HTTPS
+net -- proxy : HTTPS
+proxy -- cache
+proxy -- appsrv : HTTP
+appsrv -- db : JDBC / SQL
+appsrv -- bank : HTTPS (Payment API)
+
+bike -- station : Short-range / RFID
+station -- gw : Ethernet
+gw -- net : TCP/IP
+@enduml

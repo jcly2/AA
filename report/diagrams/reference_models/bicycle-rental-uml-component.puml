@@ -1,0 +1,121 @@
+@startuml
+!theme plain
+title Bicycle Rental System - UML Component Diagram
+
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+
+' ================= Actors =================
+actor Customer
+actor Admin
+
+' ================= Client =================
+package "Client" {
+  [Mobile App] as MobileApp
+  [Web App] as WebApp
+  [Admin Console] as AdminConsole
+}
+
+' ================= Server =================
+package "Server - Kubernetes Cluster" {
+  [API Gateway] as APIGateway
+  [User Service] as UserService
+  [Bike Service] as BikeService
+  [Rental Service] as RentalService
+  [Payment Service] as PaymentService
+  [Notification Service] as NotificationService
+}
+
+' ================= Data =================
+package "Data" {
+  database "PostgreSQL" as Postgres
+  database "Redis Cache" as Redis
+  queue "Kafka" as Kafka
+  database "Object Storage (S3)" as S3
+}
+
+' ================= IoT / Edge =================
+package "IoT / Edge" {
+  [Edge Controller] as EdgeController
+  [Smart Lock / GPS IoT Device] as SmartLock
+}
+
+' ================= External =================
+package "External Systems" {
+  [Payment Gateway] as PaymentGateway
+  [Map Service] as MapService
+}
+
+' ================= Interfaces =================
+interface "IRentalAPI" as IRentalAPI
+interface "IUserAPI" as IUserAPI
+interface "IBikeAPI" as IBikeAPI
+interface "IPaymentAPI" as IPaymentAPI
+interface "INotificationAPI" as INotificationAPI
+interface "IMapAPI" as IMapAPI
+interface "IPaymentGatewayAPI" as IPaymentGatewayAPI
+interface "ITelemetry" as ITelemetry
+interface "ILockControl" as ILockControl
+
+' ================= Client -> Server =================
+Customer --> MobileApp : Uses
+Customer --> WebApp : Uses
+Admin --> AdminConsole : Uses
+
+MobileApp --> IRentalAPI : HTTPS / REST
+WebApp --> IRentalAPI : HTTPS / REST
+AdminConsole --> IRentalAPI : HTTPS / REST
+
+IRentalAPI -() APIGateway : provides
+
+APIGateway --> IUserAPI : Routes
+APIGateway --> IBikeAPI : Routes
+APIGateway --> IRentalAPI : Routes
+APIGateway --> IPaymentAPI : Routes
+APIGateway --> INotificationAPI : Routes
+
+IUserAPI -() UserService : provides
+IBikeAPI -() BikeService : provides
+IRentalAPI -() RentalService : provides
+IPaymentAPI -() PaymentService : provides
+INotificationAPI -() NotificationService : provides
+
+' ================= Service -> Service =================
+RentalService ..> PaymentService : requires\nIPaymentAPI
+RentalService ..> NotificationService : requires\nINotificationAPI
+RentalService ..> BikeService : requires\nIBikeAPI
+BikeService ..> MapService : requires\nIMapAPI
+PaymentService ..> PaymentGateway : requires\nIPaymentGatewayAPI
+
+' ================= Service -> Data =================
+UserService --> Postgres : SQL / JDBC
+BikeService --> Postgres : SQL / JDBC
+RentalService --> Postgres : SQL / JDBC
+PaymentService --> Postgres : SQL / JDBC
+
+BikeService --> Redis : TCP / Cache
+RentalService --> Redis : TCP / Cache
+
+RentalService --> Kafka : Kafka Protocol\nPublish / Consume
+PaymentService --> Kafka : Kafka Protocol\nPublish / Consume
+NotificationService --> Kafka : Kafka Protocol\nConsume
+
+UserService --> S3 : HTTPS / S3 API
+BikeService --> S3 : HTTPS / S3 API
+
+' ================= IoT =================
+EdgeController --> ITelemetry : MQTT
+ITelemetry -() APIGateway : provides
+ITelemetry -() Kafka : provides
+
+EdgeController --> ILockControl : BLE
+ILockControl -() SmartLock : provides
+
+SmartLock --> Kafka : MQTT / Telemetry
+
+' ================= External =================
+IMapAPI -() MapService : provides
+IPaymentGatewayAPI -() PaymentGateway : provides
+MobileApp --> IMapAPI : HTTPS / REST
+
+@enduml
