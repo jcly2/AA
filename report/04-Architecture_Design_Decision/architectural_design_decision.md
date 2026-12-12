@@ -572,7 +572,7 @@ QA-03은 결제 대행 시스템이 피크 10분 동안 승인 요청의 5%에 1
   - 24시간 안에 확정되지 않으면 수기 확인으로 분리한다(E1). 넘겨받기 규칙은 결제 기록과 같다.
 - **응답 대기는 비동기 I/O (③ 지연 격리)**: 응답을 기다리는 동안 작업자를 붙잡지 않아, 시간 초과(10초) 건이 늘어도 주기 처리량이 줄지 않는다.
 
-QA-03은 처리 중 결제를 누가 추적하고 넘겨받는가가 비교 대상이므로, 두 DA 모두 Deployment View와 노드 장애 시나리오 Behavior View로 비교한다. 컴포넌트 구조는 QA-01 Design Decision과 같고, DA #2에서 정산마스터 (SettlementMaster)만 더해진다.
+QA-03은 처리 중 결제를 누가 추적하고 넘겨받는가가 비교 대상이므로, 두 DA 모두 Deployment View와 노드 장애 시나리오 Behavior View로 비교한다. 컴포넌트 구조는 QA-01 Design Decision과 같아 Structure View는 생략하고, DA #2에서 더해지는 정산마스터 (SettlementMaster)와 그 인터페이스는 DA #2의 인터페이스 표로 보인다.
 
 ## Design Approach #1 Description: 정산 노드들이 대상을 나누어 가져감
 **핵심 기법**: 후속 처리 그룹의 노드들이 Timer 주기마다 정산 DB에서 대상을 100건씩 조건부 갱신으로 가져간다(Repository Style, Reconfiguration). 가져간 행에는 처리 노드 ID와 lease를 기록한다(Timeout). 노드가 멈추면 lease가 끝난 행을 다른 노드가 넘겨받는다. QA-02 Design Decision의 lease 규칙을 정산에도 그대로 쓴다.
@@ -597,7 +597,7 @@ QA-03은 처리 중 결제를 누가 추적하고 넘겨받는가가 비교 대�
 
 **그림 4-12. QA-03 DA #1 Behavior View (승인 요청 뒤 노드 1이 멈춤)**
 ![QA-03 DA #1 Behavior View](../diagrams/puml/png/qa03_da1_behavior.png)
-범례: 세로선 = 그림 4-11에 배치된 요소의 인스턴스(:타입, 괄호 안은 배치된 노드. :결제처리Timer는 UC-05의 Timer Actor. 정산 DB는 :정산DAC 뒤의 저장소라 따로 그리지 않고, 각 노드에 있는 :정산DAC 복사본을 한 세로선으로 묶음), 실선·채워진 화살촉 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, 노트 = 상태·조건 설명.<!-- 원본: `../diagrams/puml/qa03_da1_behavior.puml`, PNG: `../diagrams/puml/png/qa03_da1_behavior.png` -->
+범례: 세로선 = 그림 4-11에 배치된 요소의 인스턴스(:타입, 괄호 안은 배치된 노드. :결제처리Timer는 UC-05의 Timer Actor. 정산 DB는 :정산DAC 뒤의 저장소라 따로 그리지 않고, 각 노드에 있는 :정산DAC 복사본을 한 세로선으로 묶음), 실선·채워진 화살촉 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, alt = 조건 분기, × = 노드 중단, 노트 = 상태·조건 설명.<!-- 원본: `../diagrams/puml/qa03_da1_behavior.puml`, PNG: `../diagrams/puml/png/qa03_da1_behavior.png` -->
 
 ## Design Approach #2 Description: 정산 마스터가 대상을 나누어 줌
 **핵심 기법**: 정산 마스터가 Timer 주기마다 대상을 찾아 결제 작업자 노드에 나누어 주고, 처리 중인 건을 메모리에서 추적한다(Master-Slave). 결제 대행 시스템에 보내는 요청 속도와 처리 순서를 마스터 한 곳에서 정한다. 마스터는 처리 노드와 대기 노드를 둔다(Passive Redundancy).
