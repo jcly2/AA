@@ -70,7 +70,7 @@ SW 컴포넌트가 배치되는 노드는 대여·반납, 후속 처리, 장비 
 설계 기법은 다음과 같이 적용했다.
 - **Layer**: 층은 아래로만 호출한다. 앱 요청과 장치 통보는 Front Controller가 받아 업무 컴포넌트를 부른다.
 - **Gateway와 DAC**: 장치·외부 시스템·브로커는 Gateway로, DB는 DAC로만 접근한다.
-- **대여·반납 경로 격리 (QA-01)**: 반납·대여 처리에 전용 노드를 두고(Increase Resources), TransactionDAC은 이 노드에서 연결 풀 100을 따로 쓴다. 같은 거래 DB를 쓰는 후속 처리·장비 감시 노드의 TransactionDAC에는 그룹 연결 상한(20·10)을 두어 반납·대여 쓰기를 밀어내지 않게 한다(Limit Event Response). ProcessReturn·ProcessRental은 다른 노드를 동기로 호출하지 않고, 판정 작업은 InspectionQueueGW로 비동기 적재만 한다(그림 5-7).
+- **대여·반납 경로 격리 (QA-01)**: 반납·대여 처리에 전용 노드를 두고(Increase Resources), TransactionDAC은 이 노드에서 반납 전용 연결 70과 대여·예약 연결 80을 따로 쓴다(반납이 다른 처리와 연결을 다투지 않게 계정을 나눔). 같은 거래 DB를 쓰는 후속 처리·장비 감시 노드의 TransactionDAC에는 그룹 연결 상한(20·10)을 두어 반납·대여 쓰기를 밀어내지 않게 한다(Limit Event Response). ProcessReturn·ProcessRental은 다른 노드를 동기로 호출하지 않고, 판정 작업은 InspectionQueueGW로 비동기 적재만 한다(그림 5-7).
 - **노드 장애 정리 (QA-02)**: RecoverInterrupted가 lease가 지난 처리 행을 소유 노드가 멈춘 것으로 보고(Exception detection: Timeout), ITakeover로 넘겨받아(Reconfiguration), 잠금 상태를 조회한 뒤 처리를 이어 간다(Retry). TransactionDAC은 처리 행 버전으로 늦은 확정을 거부한다(Time stamp). ProcessReturn은 중복·재전송 통보에 기존 결과를 돌려주고(Increase competence set), 잠금 장치가 응답하지 않으면 "확인 필요"로 두고 EquipmentStatusDAC으로 그 장치의 "응답 없음"을 기록한다(Exception handling). 노드는 처리 상태를 메모리에 두지 않는다.
 - **DB 이중화 (QA-02)**: TransactionDAC은 원본에만 쓴다. 원본 1대가 모든 쓰기를 받고 동기 대기 2대가 커밋 로그를 받아 두다가 원본이 멈추면 1대가 승격되는 Active-Standby 구성이다(Passive Redundancy). 구성은 그림 5-15에 있다.
 
@@ -91,7 +91,7 @@ SW 컴포넌트가 배치되는 노드는 대여·반납, 후속 처리, 장비 
 | system access | KioskGW | 키오스크 인터페이스(TCP)로 표시 요청을 보낸다 | IDisplay | 거치대 표시 요청(반납 확정, 재거치 안내, 대여 가능, 정비 필요 등)<br>· requestDisplay(dockId, content): DisplayResult |
 | system access | InspectionQueueGW | 후속 작업 큐 브로커(AMQP)에 판정 작업을 적재한다. 브로커 2대 이상에 기록된 뒤 성공을 응답한다 | IInspectionJob | 판정 작업을 일반 큐에 등록 (ProcessReturn이 씀)<br>· enqueueJob(jobId, rentalId, bikeId, dockId): EnqueueResult |
 | system access | PushGW | 앱 푸시 인터페이스(HTTPS)로 알림 발송을 요청한다. 알림 키로 중복을 거른다 | INotification | 수신자·알림 유형·알림 키로 발송 요청<br>· sendNotification(recipient, notificationType, notificationKey): AcceptResult |
-| data access | TransactionDAC | 거래 DB 접근. 처리 행 lease·버전 조건부 갱신, 부분 고유 제약, 연결 풀(대여·반납 100, 후속 처리 20, 장비 감시 10) | IReturnRecord | 반납 처리 행 시작·확정·해제, lease 연장 (ProcessReturn이 씀). startReturn은 같은 자전거가 "반납 처리 중"이거나 이미 처리한 통보면 새 행을 만들지 않고 기존 결과를 담아 돌려준다(A2). extendLease는 잠금 명령을 다시 보내기 전에 lease를 연장한다(4장 QA-02). recordAbnormalTag는 [확인 필요 목록]에 이상 태그를 기록하고, 등록된 자전거면 [자전거 상태]를 "확인 필요"로 바꾼다(E1).<br>· startReturn(bikeId, dockId, tagTime, noticeSeq, nodeId): WorkItem (새 처리 행, 또는 기존 결과)<br>· confirmReturn(rentalId, version, lockedAt, returnDockId): ConfirmResult<br>· confirmRedeployDocking(bikeId, version, dockId): ConfirmResult<br>· releaseReturn(rentalId, version): WorkResult<br>· markReturnNeedsCheck(rentalId, version, reason): WorkResult<br>· recordAbnormalTag(dockId, bikeId, reason): void<br>· extendLease(rentalId, version): ExpiresAt |
+| data access | TransactionDAC | 거래 DB 접근. 처리 행 lease·버전 조건부 갱신, 부분 고유 제약, 연결 상한(반납 전용 70, 대여·예약 80, 후속 처리 20, 장비 감시 10) | IReturnRecord | 반납 처리 행 시작·확정·해제, lease 연장 (ProcessReturn이 씀). startReturn은 같은 자전거가 "반납 처리 중"이거나 이미 처리한 통보면 새 행을 만들지 않고 기존 결과를 담아 돌려준다(A2). extendLease는 잠금 명령을 다시 보내기 전에 lease를 연장한다(4장 QA-02). recordAbnormalTag는 [확인 필요 목록]에 이상 태그를 기록하고, 등록된 자전거면 [자전거 상태]를 "확인 필요"로 바꾼다(E1).<br>· startReturn(bikeId, dockId, tagTime, noticeSeq, nodeId): WorkItem (새 처리 행, 또는 기존 결과)<br>· confirmReturn(rentalId, version, lockedAt, returnDockId): ConfirmResult<br>· confirmRedeployDocking(bikeId, version, dockId): ConfirmResult<br>· releaseReturn(rentalId, version): WorkResult<br>· markReturnNeedsCheck(rentalId, version, reason): WorkResult<br>· recordAbnormalTag(dockId, bikeId, reason): void<br>· extendLease(rentalId, version): ExpiresAt |
 |  |  |  | IRentalRecord | 대여 처리 행 시작·확정·취소, lease 연장 (ProcessRental이 씀). extendLease는 해제 명령을 다시 보내기 전에 lease를 연장한다(4장 QA-02). 반납·대여 처리 행마다 쓰는 컴포넌트가 달라 IReturnRecord와 같은 이름의 operation을 각각 둔다. startRental은 한 트랜잭션에서 이용자의 대여 제한 표시(결제수단·미결제 요금·진행 중인 대여·예약), [자전거 상태], 거치대 서비스 상태를 확인한다. 대여할 수 있으면 본인 예약 자전거의 예약을 "대여 전환"하고(A1) 자전거를 선점해 처리 행을 만든다. 대여할 수 없으면 행을 만들지 않고 거절 사유·해결 방법과 같은 대여소의 대여 가능 자전거 수를 돌려준다(A2·A3). 같은 요청 ID면 이전 결과를 돌려준다(E3). cancelRental은 [대여 정보]를 취소하고 [자전거 상태]를 "정비 필요" 또는 "확인 필요"(이때 [확인 필요 목록]에도 기록)로 바꾸며, 예약 자전거면 예약을 "취소(시스템 귀책)"로 바꾼다(E1·E2).<br>· startRental(userId, bikeId, requestId, nodeId): StartResult (처리행, 또는 거절 사유·해결 방법·대여 가능 자전거 수)<br>· confirmRental(rentalId, version, unlockedAt): ConfirmResult<br>· cancelRental(rentalId, version, reason): WorkResult<br>· extendLease(rentalId, version): ExpiresAt |
 |  |  |  | ITakeover | lease가 지난 반납·대여 처리 행 넘겨받기와 정리 (RecoverInterrupted가 씀). 정리 operation은 IReturnRecord·IRentalRecord의 같은 이름 operation과 같은 lease·버전 조건부 갱신이다. 처음 처리하는 쪽과 넘겨받아 정리하는 쪽이 쓰는 operation이 달라 나누었다(ISP)<br>· takeOverExpired(nodeId, maxCount): WorkItemList (반납·대여 처리 행)<br>· confirmReturn(rentalId, version, lockedAt, returnDockId): ConfirmResult<br>· releaseReturn(rentalId, version): WorkResult<br>· markReturnNeedsCheck(rentalId, version, reason): WorkResult<br>· confirmRental(rentalId, version, unlockedAt): ConfirmResult<br>· cancelRental(rentalId, version, reason): WorkResult |
 | data access | EquipmentStatusDAC | 장비 상태 DB 접근 (장비 감시 노드에도 같은 컴포넌트를 둔다) | IDeviceFault | 잠금 장치의 실패·무응답 기록 (드묾)<br>· recordDeviceFault(deviceId, fault, recordedAt): void |
@@ -242,9 +242,11 @@ QA-03 DA #1은 다음 위치에 나타난다.
 범례: 그림 5-7과 같다. × = 노드 중단으로 끝난 인스턴스, loop = 반복.<!-- 원본: `../diagrams/puml/ch5/behavior_qa02_failover.puml`, PNG: `../diagrams/puml/png/behavior_qa02_failover.png` -->
 
 QA-02 DA #1은 다음 위치에 나타난다.
-- **Timeout**: Load Balancer가 health check 3회 연속 실패(3초)로 노드 1을 경로에서 뺀다. 인식 리더기는 다른 노드로 재연결해 같은 통보를 다시 보낸다.
-- **lease와 조건부 갱신**: 노드 2의 ProcessReturn은 lease가 남은 행을 보고 새 처리를 시작하지 않는다. lease가 지나면 RecoverInterrupted가 takeOverExpired로 행을 넘겨받고, 조건부 갱신이라 한 노드만 넘겨받는다. 넘겨받은 뒤에는 queryLockStatus를 먼저 하고 결과대로 정리한다.
+- **Ping/Echo**: Load Balancer가 각 노드의 처리 프로세스에 1초마다 health check 요청을 보내, 3회 연속 응답이 없으면(멈춘 뒤 3초) 노드 1을 경로에서 뺀다. 이것은 새 요청의 경로 전환이며, 처리 행의 소유권은 바꾸지 않는다. 인식 리더기는 다른 노드로 재연결해 같은 통보를 다시 보낸다.
+- **lease와 조건부 갱신 (Timeout)**: 노드 2의 ProcessReturn은 lease가 남은 행을 보고 새 처리를 시작하지 않는다. 소유권은 lease가 거래 DB 시각으로 지난 뒤에만(멈춘 뒤 최대 10초) 옮겨진다. lease가 지나면 RecoverInterrupted가 takeOverExpired로 행을 넘겨받고, 조건부 갱신이라 한 노드만 넘겨받는다. 넘겨받은 뒤에는 queryLockStatus를 먼저 하고 결과대로 정리한다.
 - **버전 펜싱**: 넘겨받을 때 버전이 2로 오르므로, 되살아난 노드 1이 버전 1로 보내는 confirmReturn은 거부된다.
+
+그림 5-14는 대여·반납 노드 장애를 대표로 그렸다. 거래 DB 원본 장애는 DB 고가용성 관리 소프트웨어가 승격하고, TransactionDAC이 세대 번호를 확인해 새 원본에 다시 연결한 뒤 RecoverInterrupted가 같은 방식으로 정리한다(약 25초). Load Balancer 장애는 keepalived가 가상 IP를 넘기고 인식 리더기가 재연결해 재전송한다(약 6초). 시간 근거는 4장 QA-02 DA #1 소요 시간 표에 있다.
 
 ## Deployment View
 ## Deployment Model
@@ -267,7 +269,7 @@ QA-02 DA #1은 다음 위치에 나타난다.
 | C10 | 대여·반납·후속 처리·장비 감시 노드 → 앱 푸시 서버 | HTTPS | 3·6·3 → 1 | 반납 확정·확인 필요, 정비 필요·결제 실패·환불·재배치 추천, 고장·단절·복구 알림 | 앱 푸시 인터페이스 |
 | C11a | 대여·반납·후속 처리 노드 → 후속 작업 큐 브로커 | AMQP | 3 → 3, 6 → 3 | 판정 작업 적재: 대여·반납 노드는 일반 큐(초당 100건), 후속 처리 노드는 재투입 큐(RecheckInspection) | |
 | C11b | 후속 작업 큐 브로커 → 후속 처리 노드 | AMQP | 3 → 6 | 판정 작업 전달(재투입 큐 먼저). 후속 처리 노드가 브로커에 연결해 구독하면 브로커가 그 연결로 작업을 보내고, 노드는 처리 중 10초마다 연장하고 끝나면 ack를 보낸다 | |
-| C12 | 대여·반납·후속 처리·장비 감시 노드 → 거래 DB 서버 | SQL (TCP) | 3·6·3 → 1 (원본) | 반납·대여·예약 커밋(연결 풀 100), 판정 결과(그룹 20), 거치대 서비스 상태(그룹 10) | |
+| C12 | 대여·반납·후속 처리·장비 감시 노드 → 거래 DB 서버 | SQL (TCP) | 3·6·3 → 1 (원본) | 반납 커밋(반납 전용 70)·대여·예약 커밋(80), 판정 결과(그룹 20), 거치대 서비스 상태(그룹 10) | |
 | C13 | 대여·반납·후속 처리·조회 노드 → 정산 DB 서버 | SQL (TCP) | 3·6·3 → 1 (원본) | 예약 수수료 결제 기록, 정산·결제·취소 기록(초당 약 260건), 결제 이력 읽기 | |
 | C14 | 대여·반납·후속 처리·장비 감시·조회 노드 → 장비 상태 DB 서버 | SQL (TCP) | 3·6·3·3 → 1 (원본) | 잠금 장치 이상 기록·장비 복구 확인, 재배치 추천, 점검 결과·구간 lease, 장비 현황 읽기 | |
 | C15 | 조회·후속 처리 노드 → 조회용 복제본 서버 | SQL (TCP) | 3 → 2, 6 → 2 | 대여소 현황·이력 읽기(초당 약 3,000건), 확정 대여 읽기 | |
@@ -285,7 +287,7 @@ QA-02 DA #1은 다음 위치에 나타난다.
 - **동시에 유지하는 연결 수**: 장치가 종류별 50만~100만 대라 노드가 모든 장치와 연결을 유지하지 않는다.
   - 리더기 통보(C3·C5)만 상시 연결이다. 리더기가 언제든 통보할 수 있어야 하기 때문이다.
   - 시스템이 장치를 부르는 경로(C6~C8)는 요청마다 연결하고 응답을 받으면 닫는다. 동시 연결 수는 초당 요청 수 × 응답 시간(2장 장치 품질 수준, 4장 QA-04)으로 잡았다(표).
-  - DB 연결은 노드 그룹마다 연결 풀 상한을 둔다(C12: 대여·반납 100, 후속 처리 20, 장비 감시 10, QA-01).
+  - DB 연결은 노드 그룹마다 연결 풀 상한을 둔다(C12: 대여·반납 노드는 반납 전용 70과 대여·예약 80, 후속 처리 20, 장비 감시 10, QA-01).
 - **실행 환경과 Protocol**: 실행 환경은 그 노드가 받는 Protocol에 맞춘 SW 플랫폼이다.
   - 대여·반납·조회 노드: HTTP 요청을 받으므로 JRE 17 위의 Tomcat 10을 둔다. 대여·반납 노드는 리더기의 상시 TCP 연결(노드당 약 17만 개)도 받으므로 Netty를 함께 둔다. Netty는 비동기 I/O라 연결마다 스레드를 두지 않고 적은 스레드로 많은 연결을 유지해, 반납 통보를 대기 없이 처리한다(QA-01 성능).
   - 후속 처리·장비 감시 노드: 직접 받는 연결이 없고 브로커·DB·장치로 먼저 연결하므로 JRE 17만 둔다(C11b 작업 전달도 노드가 맺은 구독 연결로 받는다). 장치 응답 대기는 비동기 I/O로 처리해, 기다리는 동안 작업자를 붙잡지 않는다(QA-01, QA-04).

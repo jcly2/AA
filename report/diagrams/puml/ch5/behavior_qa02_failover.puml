@@ -31,17 +31,17 @@ RT1 -> TD1 : startReturn(bikeId, dockId, tagTime, noticeSeq, nodeId=1)
 TD1 --> RT1 : WorkItem(rentalId, version 1, lease 10초)
 RT1 -> LG1 : lock(dockId)
 LG1 -> LK : 잠금 명령(거치대 ID)
+destroy LG1
 |||
 destroy FC1
 destroy RT1
-destroy LG1
 destroy TD1
 note over FC1, TD1 : 노드 1 중단. 수신 확인을 보내지 못함
 
 loop health check 1초 간격
-  LB -> FC1 : health check(TCP 연결 확인)
+  LB -> FC1 : health check 요청(처리 프로세스 응답 확인)
 end
-note over LB : 3회 연속 응답 없음 → 노드 1을 경로에서 뺀다(3초, Timeout)
+note over LB : 3회 연속 응답 없음 → 노드 1을 경로에서 뺀다\n(멈춘 뒤 3초, 새 요청 경로 전환, Ping/Echo)
 
 RDR -> LB : 태그 인식 통보(거치대 ID, 자전거 ID, 인식 시각, 통보 일련번호)
 note right of RDR : 재연결 뒤 수신 확인을 받지 못한 통보를\n같은 통보 일련번호로 다시 보낸다
@@ -53,7 +53,7 @@ RT2 -> TD2 : startReturn(bikeId, dockId, tagTime, noticeSeq, nodeId=2)
 TD2 --> RT2 : WorkItem(기존 결과: 반납 처리 중, 소유 노드 1, lease 남음)
 note over RT2 : 새 처리를 시작하지 않고 진행 중인 처리의 결과를 기다린다.\n같은 호출로 결과를 다시 확인한다(가정 29)
 
-note over RC2 : lease 만료(최대 10초) 뒤 2초 주기 스캔
+note over RC2 : lease 만료(DB 시각, 멈춘 뒤 최대 10초) 뒤 2초 주기 스캔\n처리 소유권 전환(Timeout)
 RC2 -> TD2 : takeOverExpired(nodeId=2, maxCount)
 TD2 --> RC2 : WorkItemList(rentalId, 소유 노드 1 → 2, version 1 → 2)
 note right of TD2 : 조건부 갱신이라 한 노드만 넘겨받는다\n(Reconfiguration, Transactions)
@@ -80,6 +80,7 @@ deactivate RT2
 FC2 --> LB : Ack
 deactivate FC2
 LB --> RDR : Ack
+note over RT2, RC2 : 처리 중 요청 정리 완료: 멈춘 뒤 약 15초(목표 30초)
 
 note over FC1, TD2 : 노드 1이 되살아나 버전 1로 confirmReturn을 보내면 버전이 맞지 않아 거부된다(Time stamp, 버전 펜싱).\n노드는 lease가 2초 이상 남았을 때만 장치 명령을 보내므로, 옛 노드의 잠금 명령은 넘겨받기 전에 끝나 그 결과가 queryLockStatus에 나타난다
 @enduml
