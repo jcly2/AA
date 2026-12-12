@@ -286,48 +286,50 @@ QA-02는 대여·반납 처리나 그 데이터를 맡은 서버 노드 1대가 
 | 분류 | 전술 | 판단 | 이유 |
 | --- | --- | --- | --- |
 | Fault Detection | Ping/Echo | **채택** | Load Balancer가 대여·반납 노드의 처리 프로세스(health check 요청)를, 대기 Load Balancer가 사용 중인 Load Balancer를, DB 감시자 3대가 원본을 1초마다 확인하고, 3회 연속 응답이 없을 때만 멈춘 것으로 본다(3초). 한두 번의 일시 지연은 장애로 보지 않는다(①) |
-| | Heartbeat | **채택** | 처리 노드와 대기 노드 사이 생존 신호(DA #2), 원본의 lease 갱신(공통)(①) |
-| | Time stamp | **채택** (공통) | 처리 행 버전과 DB 세대 번호로 늦은 확정을 가려낸다(④) |
+| | Heartbeat | **채택** | 처리 노드와 대기 노드가 생존 신호를 주고받고, 원본은 감시자에게서 lease를 갱신받는다(①) |
+| | Time stamp | **채택** | 처리 행 버전과 DB 세대 번호로 늦은 확정을 가려내고, 처리 행 lease가 2초 이상 남았을 때만 장치 명령을 보내 늦은 명령을 막는다(④) |
 | | Condition monitoring | 보조 | crash는 징후 없이 일어나 30초 목표에는 쓰지 못한다. 복제 지연·사용률 경보로만 쓴다(위험 표) |
-| | Exception detection | **채택** | Timeout: 처리 행 lease가 끝나면 소유 노드가 멈춘 것으로 본다(DA #1)(②) |
+| | Exception detection | **채택** | Timeout: 처리 행 lease가 끝나면 소유 노드가 멈춘 것으로 보고, 원본 DB는 lease 갱신이 끊기면 스스로 쓰기를 멈춘다(②④) |
 | | Self-test | 제외 | 멈춘 노드는 자기 시험 결과도 보내지 못한다 |
 | | Sanity checking | 제외 | 문제는 결과 값의 오류가 아니라 노드 중단이다 |
-| | Voting | **채택** (공통) | DB 감시자 3대의 다수결로 원본 장애를 판정해, 감시자 1대의 오판으로 승격하지 않는다(①④) |
+| | Voting | **채택** | DB 감시자 3대의 다수결로 원본 장애를 판정해, 감시자 1대의 오판으로 승격하지 않는다(①④) |
 | Recovery: Preparation and Repair | Active Redundancy | 제외 | 모든 노드가 같은 요청을 병렬로 처리하면 잠금 명령이 여러 번 나가 이중 처리 0(④)과 충돌하고, 대여·반납 노드가 처리량의 배수로 늘어난다 |
-| | Passive Redundancy | **채택** | 처리 노드마다 warm spare를 둔다(DA #2). 거래 DB 동기 대기(공통)와 Load Balancer Active-Standby(DA #1)(①③) |
+| | Passive Redundancy | **채택** | 처리 노드의 warm spare, 거래 DB 동기 대기, Load Balancer Active-Standby가 멈춘 요소를 대신한다(①③) |
 | | Spare (cold) | 제외 | 재부팅과 상태 초기화가 끝나야 처리할 수 있어 30초를 넘긴다 |
-| | Exception handling | **채택** (공통) | 잠금 장치가 응답하지 않으면 "확인 필요"로 두고 관제 관리자에게 알린다(가정 28)(②) |
-| | Rollback | **채택** (공통) | 반납 중 잠금이 풀려 있으면 처리 상태를 되돌리고, 대여 중 잠겨 있으면 대여를 취소한다(②) |
+| | Exception handling | **채택** | 잠금 장치가 응답하지 않으면 "확인 필요"로 두고 관제 관리자에게 알린다(가정 28)(②) |
+| | Rollback | **채택** | 반납 중 잠금이 풀려 있으면 처리 상태를 되돌리고, 대여 중 잠겨 있으면 대여를 취소한다(②) |
 | | Software upgrade | 제외 | Stimulus는 crash이며, 계획 정비는 Environment에서 제외했다 |
 | | Retry | **채택** | 넘겨받은 노드가 상태를 조회한 뒤 처리를 이어 간다(②) |
 | | Ignore faulty behavior | 제외 | 늦은 확정은 Time stamp로 거부한다. 걸러 낼 오작동 출처가 Stimulus에 없다 |
 | | Degradation | 제외 | 대여·반납이 가장 중요한 기능이라 줄일 대상이 없다. 다른 처리를 뒤로 미루는 것은 QA-01 Design Decision에서 정했다 |
-| | Reconfiguration | **채택** | 멈춘 노드의 몫을 남은 노드에 다시 배정한다(DA #1)(①②) |
+| | Reconfiguration | **채택** | 멈춘 노드의 몫을 남은 노드에 다시 배정한다(①②) |
 | Recovery: Reintroduction | Shadow operation | 제외 | 고친 노드를 다시 넣는 운영 절차라 30초 재개와 관계없다 |
-| | State Resynchronization | **채택** | 처리 노드가 단계마다 대기 노드에 상태를 보낸다(DA #2). 승격 뒤 대기 DB가 새 원본을 따른다(공통)(②③) |
+| | State Resynchronization | **채택** | 처리 노드가 단계마다 대기 노드에 상태를 보내고, 승격 뒤 대기 DB가 새 원본을 따른다(②③) |
 | | Escalating Restart | 제외 | 재시작은 재개가 끝난 뒤의 재투입 절차다 |
 | Fault Prevention | Removal from service, Predictive model | 제외 | 예고 없는 crash가 Stimulus라 미리 빼거나 예측할 대상이 없다 |
 | | Exception prevention | 제외 | 코드 수준 기법이라 아키텍처 설계 범위가 아니다 |
-| | Increase competence set | **채택** (공통) | 재전송 통보나 중복 대여 요청이 진행 중 처리와 만나면, 오류를 내지 않고 같은 결과를 기다려 돌려준다(가정 29)(④) |
+| | Increase competence set | **채택** | 재전송 통보나 중복 대여 요청이 진행 중 처리와 만나면, 오류를 내지 않고 같은 결과를 기다려 돌려준다(가정 29)(④) |
 
 **대안 도출 2단계: 남은 전술을 "처리 중 상태를 어디에 두고 누가 넘겨받는가"로 묶기**
 
 | 전략 | 묶인 전술 | DA |
 | --- | --- | --- |
-| **상태를 공유 저장소에 두고 다시 배정한다**: 모든 노드가 처리하고 처리 상태는 거래 DB에만 둔다. 멈춘 노드의 몫은 lease가 끝난 뒤 남은 노드가 DB에서 찾아 넘겨받는다 | Reconfiguration + Ping/Echo(Load Balancer) + Exception detection(처리 행 lease Timeout) + Retry + Passive Redundancy(Load Balancer Active-Standby) | DA #1 다중 처리 노드와 DB lease 재배정 |
-| **상태를 대기 노드에 복제한다**: 처리 노드에 대기 노드를 두고 단계마다 상태를 보낸다. 멈추면 대기 노드가 받은 상태에서 이어 간다 | Passive Redundancy(warm spare) + Heartbeat(처리·대기 노드 사이) + State Resynchronization | DA #2 Active-Passive 구성과 처리 상태 체크포인트 |
+| **확정 기록을 두 곳 이상에 두고 원본을 하나로 지킨다** (③ 확정 기록 보존, ④ 이중 처리 방지): 거래 DB를 동기 복제하고, 감시자 다수결로 원본 장애를 판정하며, 옛 원본은 스스로 쓰기를 멈추고 노드는 세대 번호로 옛 원본을 피한다 | Passive Redundancy(거래 DB 동기 대기) + Ping/Echo·Heartbeat·Voting(DB 감시자) + Exception detection(Timeout: 원본 lease) + State Resynchronization(승격 뒤 대기 DB) + Time stamp(DB 세대 번호) | 두 DA 공통 |
+| **처리 행 하나로 중복·늦은 확정을 가리고 같은 규칙으로 정리한다** (② 처리 중 요청 정리, ④ 이중 처리 방지): 처리 행의 고유 키와 버전으로 중복 요청과 늦은 확정을 걸러 내고, 처리 중 요청은 잠금 장치 상태로 확정·취소하거나 "확인 필요"로 둔다 | Time stamp(처리 행 버전) + Increase competence set(재전송·중복 요청) + Exception handling("확인 필요") + Rollback(처리 상태 되돌림·대여 취소) | 두 DA 공통 |
+| **상태를 공유 저장소에 두고 다시 배정한다**: 모든 노드가 처리하고 처리 상태는 거래 DB에만 둔다. 멈춘 노드의 몫은 lease가 끝난 뒤 남은 노드가 DB에서 찾아 넘겨받는다 | Reconfiguration + Ping/Echo(Load Balancer) + Exception detection(처리 행 lease Timeout) + Retry + Passive Redundancy(Load Balancer Active-Standby) + Time stamp(lease 기준 장치 명령 차단) | DA #1 다중 처리 노드와 DB lease 재배정 |
+| **상태를 대기 노드에 복제한다**: 처리 노드에 대기 노드를 두고 단계마다 상태를 보낸다. 멈추면 대기 노드가 받은 상태에서 이어 간다 | Passive Redundancy(warm spare) + Heartbeat(처리·대기 노드 사이) + State Resynchronization + Retry | DA #2 Active-Passive 구성과 처리 상태 체크포인트 |
 
-두 DA에 공통인 전술(DB 감시의 Ping/Echo·Heartbeat·Voting, DB 동기 대기의 Passive Redundancy, Time stamp 펜싱, 정리 규칙의 Exception handling·Rollback, Increase competence set)은 아래 "두 DA 모두 다음은 같게 둔다"에 모았다.
+공통 전술의 세부 내용은 아래 "두 DA 모두 다음은 같게 둔다"에 적는다. 처리 중 요청 정리 규칙은 DA #1 절의 정리 규칙 표에 두며 두 DA가 같다.
 
 | DA | Title | 적용 Tactic·Pattern | 핵심 차이 |
 | --- | --- | --- | --- |
-| #1 | 다중 처리 노드와 DB lease 재배정 | Reconfiguration, Ping/Echo(Load Balancer health check), Exception detection(Timeout: 처리 행 lease 만료), Retry(넘겨받은 노드의 상태 조회·재처리), Passive Redundancy(Load Balancer Active-Standby) | 모든 노드가 평소에 함께 처리하고, 처리 상태는 DB에만 둔다. 멈춘 노드의 요청은 lease가 끝난 뒤 **다른 노드가 DB에서 찾아** 정리한다 |
-| #2 | Active-Passive 구성과 처리 상태 체크포인트 | Passive Redundancy(warm spare), Heartbeat(처리·대기 노드 사이), State Resynchronization(단계별 상태 전송) | 처리 노드에 대기 노드를 두고 처리 상태를 계속 복제한다. 멈추면 **대기 노드가 체크포인트에서 바로** 이어받는다 |
+| #1 | 다중 처리 노드와 DB lease 재배정 | Dispatcher Style(Load Balancer, QA-01 Design Decision과 같음), Reconfiguration, Ping/Echo(Load Balancer health check), Exception detection(Timeout: 처리 행 lease 만료), Retry(넘겨받은 노드의 상태 조회·재처리), Passive Redundancy(Load Balancer Active-Standby), Time stamp(lease 남은 시간으로 늦은 장치 명령 차단) | 모든 노드가 평소에 함께 처리하고, 처리 상태는 DB에만 둔다. 멈춘 노드의 요청은 lease가 끝난 뒤 **다른 노드가 DB에서 찾아** 정리한다 |
+| #2 | Active-Passive 구성과 처리 상태 체크포인트 | Passive Redundancy(warm spare), Heartbeat(처리·대기 노드 사이), State Resynchronization(단계별 상태 전송), Retry(넘겨받은 대기 노드의 상태 조회·재처리) | 처리 노드에 대기 노드를 두고 처리 상태를 계속 복제한다. 멈추면 **대기 노드가 체크포인트에서 바로** 이어받는다 |
 
 두 DA 모두 다음은 같게 둔다.
-- **거래 DB 동기 복제**: 원본 1대와 동기 대기 DB 2대를 서로 다른 랙에 둔다(가정값, Passive Redundancy). 원본은 대기 DB 1대 이상이 커밋 로그를 디스크에 기록(flush)했다고 응답해야 커밋 완료를 응답한다. 그래서 확인된 커밋은 늘 2곳 이상에 있고, 대기 DB 1대가 멈춰도 커밋은 계속된다. 원본이 멈추면 로그가 가장 앞선 대기 DB를 승격하므로, 노드 1대가 멈춰도 확정 기록을 잃지 않는다(RPO 0). 비동기 복제는 승격 직전 커밋을 잃을 수 있어 대안에서 뺐다. 정산 DB도 같게 둔다(승인 요청을 잃으면 이중 청구, QA-03). 장비 상태 DB는 비동기 대기 DB 1대만 둔다(다음 조회로 회복). 조회용 복제본 2대는 승격 뒤 새 원본을 따라 복제한다.
+- **거래 DB 동기 복제**: 원본 1대와 동기 대기 DB 2대를 서로 다른 랙에 둔다(가정값, Passive Redundancy). 원본은 대기 DB 1대 이상이 커밋 로그를 디스크에 기록(flush)했다고 응답해야 커밋 완료를 응답한다. 그래서 확인된 커밋은 늘 2곳 이상에 있고, 대기 DB 1대가 멈춰도 커밋은 계속된다. 원본이 멈추면 로그가 가장 앞선 대기 DB를 승격하므로, 노드 1대가 멈춰도 확정 기록을 잃지 않는다(RPO 0). 비동기 복제는 승격 직전 커밋을 잃을 수 있어 대안에서 뺐다. 정산 DB도 같게 둔다(승인 요청을 잃으면 이중 청구, QA-03). 장비 상태 DB는 비동기 대기 DB 1대만 둔다(다음 조회로 회복). 남은 대기 DB와 조회용 복제본 2대는 승격 뒤 새 원본을 따라 복제한다(State Resynchronization).
 - **DB 장애 판정과 펜싱**: DB 감시자 3대가 1초마다 원본을 확인하고, 2대 이상이 3회 연속 응답 없음을 확인하면 장애로 판정한다(Ping/Echo, Voting). 원본은 감시자 다수에게서 10초 lease를 갱신받는다(Heartbeat). 갱신이 끊기면 8초에 스스로 읽기 전용이 되어, **기존 연결을 포함한 모든 쓰기와 커밋을 거부한다**(Exception detection(Timeout)). 감시자는 10초가 지난 뒤에만 승격하고 DB 세대 번호(epoch)를 올린다(그 사이 2초는 시계 차이에 대비한 여유, 가정값). 승격 때 대기 DB가 옛 원본의 복제를 끊으므로, 옛 원본에 늦게 들어간 쓰기는 커밋 완료를 받지 못한다. 노드는 다시 연결할 때 세대 번호를 확인해 옛 원본에 쓰지 않는다(Time stamp). 그래서 네트워크가 갈라져도 원본이 동시에 2개가 되지 않는다.
-- **버전 기반 펜싱**: 처리 행의 고유 키는 반납이면 자전거 ID(부분 고유 제약으로 "반납 처리 중" 행 1개, 가정 29), 대여면 이용자 앱이 만든 요청 ID다(UC-02 E3). 재전송 통보나 중복 요청은 이 키로 기존 행을 찾는다. 진행 중이면 결과를 기다리고, 끝났으면 저장된 결과를 돌려준다. 처리 행에는 소유 노드 ID와 버전을 두며, 확정 커밋은 둘이 처리 시작 때와 같을 때만 성공한다. 넘겨받은 노드가 버전을 올리므로 되살아난 노드의 늦은 커밋은 거부된다(Time stamp, ④ 이중 처리 방지).
+- **버전 기반 펜싱**: 처리 행의 고유 키는 반납이면 자전거 ID(부분 고유 제약으로 "반납 처리 중" 행 1개, 가정 29), 대여면 이용자 앱이 만든 요청 ID다(UC-02 E3). 재전송 통보나 중복 요청은 이 키로 기존 행을 찾는다. 진행 중이면 결과를 기다리고, 끝났으면 저장된 결과를 돌려준다(Increase competence set). 처리 행에는 소유 노드 ID와 버전을 두며, 확정 커밋은 둘이 처리 시작 때와 같을 때만 성공한다. 넘겨받은 노드가 버전을 올리므로 되살아난 노드의 늦은 커밋은 거부된다(Time stamp, ④ 이중 처리 방지).
 
 QA-02는 가용성이라 노드 배치와 인계 경로가 비교 대상이므로, 두 DA 모두 Deployment View와 장애 시나리오 Behavior View로 비교한다. 컴포넌트 구조는 QA-01 Design Decision과 같고, 중단처리정리 (RecoverInterrupted)와 상태복제 (ReplicateState)만 더해진다.
 
