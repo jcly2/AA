@@ -604,7 +604,7 @@ QA-03은 처리 중 결제를 누가 추적하고 넘겨받는가가 비교 대�
 
 **그림 4-13. QA-03 DA #2 Deployment View (UML Deployment)**
 ![QA-03 DA #2 Deployment View](../diagrams/draw_io/png/qa03_da2_deployment.png)
-범례: 입체 상자 = Node(«device» = 서버·장치, «executionEnvironment» = 장비 안의 실행 환경(애플리케이션 런타임, DBMS), «external system» = 외부 시스템, [n] = 노드 수, {…} = 노드 1대 사양·역할), «artifact» 상자 = Artifact(실행 환경에 배치된 아티팩트. 이름은 담긴 컴포넌트이며, 컴포넌트 1개를 아티팩트 1개로 배포), 원통 = DB, 실선 = 통신 경로(글은 내용·양·주기, 양끝 숫자는 그 경로에 참여하는 노드 수로, 정산 마스터 쪽 1은 처리 노드만 배정함을 뜻함). 정산 마스터 [2]는 처리 노드와 대기 노드 2대이며, 정산마스터 (SettlementMaster)는 DA #2에서 더해지는 컴포넌트다(대상 분배·처리 중 추적·요청 속도 제어). 후속 처리 노드 [6]의 정산결제가 결제 작업자다. 정산 DB의 동기 대기 DB와 대여·반납 노드의 예약 수수료 결제 경로는 그림 4-11과 같이 생략했다.<!-- 원본: `../diagrams/draw_io/qa03_da2_deployment.drawio`(요소·연결 원본 `../diagrams/puml/qa03_da2_deployment.puml`에서 변환), PNG: `../diagrams/draw_io/png/qa03_da2_deployment.png` -->
+범례: 입체 상자 = Node(«device» = 서버·장치, «executionEnvironment» = 장비 안의 실행 환경(애플리케이션 런타임, DBMS), «external system» = 외부 시스템, [n] = 노드 수, {…} = 노드 1대 사양·역할), «artifact» 상자 = Artifact(실행 환경에 배치된 아티팩트. 이름은 담긴 컴포넌트이며, 컴포넌트 1개를 아티팩트 1개로 배포), 원통 = DB, 실선 = 통신 경로(글은 내용·양·주기, 양끝 숫자는 그 경로에 참여하는 노드 수로, 정산 마스터 쪽 1은 처리 노드만 배정함을 뜻함.), 아티팩트 가장자리의 작은 사각형 = Port, ○ = 제공 인터페이스, 반원 = 요구 인터페이스, 점선 화살표 = 호출 방향(요구 인터페이스 → 제공 인터페이스). 노드를 넘는 화살표는 원격 호출, 노드 안 화살표는 같은 실행 환경 안 호출이다. 정산 마스터 [2]는 처리 노드와 대기 노드 2대이며, 정산마스터 (SettlementMaster)는 DA #2에서 더해지는 컴포넌트다(대상 분배·처리 중 추적·요청 속도 제어). 후속 처리 노드 [6]의 정산결제가 결제 작업자다. 정산 DB의 동기 대기 DB와 대여·반납 노드의 예약 수수료 결제 경로는 그림 4-11과 같이 생략했다.<!-- 원본: `../diagrams/draw_io/qa03_da2_deployment.drawio`(요소·연결 원본 `../diagrams/puml/qa03_da2_deployment.puml`에서 변환), PNG: `../diagrams/draw_io/png/qa03_da2_deployment.png` -->
 
 정산마스터가 주고받는 인터페이스는 다음과 같다. IPaymentJob과 IPaymentJobReport가 DA #2에서 더해지고, 나머지는 그림 4-1에 있는 인터페이스다.
 
@@ -623,7 +623,7 @@ QA-03은 처리 중 결제를 누가 추적하고 넘겨받는가가 비교 대�
 
 **그림 4-14. QA-03 DA #2 Behavior View (승인 요청 뒤 작업자 1이 멈춤)**
 ![QA-03 DA #2 Behavior View](../diagrams/puml/png/qa03_da2_behavior.png)
-범례: 세로선 = 그림 4-13에 배치된 요소의 인스턴스(:타입, 괄호 안은 배치된 노드. :결제처리Timer는 UC-05의 Timer Actor. 정산 DB는 :정산DAC 뒤의 저장소라 따로 그리지 않고, 각 노드에 있는 :정산DAC 복사본을 한 세로선으로 묶음), 실선·채워진 화살촉 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, 노트 = 상태·조건 설명.<!-- 원본: `../diagrams/puml/qa03_da2_behavior.puml`, PNG: `../diagrams/puml/png/qa03_da2_behavior.png` -->
+범례: 세로선 = 그림 4-13에 배치된 요소의 인스턴스(:타입, 괄호 안은 배치된 노드. :결제처리Timer는 UC-05의 Timer Actor. 정산 DB는 :정산DAC 뒤의 저장소라 따로 그리지 않고, 각 노드에 있는 :정산DAC 복사본을 한 세로선으로 묶음), 실선·채워진 화살촉 = 요청·메시지, 점선 화살표 = 응답, 자기 화살표 = 내부 처리, alt = 조건 분기, × = 노드 중단, 노트 = 상태·조건 설명.<!-- 원본: `../diagrams/puml/qa03_da2_behavior.puml`, PNG: `../diagrams/puml/png/qa03_da2_behavior.png` -->
 
 ## Decision (1페이지 이내)
 **QA-03 결제 대행 시스템 응답 지연 시 결제 정합성**: DA #1 정산 노드들이 대상을 나누어 가져감 vs DA #2 정산 마스터가 대상을 나누어 줌

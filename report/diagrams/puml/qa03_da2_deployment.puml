@@ -6,7 +6,7 @@ skinparam nodesep 70
 skinparam ranksep 140
 left to right direction
 
-node "정산 마스터 [2] {Active-Passive, heartbeat 3회 누락 시 대기 노드가 넘겨받음}" as N_MS <<device>> {
+node "정산 마스터 [2] {Active-Passive, 결제처리 Timer 1분 주기로 분배}" as N_MS <<device>> {
   node "애플리케이션 런타임" as N_MS_EE <<executionEnvironment>> {
     artifact "정산마스터\n(SettlementMaster)" as A_MS <<artifact>>
     artifact "정산DAC\n(SettlementDAC)" as A_MSD <<artifact>>
@@ -21,7 +21,6 @@ node "후속 처리 노드 [6] {16 vCPU}" as N_AF <<device>> {
     artifact "반납영상DAC\n(ReturnImageDAC)" as A_VD <<artifact>>
     artifact "정산DAC\n(SettlementDAC)" as A_SD <<artifact>>
     artifact "거래DAC\n(TransactionDAC)" as A_TD <<artifact>>
-    artifact "거래복제본DAC\n(TransactionReplicaDAC)" as A_RDA <<artifact>>
   }
 }
 
@@ -48,14 +47,14 @@ A_MSD -[hidden]> A_MRDA
 A_ST -[hidden]> A_DM
 A_DM -[hidden]> A_VD
 A_SD -[hidden]> A_TD
-A_TD -[hidden]> A_RDA
 A_ST -[hidden]- A_SD
 
 N_MS "1" -- "2" RDB : 확정 대여 읽기
-N_MS "1" -- "1" SDB : 대상 조회·등록
-N_MS "1" -- "6" N_AF : 대상 50건 배정·토큰 초당 300건\nheartbeat 1초
-N_AF "6" -- "1" PG : 승인 요청·결과 조회\n토큰 안에서
+N_MS "1" -- "1" SDB : 대상 조회·등록\n인계 때 목록 재구성
+N_MS "1" -- "6" N_AF : 배정 50건, 토큰 300건/초\nheartbeat 1초
+N_AF "6" -- "1" PG : 승인·결과 조회(토큰 안)
 N_AF "6" -- "1" SDB : 결제 기록 먼저 기록\n결과 기록
-N_AF "6" -- "1" TDB : 대여 제한 표시\n미결제·확인 지연 발생·해소 때만, 초당 수 건
+N_AF "6" -- "1" TDB : 대여 제한 표시(초당 수 건)
 N_AF "6" -- "1" PUSH : 결제 결과 알림
+' Port·인터페이스(IPaymentJob, IPaymentJobReport, ISettlementRecord, IReplicaQuery)와 호출 점선(요구 → 제공)은 drawio 원본에서 그린다
 @enduml
