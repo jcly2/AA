@@ -484,7 +484,7 @@ QA-01 Design Decision을 기준 사례로 삼는다. 다른 QA 절도 아래 형
 | QA-01 비교 축 (12-11) | QA-01의 두 DA는 ② 네트워크·③ DB를 "두 DA의 공통 설계"로 같게 두고(저장소 분리, 처리별 거래 DB 연결 상한, 조회용 복제본, 장치망 대역 상한), 비교를 ① CPU·런타임(반납을 실행하는 노드)에 모은다. 반납은 거래 DB 연결 계정을 나눈다(반납 전용 70, 대여·예약 80, 다른 처리 30, 가정값) | 4장 QA-01 공통 설계 ②③ |
 | 다른 QA 결론 미리 쓰지 않기 (12-11) | QA-01 절은 뒤 QA 절에서 정하는 결론(QA-04 조회 주기·적응형 조회, QA-02 Load Balancer 이중화 등)을 이미 정한 것처럼 쓰지 않는다. "QA-0N의 Design Decision에서 정한다"로만 넘긴다 | 4장 QA-01 1단계 표 Manage Sampling Rate, Decision 표 QA-04 행 |
 | Decision 표 행 (12-11) | 4장 Decision 표 5개의 행은 QA-01~05와 구축 및 운영 비용으로 고정하고, 그 밖의 관련 QA(QA-09·11·12)는 표 아래 "표 밖 관련 QA" 주석에 둔다 | 4장 각 Decision, 3.6.1 Decision |
-| 4장 Deployment 표기 (12-12) | 교수 지적("글이 너무 길다")으로 4장 Deployment 그림의 선 글을 짧게 줄이고, 노드 사이·노드 안 인터페이스는 Port와 제공(○)·요구(반원) 기호, 요구 → 제공 점선 화살표로 보인다. 그림 4-13(QA-03 DA #2)에 먼저 적용했고 다른 Deployment 그림은 아직 그대로다. 같은 표기를 Structure View 그림 4-15·4-18(QA-04 DA #1·#2)에도 적용해 drawio로 다시 그렸다 | `report/diagrams/draw_io/qa03_da2_deployment.drawio`, `qa04_da1_structure.drawio`, `qa04_da2_structure.drawio`, 4장 그림 4-13·4-15·4-18 범례 |
+| 4장 Deployment 표기 (12-12) | 교수 지적("글이 너무 길다")으로 4장 Deployment 그림의 선 글을 짧게 줄이고, 노드 사이·노드 안 인터페이스는 Port와 제공(○)·요구(반원) 기호, 요구 → 제공 점선 화살표로 보인다. 그림 4-13(QA-03 DA #2)에 먼저 적용했고 다른 Deployment 그림은 아직 그대로다. 같은 표기를 Structure View 그림 4-15·4-18(QA-04 DA #1·#2)에도 적용해 drawio로 다시 그렸다. QA-04 Deployment 그림 4-16·4-19도 같은 표기로 다시 그리고, 선 글을 줄이며 연결 상한 10·관제·이용자 알림·Timer 주기를 넣었다 | `report/diagrams/draw_io/qa03_da2_deployment.drawio`, `qa04_da1_structure.drawio`, `qa04_da2_structure.drawio`, `qa04_da1_deployment.drawio`, `qa04_da2_deployment.drawio`, 4장 그림 4-13·4-15·4-16·4-18·4-19 범례 |
 
 결정을 새로 내리거나 바꾸면 이 표에 한 줄 추가한다. 표의 `review.md`, `discussion.md`는 `reviews/`에 있다.
 

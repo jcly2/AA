@@ -1,4 +1,5 @@
 @startuml
+' Port·인터페이스(IDeviceStatus, IEquipmentStatusRecord, ITransactionRecord, INotification)와 호출 점선(요구 → 제공)은 drawio 원본에서 그린다
 skinparam defaultFontName "Malgun Gothic"
 skinparam shadowing false
 skinparam linetype polyline
@@ -8,7 +9,7 @@ left to right direction
 
 node "대여소 장치 [400만] {인식 리더기·잠금 장치·카메라·키오스크}" as DEV <<external device>>
 
-node "장비 감시 노드 [5] {16 vCPU, 4대 + 예비 1대, 대여소 해시 구간 lease}" as N_MON <<device>> {
+node "장비 감시 노드 [5] {16 vCPU, 4대 + 예비 1대,\n장비점검 Timer 200초 주기}" as N_MON <<device>> {
   node "애플리케이션 런타임" as N_MON_EE <<executionEnvironment>> {
     artifact "장비상태조회\n(MonitorEquipment)" as A_HC <<artifact>>
     artifact "장비상태DAC\n(EquipmentStatusDAC)" as A_ED <<artifact>>
@@ -31,8 +32,8 @@ node "앱 푸시 서버" as PUSH <<external system>>
 A_HC -[hidden]> A_ED
 A_ED -[hidden]> A_TD
 
-DEV "*" -- "5" N_MON : 상태 조회·응답 평소 초당 약 2만 건\n단절 때 재조회·복구 감시 초당 약 1,000건 더함
-N_MON "5" -- "1" EDB : 결과·무응답 횟수, 구간 lease\n상태가 바뀐 장치만 쓰기
-N_MON "5" -- "1" TDB : 거치대 서비스 상태 변경(중지·판정 불가·안내 불가)\n지역 단절 때 대여소 단위 최대 500건
-N_MON "5" -- "1" PUSH : 관제 관리자 알림
+DEV "400만" -- "5" N_MON : 상태 조회 초당 약 2만 건\n단절 때 재조회·복구 감시\n약 1,030건 더함
+N_MON "5" -- "1" EDB : 결과·무응답 횟수,\n구간 lease
+N_MON "5" -- "1" TDB : 서비스 상태 변경\n최대 500건, 연결 상한 10
+N_MON "5" -- "1" PUSH : 관제·이용자 알림 요청
 @enduml

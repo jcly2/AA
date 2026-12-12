@@ -768,7 +768,7 @@ QA-04는 두 DA의 장비상태조회 (MonitorEquipment) 내부 구성(재조회
 
 **그림 4-16. QA-04 DA #1 Deployment View (UML Deployment)**
 ![QA-04 DA #1 Deployment View](../diagrams/draw_io/png/qa04_da1_deployment.png)
-범례: 입체 상자 = Node(«device» = 시스템의 서버, «external device» = 시스템 밖 장치·이용자 단말(2장 External Entity), «executionEnvironment» = 장비 안의 실행 환경(애플리케이션 런타임, DBMS), «external system» = 외부 시스템, [n] = 노드·장치 수, {…} = 노드 1대 사양·역할), «artifact» 상자 = Artifact(실행 환경에 배치된 아티팩트. 이름은 담긴 컴포넌트이며, 컴포넌트 1개를 아티팩트 1개로 배포), 원통 = DB, 실선 = 통신 경로(글은 내용·양, 양끝 숫자는 그 경로에 참여하는 노드·장치 수, * = 여러 대). 노드 수는 확대 규모(장치 400만 대) 기준이며, 현재 규모는 노드 구성 종합 표를 따른다. 장비 감시 노드 [10]은 10대 모두 평소에도 조회에 참여하며, 대여소 해시 구간을 lease로 나누어 맡는다. "9대 + 예비 1대"는 대기 노드가 따로 있다는 뜻이 아니다. 1대가 멈춰도 남은 9대가 사용률 70% 상한 안에서 처리하도록 정한 용량 여유(N+1)다. 장비 상태 DB의 비동기 대기 DB는 QA-02 Design Decision과 같아 생략했다.<!-- 원본: `../diagrams/draw_io/qa04_da1_deployment.drawio`(요소·연결 원본 `../diagrams/puml/qa04_da1_deployment.puml`, 배치는 손으로 정리), PNG: `../diagrams/draw_io/png/qa04_da1_deployment.png` -->
+범례: 입체 상자 = Node(«device» = 시스템의 서버, «external device» = 시스템 밖 장치·이용자 단말(2장 External Entity), «executionEnvironment» = 장비 안의 실행 환경(애플리케이션 런타임, DBMS), «external system» = 외부 시스템, [n] = 노드·장치 수, {…} = 노드 1대 사양·역할·주기), «artifact» 상자 = Artifact(실행 환경에 배치된 아티팩트. 이름은 담긴 컴포넌트이며, 컴포넌트 1개를 아티팩트 1개로 배포), 원통 = DB, 실선 = 통신 경로(글은 내용·양, 양끝 숫자는 그 경로에 참여하는 노드·장치 수), 아티팩트 가장자리의 작은 사각형 = Port, ○ = 제공 인터페이스, 반원 = 요구 인터페이스, 점선 화살표 = 호출 방향(요구 인터페이스 → 제공 인터페이스). 노드를 넘는 화살표는 원격 호출, 노드 안 화살표는 같은 실행 환경 안 호출이며, 인터페이스 이름은 그림 4-15와 같다. 장비점검 Timer는 노드 이름의 {…}에 주기로 적었다. 노드 수는 확대 규모(장치 400만 대) 기준이며, 현재 규모는 노드 구성 종합 표를 따른다. 장비 감시 노드 [10]은 10대 모두 평소에도 조회에 참여하며, 대여소 해시 구간을 lease로 나누어 맡는다. "9대 + 예비 1대"는 대기 노드가 따로 있다는 뜻이 아니다. 1대가 멈춰도 남은 9대가 사용률 70% 상한 안에서 처리하도록 정한 용량 여유(N+1)다. 장비 상태 DB의 비동기 대기 DB는 QA-02 Design Decision과 같아 생략했다.<!-- 원본: `../diagrams/draw_io/qa04_da1_deployment.drawio`(요소·연결 원본 `../diagrams/puml/qa04_da1_deployment.puml`, Port·인터페이스와 배치는 drawio에서 그림), PNG: `../diagrams/draw_io/png/qa04_da1_deployment.png` -->
 
 | 항목 | 값 (확대 규모 400만 대) |
 | --- | --- |
@@ -799,7 +799,7 @@ IStatusQuery·IQueryResult는 그림 4-15의 표와 같다.
 
 **그림 4-19. QA-04 DA #2 Deployment View (UML Deployment)**
 ![QA-04 DA #2 Deployment View](../diagrams/draw_io/png/qa04_da2_deployment.png)
-범례: 그림 4-16과 같다(노드 수는 확대 규모 기준). 장비 감시 노드 [5]는 4대 + 예비 1대(N+1)이며, 그림 4-16과 같이 5대 모두 평소에도 조회에 참여한다. 장치 쪽 경로의 양은 평소 조회와 지역 단절 때 더해지는 재조회·복구 감시다.<!-- 원본: `../diagrams/draw_io/qa04_da2_deployment.drawio`(요소·연결 원본 `../diagrams/puml/qa04_da2_deployment.puml`, 배치는 손으로 정리), PNG: `../diagrams/draw_io/png/qa04_da2_deployment.png` -->
+범례: 그림 4-16과 같다(노드 수는 확대 규모 기준). 장비 감시 노드 [5]는 4대 + 예비 1대(N+1)이며, 그림 4-16과 같이 5대 모두 평소에도 조회에 참여한다. 장치 쪽 경로의 양은 평소 조회와 지역 단절 때 더해지는 재조회·복구 감시(아래 표 ④ 행)다.<!-- 원본: `../diagrams/draw_io/qa04_da2_deployment.drawio`(요소·연결 원본 `../diagrams/puml/qa04_da2_deployment.puml`, Port·인터페이스와 배치는 drawio에서 그림), PNG: `../diagrams/draw_io/png/qa04_da2_deployment.png` -->
 
 | 항목 | 값 (확대 규모 400만 대) |
 | --- | --- |
