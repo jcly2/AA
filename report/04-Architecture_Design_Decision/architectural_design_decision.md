@@ -756,8 +756,8 @@ QA-04는 두 DA의 장비상태조회 (MonitorEquipment) 내부 구성(재조회
 **핵심 기법**: 모든 장치를 80초마다 한 번씩 조회한다(Ping/Echo). 노드 안의 주기 스케줄러가 맡은 구간의 장치를 80초에 고르게 나누어 조회 순서를 정한다. 3회 무응답은 이어지는 세 주기에서 확인한다.
 
 **그림 4-15. QA-04 DA #1 Structure View (UML Component Type, 장비상태조회의 내부 구성)**
-![QA-04 DA #1 Structure View](../diagrams/puml/png/qa04_da1_structure.png)
-범례: 폴더 모양 묶음 = package(괄호 안은 그 그룹의 노드 수), 컴포넌트 아이콘 사각형 = Component, «external» = 외부 장치·시스템, 큰 컴포넌트 안의 컴포넌트 = 그림 4-1의 장비상태조회를 안에서 나눈 부품, 컴포넌트 경계의 작은 사각형 = Port(상태조회GW가 rDevice로 장치와 이어짐), 원(ball)과 반원(socket)의 맞물림 = 인터페이스의 제공·요구, 화살표 = Timer의 주기 신호. INotification은 2장의 앱 푸시 인터페이스다.<!-- 원본: `../diagrams/puml/qa04_da1_structure.puml`, PNG: `../diagrams/puml/png/qa04_da1_structure.png` -->
+![QA-04 DA #1 Structure View](../diagrams/draw_io/png/qa04_da1_structure.png)
+범례: 폴더 모양 묶음 = package(괄호 안은 그 그룹의 노드 수. 확대 규모(장치 400만 대) 기준으로, 9대 + 예비 1대(N+1)이며 10대 모두 평소에도 조회에 참여한다), 컴포넌트 아이콘 사각형 = Component, «external» = 외부 장치·시스템, 큰 컴포넌트 안의 컴포넌트 = 그림 4-1의 장비상태조회를 안에서 나눈 부품, 컴포넌트 경계의 작은 사각형 = Port(상태조회GW가 rDevice로 장치와 이어짐), 원(ball) = 제공 인터페이스, 반원(socket) = 요구 인터페이스, 점선 화살표 = 요구 쪽에서 제공 쪽으로 향하는 의존, 실선 화살표 = Timer의 주기 신호, 검은 점 = 한 인터페이스를 여러 장치가 제공함. INotification은 2장의 앱 푸시 인터페이스다.<!-- 원본: `../diagrams/draw_io/qa04_da1_structure.drawio`(요소·연결 원본 `../diagrams/puml/qa04_da1_structure.puml`, 배치는 손으로 정리), PNG: `../diagrams/draw_io/png/qa04_da1_structure.png` -->
 
 장비상태조회 안의 부품이 주고받는 인터페이스는 다음과 같다. 장치·데이터 접근과의 인터페이스(IDeviceStatus, IEquipmentStatusRecord, ITransactionRecord)는 그림 4-1과 같다. 그림 4-1에서 장비상태조회가 요구하던 IEquipmentStatusRecord는 안에서 주기스케줄러 (ScheduleCheck)(점검 목록, 구간 lease), 판정 (JudgeFault)(결과, 무응답 횟수), DA #2의 재조회 (RecheckDevice)(구간을 넘겨받을 때 큐 재구성)가 쓴다.
 
