@@ -9,7 +9,7 @@ title sd UC-02 자전거 대여 (단계 1~9, A1~A3, E1~E4)
 
 participant ":이용자 앱" as APP <<external>>
 box ":대여·반납 노드" #F7F7F7
-  participant ":RentalFC" as FC
+  participant ":RentalFrontController" as FC
   participant ":ProcessRental" as RN
   participant ":TransactionDAC" as TD
   participant ":EquipmentStatusDAC" as ED

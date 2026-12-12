@@ -11,7 +11,7 @@ box ":후속 작업 큐 브로커" #F7F7F7
   participant ":후속작업큐" as MQ
 end box
 box ":후속 처리 노드" #F7F7F7
-  participant ":InspectionFC" as QF
+  participant ":InspectionFrontController" as QF
   participant ":InspectDamage" as DM
   participant ":TransactionDAC" as TD
   participant ":CameraGW" as CG

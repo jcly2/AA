@@ -11,12 +11,18 @@ PNG는 draw.io에서 내보내거나 렌더 도구로 만든다(../draw_io/png/)
   같은 줄의 이웃 컴포넌트끼리는 결합 기호를 옆으로 눕혀 잇는다. 수평선 순서는 선이 서로 가로지르는 수가 가장 적은 순서다.
 - 노드 밖과의 연결: 위쪽 끝의 ball/socket은 노드 밖에서 오는 요청·주기 호출, 아래쪽 끝의 socket은 장치·외부 시스템·DB의 인터페이스다.
 - Strict: 모든 연결 끝에 Port(작은 사각형)를 두고 이름을 컴포넌트 안에 적는다. 제공 Port는 p, 요구 Port는 r로 시작한다.
-  노드 밖과 통신하는 Port에는 통신 방식과 상대 수 [n]을, 노드 안 Port에는 «call»을 붙인다.
+  Port 이름 아래에 인터페이스를 적고, 노드 밖과 통신하는 Port에만 통신 방식과 상대 수 [n]을 붙인다(노드 안 method call은 표시 없음).
+- 컴포넌트 이름 아래 {…} = 컴포넌트 Multiplicity(인스턴스 수와 QA 근거 수).
+- Simplified 오른쪽에 노드 안 제공 인터페이스의 정의(«interface», operation)를 둔다. operation은 5장 Component List에서 읽는다.
   큰 컴포넌트(MonitorEquipment)는 바깥 Port가 같은 이름의 부품 Port와 이어진다(Delegation).
 """
 import html
 import itertools
 import os
+import re
+
+MD = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '05-Architectural_Design_Description',
+                  'architectural_design_description.md')
 
 FONT = 'fontFamily=Malgun Gothic;fontSize=14;'
 INK = 'strokeColor=#181818;'
@@ -27,7 +33,7 @@ USE = DEP                 # Strict: 요구 socket → 제공 ball 의존(use)
 CW, CH = 140, 56          # 컴포넌트 최소 폭·높이(Simplified)
 PW, PH = 220, 84          # 부품(큰 컴포넌트 안) 최소 폭·높이
 TAB = 48                  # 층 탭 높이
-LANE_SP = {False: 16, True: 22}   # 수평선 간격 (Simplified, Strict)
+LANE_SP = {False: 20, True: 22}   # 수평선 간격 (Simplified, Strict)
 GAP = 24                  # 아래 줄 컴포넌트 사이
 SP_TOP = 132              # 위쪽 연결점(결합 기호) 간격
 SP_BOT = {False: 26, True: 64}    # 아래쪽 연결점 간격 (Simplified, Strict)
@@ -45,9 +51,14 @@ def short(i):
 NODES = {
     "rental": dict(
         title="대여·반납 노드 [3] (16 vCPU, 1대 + 예비 2대, 모두 처리)",
-        presentation=[("FC_DEV", "ReturnFC"), ("FC_RN", "RentalFC")],
-        business=[("BL_RT", "ProcessReturn"), ("BL_RN", "ProcessRental"), ("BL_RC", "RecoverInterrupted")],
-        system=[("GW_MQ", "InspectionQueueGW"), ("GW_PUSH", "PushGW"), ("GW_LK", "LockGW"), ("GW_KS", "KioskGW")],
+        count=3, md="## 대여·반납 노드",
+        mult={"FC_DEV": "{3, 노드당 리더기 연결 약 17만}", "BL_RC": "{3, 2초 주기}",
+              "DA_TX": "{3, 연결 반납 70·대여 80}"},
+        presentation=[("FC_DEV", "ReturnFrontController"), ("FC_RN", "RentalFrontController")],
+        business=[("BL_RT", "ProcessReturn"), ("BL_RN", "ProcessRental"), ("BL_RV", "ProcessReservation"), ("BL_RC", "RecoverInterrupted")],
+        sp_top=160,                      # IReturnRecord·IRentalRecord 이름이 겹치지 않게
+        pull=1.0,                        # 업무 컴포넌트를 쓰는 쪽 위로 당기고, 아래 줄 순서를 바꿔 선 교차를 28 → 22로 줄였다
+        system=[("GW_MQ", "InspectionQueueGW"), ("GW_LK", "LockGW"), ("GW_KS", "KioskGW"), ("GW_PUSH", "PushGW")],
         data=[("DA_TX", "TransactionDAC"), ("DA_EQ", "EquipmentStatusDAC")],
         ext_top={"FC_DEV": ("ITagNotice", "ball", "pTagNotice «TCP» [1]"),
                  "FC_RN": ("IRentalRequest", "ball", "pRentalRequest «HTTP» [1]")},
@@ -55,7 +66,7 @@ NODES = {
                     "GW_LK": ("ILockDevice", "rLockDevice «TCP» [*]"), "GW_KS": ("IKioskDevice", "rKioskDevice «TCP» [*]"),
                     "DA_TX": ("ITransactionData", "rTransactionData «SQL» [1]"), "DA_EQ": ("IEquipmentStatusData", "rEquipmentStatusData «SQL» [1]")},
         # (인터페이스, 제공 컴포넌트, [요구 컴포넌트]). 요구 컴포넌트가 없으면 위쪽 끝의 ball(노드 밖·주기 호출)
-        links=[("IReturnNotice", "BL_RT", ["FC_DEV"]), ("IRental", "BL_RN", ["FC_RN"]),
+        links=[("IReturnNotice", "BL_RT", ["FC_DEV"]), ("IRental", "BL_RN", ["FC_RN"]), ("IReservation", "BL_RV", ["FC_RN"]),
                ("IInspectionJob", "GW_MQ", ["BL_RT"]), ("INotification", "GW_PUSH", ["BL_RT", "BL_RC"]),
                ("ILock", "GW_LK", ["BL_RT"]), ("IUnlock", "GW_LK", ["BL_RN"]),
                ("ILockStatus", "GW_LK", ["BL_RT", "BL_RN", "BL_RC"]), ("IDisplay", "GW_KS", ["BL_RT", "BL_RN", "BL_RC"]),
@@ -63,8 +74,11 @@ NODES = {
                ("ITakeover", "DA_TX", ["BL_RC"]), ("IDeviceFault", "DA_EQ", ["BL_RT", "BL_RN", "BL_RC"])]),
     "followup": dict(
         title="후속 처리 노드 [6] (16 vCPU, 5대 + 예비 1대, 모두 처리)",
+        count=6, md="## 후속 처리 노드",
+        mult={"DA_TX": "{6, 그룹 연결 상한 20}"},
+        sp_top=170,                      # IPendingInspection·IRentalRestriction 등 긴 이름이 겹치지 않게
         pull=0.5,                        # 컴포넌트가 많아 업무 컴포넌트를 쓰는 쪽으로 당겨야 선이 덜 꼬인다
-        presentation=[("FC_MQ", "InspectionFC")],
+        presentation=[("FC_MQ", "InspectionFrontController")],
         business=[("BL_DM", "InspectDamage"), ("BL_RQ", "RecheckInspection"), ("BL_ST", "SettleFees"), ("BL_PAY", "PayFee")],
         system=[("GW_CM", "CameraGW"), ("GW_KS", "KioskGW"), ("GW_MQ", "InspectionQueueGW"), ("GW_PUSH", "PushGW"),
                 ("GW_PG", "PaymentGW")],
@@ -85,6 +99,8 @@ NODES = {
                ("IPaymentRecord", "DA_ST", ["BL_PAY"]), ("IBillingKey", "DA_ST", ["BL_PAY"])]),
     "monitor": dict(
         title="장비 감시 노드 [3] (16 vCPU, 2대 + 예비 1대, 구간 lease)",
+        count=3, md="## 장비 감시 노드",
+        mult={"BL_HC": "{3, 대여소 구간 lease로 나눔}", "DA_TX": "{3, 그룹 연결 상한 10}"},
         presentation=[],
         business=[("BL_HC", "MonitorEquipment")],
         parts={"BL_HC": [("SC", "ScheduleCheck\n(200초에 구간 장치 배치,\n구간 lease·주기 완료 기록)"),
@@ -101,6 +117,20 @@ NODES = {
                ("IStatusQuery", "GW_DS", ["SC", "RQ"]), ("INotification", "GW_PUSH", ["JD"]),
                ("ICheckAssignment", "DA_EQ", ["SC"]), ("IEquipmentStatusRecord", "DA_EQ", ["JD"]),
                ("IAbnormalDevice", "DA_EQ", ["RQ"]), ("IDockService", "DA_TX", ["JD"])]),
+    "query": dict(
+        title="조회 노드 [3] (16 vCPU, 2대 + 예비 1대, 모두 처리)",
+        count=3, md="## 조회 노드",
+        mult={"DA_RP": "{3, 복제본 2대에 번갈아}"},
+        presentation=[("FC_Q", "QueryFrontController")],
+        business=[("BL_Q", "QueryStation")],
+        system=[],
+        data=[("DA_RP", "TransactionReplicaDAC"), ("DA_ST", "SettlementDAC"), ("DA_EQ", "EquipmentStatusDAC")],
+        ext_top={"FC_Q": ("IQueryRequest", "ball", "pQueryRequest «HTTP» [1]")},
+        ext_bottom={"DA_RP": ("ITransactionQuery", "rTransactionQuery «SQL» [2]"),
+                    "DA_EQ": ("IEquipmentStatusData", "rEquipmentStatusData «SQL» [1]"),
+                    "DA_ST": ("ISettlementData", "rSettlementData «SQL» [1]")},
+        links=[("IStationQuery", "BL_Q", ["FC_Q"]), ("IStationView", "DA_RP", ["BL_Q"]),
+               ("IPaymentHistory", "DA_ST", ["BL_Q"]), ("IEquipmentView", "DA_EQ", ["BL_Q"])]),
 }
 
 
@@ -209,9 +239,43 @@ def order_lanes(segs):
     return best
 
 
+PLH = 50                  # Port 이름 상자 높이(3줄)
+
+
+def iface_ops(spec):
+    """5장 Component List 표에서 이 노드의 인터페이스별 operation을 읽는다. {인터페이스: [operation, ...]}"""
+    text = open(MD, encoding='utf-8').read()
+    if spec.get("_all"):
+        sec = text
+    else:
+        sec = text[text.index(spec["md"] + "\n"):]
+    if not spec.get("_all"):
+        sec = sec[sec.index("## Component List"):]
+        sec = sec[:sec.index("\n## ", 5)]
+    ops = {}
+    for line in sec.splitlines():
+        cols = [c.strip() for c in line.strip().strip('|').split('|')]
+        if len(cols) < 5 or not cols[3].startswith('I'):
+            continue
+        found = []
+        for m in re.finditer(r'· ([A-Za-z]\w*\([^)]*\)(?:: [\w\[\]]+)?)', cols[4]):
+            found.append(m.group(1))
+        if found or cols[3] not in ops:
+            ops[cols[3]] = found
+    if not spec.get("_all"):                     # "대여·반납 노드와 같음"이면 다른 노드의 정의를 쓴다
+        every = iface_ops({"_all": True})
+        for i, o in ops.items():
+            if not o:
+                ops[i] = every.get(i, [])
+    return ops
+
+
 def plabel(name):
-    # Port 이름 아래 줄에 stereotype(과 Multiplicity)을 적는다. 노드 안 Port는 «call»
-    return name.replace(' «', '<br>«', 1) if '«' in name else name + '<br>«call»'
+    """Port 이름 · 인터페이스 · (노드 밖과 통신하는 Port만) 통신 방식과 상대 수.
+    작성 안내 26쪽: 일반 method call/return은 stereotype을 붙이지 않는다. 32쪽: "Port 이름: 인터페이스"."""
+    base, _, rest = name.partition(' «')
+    label = '%s:<br>I%s' % (base, base[1:])
+    return label + ('<br>«' + rest if rest else '')
 
 
 def build(spec, strict):
@@ -294,10 +358,12 @@ def build(spec, strict):
         W[c] = max(base, SP_TOP * nt + 10 if nt > 1 else 0, SP_BOT[strict] * nb + 40)
         label = dict(spec["presentation"] + spec["business"] + spec["system"] + spec["data"]).get(c, "")
         W[c] = max(W[c], int(len(label) * 10.5) + 56)   # 영문 이름(굵게 14pt)과 아이콘
+        m = spec["mult"].get(c, '{%d}' % spec["count"])
+        W[c] = max(W[c], sum(12 if ord(ch) > 0x3000 else 7 for ch in m) + 40)   # Multiplicity(12pt)
         if strict and c in spec.get("ext_top", {}):
             W[c] = max(W[c], int(len(spec["ext_top"][c][2]) * 7.5) + 80)  # 위쪽 Port 이름과 아이콘
-        body = PH - 20 if c in parent else CH - 20
-        H[c] = body + 20 if not strict else (36 if nt else 10) + body + 34 * tiers(c) + 4
+        body = PH - 20 if c in parent else CH - 20 + 18
+        H[c] = body + 20 if not strict else (52 if nt else 10) + body + PLH * tiers(c) + 4
     side_pairs = {frozenset((p, c)) for _, p, c in side}
 
     def gap(a, b, base):
@@ -331,6 +397,8 @@ def build(spec, strict):
         x, boxes = 40, {}
         for key in ("system", "data"):
             ids = [c for c, _ in spec[key]]
+            if not ids:                                  # 장치·외부 시스템을 쓰지 않는 노드(조회)는 system access 층이 없다
+                continue
             n0, w0 = len(top[ids[0]]), W[ids[0]]
             first_off = (w0 - SP_TOP * n0) // 2 + SP_TOP // 2 if n0 > 1 else w0 // 2
             left_pad = max(30, 150 - first_off)          # 첫 연결선이 층 탭 글자를 지나지 않게
@@ -359,8 +427,14 @@ def build(spec, strict):
                 tx.append(X[prov] + W[prov] * (kk + 1) // (len(top[prov]) + 1))
         centre = even + pull * (sum(tx) / len(tx) - even) if tx else even
         X[c] = int(centre) - W[c] // 2
+    fcw = {}                                     # 업무 컴포넌트 위에 놓일 FrontController 폭(서로 겹치지 않게)
+    for i, prov, clients in down:
+        if row[clients[0]] == 'P' and prov in X:
+            fcw[prov] = max(fcw.get(prov, 0), max(W[c] for c in clients))
     for a, b in zip(bl, bl[1:]):
         X[b] = max(X[b], X[a] + W[a] + gap(a, b, 60))
+        if a in fcw and b in fcw:
+            X[b] = max(X[b], X[a] + W[a] // 2 + (fcw[a] + fcw[b]) // 2 + 60 - W[b] // 2)
     over = X[bl[-1]] + W[bl[-1]] - (total_w - 40)
     if over > 0:
         X[bl[-1]] -= over
@@ -377,10 +451,19 @@ def build(spec, strict):
         items = [it for it in top[c]]
         k = [it[1] for it in items].index(i)
         return slot_x(c, k, len(items), 'top')
+    fc_x = {}                                    # FrontController 아래로 가는 연결의 x
     for i, prov, clients in down:
         if row[clients[0]] == 'P':
             for c in clients:
-                X[c] = top_x(prov, i) - W[c] // 2
+                fc_x.setdefault(c, []).append(top_x(prov, i))
+    for c, xs in fc_x.items():                   # 업무 컴포넌트 여럿을 부르면 그 연결들을 모두 덮도록 넓힌다
+        if len(xs) > 1:
+            W[c] = max(W[c], max(xs) - min(xs) + 120)
+        X[c] = (min(xs) + max(xs)) // 2 - W[c] // 2
+    for i, prov, clients in down:                # 그 연결의 요구 Port는 아래 업무 컴포넌트의 제공 Port와 같은 x
+        if row[clients[0]] == 'P':
+            for c in clients:
+                fixed[(c, 'bot', [it[1] for it in bot[c]].index(i))] = top_x(prov, i)
 
     # ---- 세로 위치
     S = 18 if strict else 0
@@ -403,7 +486,7 @@ def build(spec, strict):
     comp_deleg = {}
     for comp, ps in parts.items():
         bus_lanes = len(comp_bus[comp])
-        y = Y[comp] + 44
+        y = Y[comp] + (64 if spec.get("mult", {}).get(comp) else 44)   # 이름 아래 {…} 줄과 겹치지 않게
         lane_y = {}
         for k, b in enumerate(comp_bus[comp]):
             lane_y[b[0]] = y + 6 + k * LANE
@@ -462,20 +545,24 @@ def build(spec, strict):
     if spec["presentation"]:
         d.layer("presentation", 10, P_TOP, total_w - 10, P_BOT - P_TOP)
     d.layer("business logic", 10, B_TOP, total_w - 10, B_BOT - B_TOP)
-    d.layer("system access", low_boxes["system"][0], L_TOP, low_boxes["system"][1] - low_boxes["system"][0],
-            L_BOT - L_TOP)
+    if "system" in low_boxes:
+        d.layer("system access", low_boxes["system"][0], L_TOP, low_boxes["system"][1] - low_boxes["system"][0],
+                L_BOT - L_TOP)
     d.layer("data access", low_boxes["data"][0], L_TOP, low_boxes["data"][1] - low_boxes["data"][0], L_BOT - L_TOP)
 
     # ---- 컴포넌트
     for c in names:
         if c in parts:
-            d.component('<b>%s</b>' % names[c], X[c], Y[c], W[c], H[c], 12)
+            d.component('<b>%s</b><br><span style="font-size:12px">%s</span>'
+                        % (names[c], html.escape(spec["mult"].get(c, '{%d}' % spec["count"]))), X[c], Y[c], W[c], H[c], 12)
             continue
         lines = names[c].split('\n')
         label = '<b>%s</b>' % lines[0]
+        if c not in parent:                      # 컴포넌트 Multiplicity(작성 안내 32·34쪽 {…}, 36쪽)
+            label += '<br><span style="font-size:12px">%s</span>' % html.escape(spec["mult"].get(c, '{%d}' % spec["count"]))
         if len(lines) > 1:
             label += '<br><span style="font-size:12px">%s</span>' % '<br>'.join(lines[1:])
-        pad = (40 if top[c] else 12) if strict else (12 if c in parent else 20)
+        pad = (56 if top[c] else 12) if strict else (12 if c in parent else 20)
         d.component(label, X[c], Y[c], W[c], H[c], pad)
 
     ports = []                                   # (x, y, 이름, 위치)
@@ -565,8 +652,8 @@ def build(spec, strict):
             lname, rlabel = (rname, pname_) if direction == 'west' else (pname_, rname)
             d.port(left, my)
             d.port(right, my)
-            d.text(plabel(lname), left + 8, my - 40, 100, 34, 'left', 'bottom', PFS)
-            d.text(plabel(rlabel), right - 108, my - 40, 100, 34, 'right', 'bottom', PFS)
+            d.text(plabel(lname), left + 8, my - 56, 100, PLH, 'left', 'bottom', PFS)
+            d.text(plabel(rlabel), right - 108, my - 56, 100, PLH, 'right', 'bottom', PFS)
 
     # ---- 큰 컴포넌트 안: 위쪽 수평선(여러 부품이 쓰는 인터페이스), Delegation(Strict)
     for comp in parts:
@@ -632,7 +719,9 @@ def build(spec, strict):
     for i, prov, cl in (low_down if not strict else []):
         others = [p[0] for j, _, cl2 in low_down if j != i for p in client_points(j, cl2)]
         if any(abs(x - target[i]) < 12 for x in others):
-            cand = [x for x in range(X[prov] + 20, X[prov] + W[prov] - 19, 2)]
+            mates = [target[j] for j, p2, _ in low_down if p2 == prov and j != i]   # 같은 컴포넌트의 이웃 결합 기호(이름 폭)
+            cand = [x for x in range(X[prov] + 20, X[prov] + W[prov] - 19, 2) if all(abs(x - m) >= 120 for m in mates)] \
+                or [target[i]]
             target[i] = max(cand, key=lambda nx: (min(min(abs(x - nx) for x in others), 24), -abs(nx - target[i])))
     segs = {i: ([p[0] for p in client_points(i, cl)], target[i]) for i, _, cl in low_down}
     for k, i in enumerate(order_lanes(segs)):
@@ -696,25 +785,46 @@ def build(spec, strict):
         d.port(x, y)
         if where == 'top':
             if any(x == q[0] and q[3] == 'top' and q[1] != y for q in ports):   # Delegation으로 위아래가 이어진 Port
-                d.text(plabel(name), x + 10, y + 7, 120, 34, 'left', 'top', PFS)
+                d.text(plabel(name), x + 10, y + 7, 120, PLH, 'left', 'top', PFS)
             else:
-                d.text(plabel(name), x - 60, y + 7, 120, 34, 'center', 'top', PFS)
+                d.text(plabel(name), x - 60, y + 7, 120, PLH, 'center', 'top', PFS)
         elif where == 'bot':
             t = pt[4] % 2 if len([q for q in ports if q[3] == 'bot' and q[1] == y and abs(q[0] - x) < 70 and q[0] != x]) else 0
-            d.text(plabel(name), x - 60, y - 7 - 34 * (t + 1), 120, 34, 'center', 'bottom', PFS)
+            d.text(plabel(name), x - 60, y - 7 - PLH * (t + 1), 120, PLH, 'center', 'bottom', PFS)
         else:                                       # 큰 컴포넌트의 바깥 Port: 이름을 밖에 둔다
-            d.text(plabel(name), x + 14, y + 4, 120, 34, 'left', 'top', PFS)
+            d.text(plabel(name), x + 14, y + 4, 120, PLH, 'left', 'top', PFS)
 
     # ---- Layer 의존(점선 화살표, 층 상자 바깥)
     if spec["presentation"]:
         d.line([(total_w - 50, P_BOT), (total_w - 50, B_TOP + TAB)], DEP)
     bm = B_TOP + (B_BOT - B_TOP) // 2
-    sl, _ = low_boxes["system"]
+    sl, _ = low_boxes.get("system", low_boxes["data"])
     _, dr = low_boxes["data"]
     d.line([(10, bm), (-20, bm), (-20, L_TOP + TAB + 40), (sl, L_TOP + TAB + 40)], DEP)
-    d.line([(total_w, bm), (max(total_w, dr) + 30, bm), (max(total_w, dr) + 30, L_TOP + TAB + 40),
-            (dr, L_TOP + TAB + 40)], DEP)
+    if "system" in low_boxes:
+        d.line([(total_w, bm), (max(total_w, dr) + 30, bm), (max(total_w, dr) + 30, L_TOP + TAB + 40),
+                (dr, L_TOP + TAB + 40)], DEP)
     d.text(spec["title"], 0, (P_TOP if spec["presentation"] else B_TOP) - 36, total_w, align='center', size=15)
+    if not strict and spec.get("iface_boxes", False):   # 인터페이스 정의(작성 안내 32·33쪽): 노드 안에서 제공하는 인터페이스
+        ops = iface_ops(spec)
+        order = [i for _, (i, kind, _) in spec["ext_top"].items() if kind == 'ball'] + [l[0] for l in spec["links"]]
+        # 그림 아래에 줄지어 놓는다(한 줄이 그림 폭을 넘으면 다음 줄)
+        right = max(total_w, low_boxes["data"][1])
+        x, y, row_h = 10, L_BOT + 130, 0
+        for i in order:
+            lines = ['+ ' + o for o in ops.get(i, [])]
+            w = max([int(len(i) * 8.5) + 30] + [int(len(t) * 6.6) + 24 for t in lines])
+            h = 46 + 17 * max(len(lines), 1)
+            if x + w > right and x > 10:
+                x, y, row_h = 10, y + row_h + 24, 0
+            body = '<br>'.join(html.escape(t) for t in lines)
+            d.vertex('<i>«interface»</i><br><b>%s</b>' % i,
+                     'swimlane;startSize=36;html=1;whiteSpace=nowrap;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;'
+                     + INK + 'fontFamily=Malgun Gothic;fontSize=12;fontStyle=0;', x, y, w, h)
+            d.vertex(body, 'text;html=1;whiteSpace=nowrap;align=left;verticalAlign=top;spacingLeft=8;spacingTop=2;'
+                     'fontFamily=Malgun Gothic;fontSize=12;', x, y + 36, w, h - 36)
+            x += w + 24
+            row_h = max(row_h, h)
     return d
 
 

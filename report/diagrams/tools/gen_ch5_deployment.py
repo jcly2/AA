@@ -6,6 +6,7 @@
 애플리케이션 노드에서 아래 줄(DB·브로커·저장소)로 가는 선은 선마다 자기 높이(lane)를 주어 라벨이 겹치지 않게 한다.
 """
 import html
+import re
 import os
 
 FONT = 'fontFamily=Malgun Gothic;fontSize=12;'
@@ -49,31 +50,99 @@ def database(cid, name, x, y, w, h, parent):
            + FILL + FONT, x, y, w, h, parent)
 
 
-def app_node(cid, name, ee, arts, x, y, w):
-    """애플리케이션 노드: 실행 환경 안에 아티팩트를 2열로 둔다."""
+OS = 'RHEL 9'
+EE_H, EE_GAP, TOP = 50, 26, 56  # 실행 환경 상자 높이, 층 사이 간격, 노드 이름 아래 시작 y
+
+
+def stack_h(layers, top_h=EE_H):
+    return TOP + top_h + (len(layers) - 1) * (EE_H + EE_GAP) + 16
+
+
+def stack(cid, layers, w, top_h=EE_H, inner=None):
+    """노드 안에 실행 환경을 층마다 따로 그리고, 위 층 → 아래 층을 점선 의존 화살표로 잇는다(교수님 예시와 같게).
+    layers: 위에서 아래로 층 목록, 층마다 상자 이름 목록. inner(ee_id, ew, eh): 맨 위 층 첫 상자 안에 그릴 것."""
+    y, prev, ew_all = TOP, None, w - 40
+    for li, row in enumerate(layers):
+        h = top_h if li == 0 else EE_H
+        # 맨 위 층에 상자가 둘이면 아티팩트를 담는 첫 상자를 넓게(70%) 한다
+        fr = [1.0] if len(row) == 1 else ([0.7, 0.3] if li == 0 and inner else [0.5, 0.5])
+        avail, bx = ew_all - 20 * (len(row) - 1), 20
+        ids = []
+        for k, name in enumerate(row):
+            bw = int(avail * fr[k])
+            eid = '%s_ee%d_%d' % (cid, li, k)
+            node(eid, ee_stereo(name), name, bx, y, bw, h, parent=cid)
+            ids.append(eid)
+            if li == 0 and k == 0 and inner:
+                inner(eid, bw, h)
+            bx += bw + 20
+        if prev:
+            deps.extend((pid, ids[0], '%.3f' % ((j + 0.5) / len(prev))) for j, pid in enumerate(prev))
+        prev, y = ids, y + h + EE_GAP
+
+
+EE_STEREO = [('RHEL', 'OS'), ('Tomcat', 'web server'), ('Netty', 'TCP server'), ('JRE', 'Java runtime'),
+             ('HAProxy', 'proxy server'), ('keepalived', 'failover daemon'), ('PostgreSQL', 'database system'),
+             ('AMQP', 'message broker'), ('Ceph', 'object storage'), ('DB 고가용성', 'DB HA manager'),
+             ('이용자 앱', 'mobile app'), ('관리자', 'web browser')]
+
+
+def ee_stereo(name):
+    """실행 환경 종류별 stereotype(작성 안내 54쪽). 모두 «executionEnvironment»의 하위 종류다."""
+    return next(st for key, st in EE_STEREO if key in name)
+
+
+deps = []  # 실행 환경 사이 의존(점선 화살표). 연결선을 다 그린 뒤 그린다
+
+
+def app_node(cid, name, layers, x, y, w, arts):
+    """맨 위 층 첫 실행 환경 안에 노드가 맡는 기능(Structure View business logic 컴포넌트)마다 «artifact»를
+    2열로 둔다(작성 안내 52·54쪽). 5장 Deployment Specification의 Deployed BL Components와 같다."""
     rows = (len(arts) + 1) // 2
-    ee_w, ee_h = w - 40, 60 + rows * 60
-    node(cid, 'application server', name, x, y, w, ee_h + 80)
-    node(cid + '_ee', 'executionEnvironment', ee, 20, 60, ee_w, ee_h, parent=cid)
-    aw = (ee_w - 60) // 2
-    for k, a in enumerate(arts):
-        artifact('%s_a%d' % (cid, k), a, 20 + (k % 2) * (aw + 20), 60 + (k // 2) * 60, aw, cid + '_ee')
+    top_h = 48 + rows * 48 + 2
+
+    def inner(eid, ew, eh):
+        aw = (ew - 60) // 2
+        for i, a in enumerate(arts):
+            artifact('%s_art%d' % (cid, i), a, 20 + (i % 2) * (aw + 20), 48 + (i // 2) * 48, aw, eid)
+    node(cid, 'application server', name, x, y, w, stack_h(layers, top_h))
+    stack(cid, layers, w, top_h=top_h, inner=inner)
 
 
 def store_node(cid, stereo, name, ee, db, x, y, w, art=None):
-    node(cid, stereo, name, x, y, w, 200)
-    node(cid + '_ee', 'executionEnvironment', ee, 20, 60, w - 40, 120, parent=cid)
-    if art:  # 직접 정의해 배포하는 것(큐 정의)은 artifact로 그린다 (4장 그림 4-21과 같게)
-        artifact(cid + '_art', art, 20, 60, w - 80, cid + '_ee')
-    else:
-        database(cid + '_db', db, 40, 50, w - 120, 60, cid + '_ee')
+    def inner(eid, ew, eh):
+        if art:  # 직접 정의해 배포하는 것(큐 정의)은 artifact로 그린다 (4장 그림 4-21과 같게)
+            artifact(cid + '_art', art, 20, 48, ew - 40, eid)
+        else:
+            database(cid + '_db', db, 40, 48, ew - 80, 40, eid)
+    layers = [[ee], [OS]]
+    node(cid, stereo, name, x, y, w, stack_h(layers, 100))
+    stack(cid, layers, w, top_h=100, inner=inner)
 
 
 n_edge = [0]
 
 
+def end_off(pt, is_src):
+    """끝 multiplicity 라벨의 위치: 노드 면에서 선을 따라 조금 떨어진 곳, 선 오른쪽(세로) 또는 위(가로)."""
+    if pt is None:
+        return (10, 14 if is_src else -14)
+    x, y = pt
+    if y == '1':
+        return (10, 14)
+    if y == '0':
+        return (10, -14)
+    return (-14 if x == '0' else 14, -10)
+
+
 def edge(src, dst, label, dashed=False, exit_=None, entry=None, pts=None, lpos=None, loff=None):
+    # 라벨 "C12 «SQL·JDBC» 3 → 1 {원본}" → 가운데 "C12 «SQL·JDBC» {원본}", 양끝 "3", "1" (작성 안내 56쪽)
+    m = re.match(r'^(.*?) (\S+) → (\S+)(.*)$', label)
+    ends = None
+    if m:
+        label, ends = (m.group(1) + m.group(4)).strip(), (m.group(2), m.group(3))
     n_edge[0] += 1
+    eid = 'c%d' % n_edge[0]
     st = EDGE + ('dashed=1;' if dashed else '')
     if exit_:
         st += 'exitX=%s;exitY=%s;exitDx=0;exitDy=0;' % exit_
@@ -85,6 +154,13 @@ def edge(src, dst, label, dashed=False, exit_=None, entry=None, pts=None, lpos=N
                     '<Array as="points">%s</Array>' % ''.join('<mxPoint x="%d" y="%d"/>' % q for q in pts)
                     if pts else '',
                     '<mxPoint x="%d" y="%d" as="offset"/>' % loff if loff else ''))
+    if ends:
+        for k, (txt, gx, pt) in enumerate(((ends[0], -1, exit_), (ends[1], 1, entry))):
+            ox, oy = end_off(pt, k == 0)
+            cells.append('<mxCell id="%s_m%d" value="%s" style="edgeLabel;html=1;align=center;verticalAlign=middle;'
+                         'labelBackgroundColor=#FFFFFF;%s" vertex="1" connectable="0" parent="%s">'
+                         '<mxGeometry x="%d" relative="1" as="geometry"><mxPoint x="%d" y="%d" as="offset"/>'
+                         '</mxGeometry></mxCell>' % (eid, k, esc(txt), FONT, eid, gx, ox, oy))
 
 
 LANE_STEP = 24  # lane 사이 간격
@@ -105,9 +181,11 @@ def lane_edges(specs, top, step=LANE_STEP):
 
 
 # ---- 외부 장치·시스템
-node('UAPP', 'external device', '이용자 단말 [*]\n{이용자 앱, 동시 접속 최대 10만}'.replace('\n', ' '), 0, 0, 320, 80,
-     filled=True)
-node('AAPP', 'external device', '관리자 단말 [1..1,300] {관리자 앱}', 360, 0, 320, 80, filled=True)
+# 단말: 교수님 예시(관리자 PC 안의 HTML5 Browser)처럼 C1·C2의 Client 쪽 실행 환경을 둔다
+node('UAPP', 'external device', '이용자 단말 [*] {동시 접속 최대 10만}', 0, 0, 320, 130)
+node('UAPP_ee', 'mobile app', '이용자 앱 (Android·iOS)', 20, 56, 280, 50, parent='UAPP')
+node('AAPP', 'external device', '관리자 단말 [1..1,300] {관제·정비·상담}', 360, 0, 320, 130)
+node('AAPP_ee', 'web browser', '관리자 웹 앱 (PC·모바일 브라우저)', 20, 56, 280, 50, parent='AAPP')
 node('DEV', 'external device', '대여소 장치망 {운영기관 전용 사설망(유선 VPN·LTE 사설 APN), 2장 가정 9}', 1360, 0, 1120, 200)
 for k, d in enumerate(['인식 리더기', '잠금 장치', '거치대 카메라', '키오스크']):
     node('DEV%d' % k, 'external device', '%s [50만..100만]' % d, 40 + k * 270, 80, 240, 80, parent='DEV', filled=True)
@@ -115,53 +193,49 @@ node('PG', 'external system', '결제 대행 시스템 [1]', 2560, 0, 320, 80, f
 node('PUSH', 'external system', '앱 푸시 서버 [1]', 2560, 160, 320, 80, filled=True)
 
 # ---- Load Balancer
-node('LB', 'load balancer', 'Load Balancer [2] {Active 1, Standby(warm spare) 1, 가상 IP, TLS 종료}', 160, 160, 560, 140)
-node('LB_ee', 'executionEnvironment', 'HAProxy(L7) · keepalived(VRRP, IPVS) / Linux', 20, 60, 520, 60, parent='LB')
+LB_L = [['HAProxy (L7, TLS 종료)', 'keepalived (VRRP, IPVS)'], [OS]]
+node('LB', 'load balancer', 'Load Balancer [2] {Active 1, Standby(warm spare) 1, 가상 IP, QA-02}', 160, 200, 560, stack_h(LB_L))
+stack('LB', LB_L, 560)
 
 # ---- 애플리케이션 노드
-app_node('QR', '조회 노드 [3] {16 vCPU, 3대 모두 처리(N+1)}', 'JRE 17 · Tomcat 10(«HTTP») / Linux (조회 기능은 UC-01~05 범위 밖)',
-         [],  # 조회 기능(UC-06·10·11·13·14)은 UC-01~05 범위 밖이라 아티팩트를 그리지 않는다
-         0, 400, 520)
-app_node('TX', '대여·반납 노드 [3] {16 vCPU, 3대 모두 처리(N+2)}', 'JRE 17 · Tomcat 10(«HTTP») · Netty(«TCP») / Linux',
-         ['RentalFC', 'ReturnFC', 'ProcessRental', 'ProcessReturn', 'RecoverInterrupted', 'LockGW', 'KioskGW', 'InspectionQueueGW',
-          'PushGW', 'TransactionDAC', 'EquipmentStatusDAC'],
-         600, 400, 560)
-app_node('AF', '후속 처리 노드 [6] {16 vCPU, 6대 모두 처리(N+1)}', 'JRE 17 / Linux',
-         ['InspectionFC', 'InspectDamage', 'RecheckInspection', 'SettleFees', 'PayFee', 'CameraGW', 'KioskGW',
-          'InspectionQueueGW', 'PaymentGW', 'PushGW', 'TransactionDAC', 'SettlementDAC', 'ReturnImageDAC', 'TransactionReplicaDAC'],
-         1240, 400, 560)
-app_node('MON', '장비 감시 노드 [3] {16 vCPU, 3대 모두 처리(N+1), 구간 lease}', 'JRE 17 / Linux',
-         ['MonitorEquipment', 'StatusQueryGW', 'PushGW', 'EquipmentStatusDAC', 'TransactionDAC'],
-         1880, 400, 560)
+app_node('QR', '조회 노드 [3] {16 vCPU, 3대 모두 처리(N+1), QA-01}', [['Tomcat 10 («HTTP»)'], ['JRE 17'], [OS]], 0, 500, 520,
+         ['QueryStation'])
+app_node('TX', '대여·반납 노드 [3] {16 vCPU, 3대 모두 처리(N+2), QA-01·02}',
+         [['Tomcat 10 («HTTP»)', 'Netty («TCP»)'], ['JRE 17'], [OS]], 600, 500, 600,
+         ['ProcessReturn', 'ProcessRental', 'ProcessReservation', 'RecoverInterrupted'])
+app_node('AF', '후속 처리 노드 [6] {16 vCPU, 6대 모두 처리(N+1), QA-01·03·05}', [['JRE 17'], [OS]], 1240, 500, 560,
+         ['InspectDamage', 'RecheckInspection', 'SettleFees', 'PayFee'])
+app_node('MON', '장비 감시 노드 [3] {16 vCPU, 3대 모두 처리(N+1), 구간 lease, QA-04}', [['JRE 17'], [OS]], 1880, 500, 560, ['MonitorEquipment'])
 
 # ---- 저장소·브로커·감시 (아래 줄). 위 노드와의 사이에 lane 15개를 둔다
 APP_BOTTOM = max(GEO[k][1] + GEO[k][3] for k in ('QR', 'TX', 'AF', 'MON'))
 LANE_TOP = APP_BOTTOM + 40  # 애플리케이션 노드 바로 아래부터 lane 15개
 Y = LANE_TOP + 14 * LANE_STEP + 40
-DBMS = 'PostgreSQL 16 / Linux'
-store_node('RP', 'database server', '조회용 복제본 서버 [2] {비동기 복제, 2대 모두 읽기}', DBMS, '거래 DB 복제본', 0, Y, 400)
-store_node('TDB', 'database server', '거래 DB 서버 [3] {Primary 1, 동기 대기(warm spare) 2}', DBMS, '거래 DB', 480, Y, 400)
-store_node('MQ', 'message server', '후속 작업 큐 브로커 [3] {큐마다 리더 1 + 복제 2, 3대 중 2대 기록}', 'AMQP 메시지 브로커(3중 복제 큐) / Linux',
+DBMS = 'PostgreSQL 16'
+store_node('RP', 'database server', '조회용 복제본 서버 [2] {비동기 복제, 2대 모두 읽기, QA-01}', DBMS, '거래 DB 복제본', 0, Y, 400)
+store_node('TDB', 'database server', '거래 DB 서버 [3] {Primary 1, 동기 대기(warm spare) 2, QA-02}', DBMS, '거래 DB', 480, Y, 400)
+store_node('MQ', 'message server', '후속 작업 큐 브로커 [3] {리더 1 + 복제 2, 2대 기록, QA-05}', 'AMQP 메시지 브로커 (3중 복제 큐)',
            None, 960, Y, 400, art='InspectionQueue (main·requeue)')
-store_node('SDB', 'database server', '정산 DB 서버 [3] {Primary 1, 동기 대기(warm spare) 2}', DBMS, '정산 DB', 1440, Y, 400)
-store_node('IMG', 'storage server', '영상 저장소 [1식] {3중 복제, 약 130TB}', 'S3 호환 객체 저장소 / Linux',
+store_node('SDB', 'database server', '정산 DB 서버 [3] {Primary 1, 동기 대기(warm spare) 2, QA-03}', DBMS, '정산 DB', 1440, Y, 400)
+store_node('IMG', 'storage server', '영상 저장소 [1식] {3중 복제, 약 130TB, QA-05}', 'Ceph RGW (S3 API, 3중 복제 풀)',
            '반납 영상 (30일)', 1920, Y, 400)
-store_node('EDB', 'database server', '장비 상태 DB 서버 [2] {Primary 1, 비동기 대기(warm spare) 1}', DBMS, '장비 상태 DB', 2400, Y, 480)
+store_node('EDB', 'database server', '장비 상태 DB 서버 [2] {Primary 1, 비동기 대기(warm spare) 1, QA-04}', DBMS, '장비 상태 DB', 2400, Y, 480)
 # DB 감시 노드: 상용 DB 고가용성 관리 소프트웨어만 두므로 아티팩트가 없다(Structure View 대상 아님)
-node('DW', 'application server', 'DB 감시 노드 [3] {3대 모두 감시, 다수결}', 960, Y + 320, 400, 160)
-node('DW_ee', 'executionEnvironment', 'DB 고가용성 관리 소프트웨어 (다수결 감시·자동 승격) / Linux',
-     20, 60, 360, 80, parent='DW')
+DW_L = [['DB 고가용성 관리 SW (다수결 감시·자동 승격)'], [OS]]
+DW_Y = Y + GEO['TDB'][3] + 120
+node('DW', 'application server', 'DB 감시 노드 [3] {3대 모두 감시, 다수결, QA-02}', 960, DW_Y, 400, stack_h(DW_L))
+stack('DW', DW_L, 400)
 
 # ---- Comm. Path (번호는 본문 표와 같다)
 edge('UAPP', 'LB', 'C1 «HTTPS» * → 1', exit_=('0.5', '1'), entry=('0.2', '0'))
 edge('AAPP', 'LB', 'C2 «HTTPS» * → 1', exit_=('0.5', '1'), entry=('0.7', '0'))
 edge('DEV0', 'LB', 'C3 «TCP» * → 1', exit_=('0.5', '0'), entry=('1', '0.4'))
-edge('LB', 'QR', 'C4 «HTTP» 1 → 3', exit_=('0.2', '1'), entry=('0.5', '0'))
-edge('LB', 'TX', 'C5 «HTTP»·«TCP» 1 → 3', exit_=('0.8', '1'), entry=('0.5', '0'))
+edge('LB', 'QR', 'C4 «HTTP» 1 → 3 {health check}', exit_=('0.2', '1'), entry=('0.5', '0'))
+edge('LB', 'TX', 'C5 «HTTP»·«TCP» 1 → 3 {health check}', exit_=('0.8', '1'), entry=('0.5', '0'))
 # 위쪽(장치·외부 시스템)으로 가는 선: 선마다 자기 높이(lane)를 주고, 교차가 가장 적은 순서로 둔다(10곳, 모두 직각).
 # 장치는 표의 대상 장치로 직접 잇는다(C6 → 잠금 장치·키오스크, C7 → 거치대 카메라·키오스크). C8은 4종 모두라 장치망으로.
 # 결제 대행 시스템은 앱 푸시 서버 위에 있으므로 C9는 장치망과 앱 푸시 사이 통로로 올라가 왼쪽으로 들어간다.
-UP_TOP, UP_STEP = 232, 20
+UP_TOP, UP_STEP = 300, 22
 
 
 def up_edge(k, src, sx, dst, tx, ty, label, entry):
@@ -184,32 +258,37 @@ up_edge(5, 'TX', 1140, 'PUSH', 2620, 0, 'C10 «HTTPS» 3 → 1', ('0.1875', '1')
 up_edge(6, 'AF', 1760, 'PUSH', 2720, 0, 'C10 «HTTPS» 6 → 1', ('0.5', '1'))
 up_edge(7, 'MON', 2400, 'PUSH', 2820, 0, 'C10 «HTTPS» 3 → 1', ('0.8125', '1'))
 lane_edges([
-    ('TX', 'MQ', 'C11a «AMQP» 3 → 3', '0.8', '0.2'),
-    ('AF', 'MQ', 'C11a «AMQP» 6 → 3', '0.1', '0.8', -0.7, (-72, 0)),   # 라벨을 노드 쪽 세로선 왼쪽으로(C13·C11b와 겹치지 않게)
-    ('TX', 'TDB', 'C12 «SQL·JDBC» 3 → 1', '0.2', '0.5'),
-    ('AF', 'TDB', 'C12 «SQL·JDBC» 6 → 1', '0.3', '0.8'),
-    ('MON', 'TDB', 'C12 «SQL·JDBC» 3 → 1', '0.1', '0.75'),
-    ('TX', 'SDB', 'C13 «SQL·JDBC» 3 → 1', '0.6', '0.2'),
-    ('AF', 'SDB', 'C13 «SQL·JDBC» 6 → 1', '0.5', '0.5'),
-    ('QR', 'SDB', 'C13 «SQL·JDBC» 3 → 1', '0.9', '0.1'),
-    ('TX', 'EDB', 'C14 «SQL·JDBC» 3 → 1', '0.4', '0.1'),
-    ('AF', 'EDB', 'C14 «SQL·JDBC» 6 → 1', '0.9', '0.3'),
-    ('MON', 'EDB', 'C14 «SQL·JDBC» 3 → 1', '0.8', '0.6'),
-    ('QR', 'EDB', 'C14 «SQL·JDBC» 3 → 1', '0.7', '0.9'),
-    ('QR', 'RP', 'C15 «SQL·JDBC» 3 → 2', '0.3', '0.5'),
-    ('AF', 'RP', 'C15 «SQL·JDBC» 6 → 2', '0.2', '0.8'),
+    ('TX', 'MQ', 'C11a «AMQP» 3 → 3 {큐 리더}', '0.8', '0.2'),
+    ('AF', 'MQ', 'C11a «AMQP» 6 → 3 {큐 리더}', '0.1', '0.8', -0.4, (-90, 0)),   # 라벨을 노드 쪽 세로선 왼쪽으로(C13·C11b와 겹치지 않게)
+    ('TX', 'TDB', 'C12 «SQL·JDBC» 3 → 1 {원본}', '0.2', '0.5'),
+    ('AF', 'TDB', 'C12 «SQL·JDBC» 6 → 1 {원본}', '0.3', '0.8'),
+    ('MON', 'TDB', 'C12 «SQL·JDBC» 3 → 1 {원본}', '0.1', '0.75'),
+    ('TX', 'SDB', 'C13 «SQL·JDBC» 3 → 1 {원본}', '0.6', '0.2'),
+    ('AF', 'SDB', 'C13 «SQL·JDBC» 6 → 1 {원본}', '0.5', '0.5'),
+    ('QR', 'SDB', 'C13 «SQL·JDBC» 3 → 1 {원본}', '0.9', '0.1'),
+    ('TX', 'EDB', 'C14 «SQL·JDBC» 3 → 1 {원본}', '0.4', '0.1'),
+    ('AF', 'EDB', 'C14 «SQL·JDBC» 6 → 1 {원본}', '0.9', '0.3'),
+    ('MON', 'EDB', 'C14 «SQL·JDBC» 3 → 1 {원본}', '0.8', '0.6'),
+    ('QR', 'EDB', 'C14 «SQL·JDBC» 3 → 1 {원본}', '0.7', '0.9'),
+    ('QR', 'RP', 'C15 «SQL·JDBC» 3 → 2 {번갈아}', '0.3', '0.5'),
+    ('AF', 'RP', 'C15 «SQL·JDBC» 6 → 2 {번갈아}', '0.2', '0.8'),
     ('AF', 'IMG', 'C16 «HTTPS·S3 API» 6 → 1', '0.7', '0.5'),
 ], top=LANE_TOP)
-# C11b: 브로커가 후속 처리 노드의 구독 연결로 작업을 보낸다(4장 그림 4-21, 그림 5-8과 같은 방향). 브로커 위에서 곧게 올라간다
+# C11b: 후속 처리 노드가 브로커에 맺는 구독 연결(Client → Server). 작업은 이 연결로 브로커가 보낸다. 곧게 내려간다
 C11B_X = 1324
-edge('MQ', 'AF', 'C11b «AMQP» 3 → 6', exit_=('%.4f' % ((C11B_X - GEO['MQ'][0]) / GEO['MQ'][2]), '0'),
-     entry=('%.4f' % ((C11B_X - GEO['AF'][0]) / GEO['AF'][2]), '1'), lpos=-0.9, loff=(66, 0))
+edge('AF', 'MQ', 'C11b «AMQP» 6 → 3 {구독, 큐 리더}', exit_=('%.4f' % ((C11B_X - GEO['AF'][0]) / GEO['AF'][2]), '1'),
+     entry=('%.4f' % ((C11B_X - GEO['MQ'][0]) / GEO['MQ'][2]), '0'), lpos=0.9, loff=(86, 0))
 # C17: 두 DB 서버 사이가 좁아 라벨이 선을 가리므로 아래로 돌려 라벨을 선 위에 둔다
-edge('TDB', 'RP', 'C17 «DB 복제» 1 → 2', dashed=True, exit_=('0.1', '1'), entry=('0.9', '1'),
-     pts=[(520, Y + 250), (360, Y + 250)])
-edge('DW', 'TDB', 'C18 «TCP» 3 → 3', dashed=True, exit_=('0', '0.5'), entry=('0.5', '1'))
-edge('DW', 'SDB', 'C18 «TCP» 3 → 3', dashed=True, exit_=('1', '0.5'), entry=('0.5', '1'))
-edge('DW', 'EDB', 'C18 «TCP» 3 → 2', dashed=True, exit_=('1', '0.8'), entry=('0.5', '1'))
+# C17: 복제본이 원본에 연결해 커밋 로그를 받아 간다(Client = 복제본)
+edge('RP', 'TDB', 'C17 «DB 복제» 2 → 1', dashed=True, exit_=('0.9', '1'), entry=('0.1', '1'),
+     pts=[(360, Y + GEO['TDB'][3] + 50), (520, Y + GEO['TDB'][3] + 50)])
+edge('DW', 'TDB', 'C18 «SQL» 3 → 3', dashed=True, exit_=('0', '0.5'), entry=('0.5', '1'))
+edge('DW', 'SDB', 'C18 «SQL» 3 → 3', dashed=True, exit_=('1', '0.5'), entry=('0.5', '1'))
+edge('DW', 'EDB', 'C18 «SQL» 3 → 2', dashed=True, exit_=('1', '0.8'), entry=('0.5', '1'))
+
+# 실행 환경 사이 의존: 위 층(플랫폼 SW) → 아래 층(그것이 기대는 런타임·OS)
+for a_, b_, ex in deps:
+    edge(a_, b_, '', dashed=True, exit_=('0.5', '1'), entry=(ex, '0'))
 
 if __name__ == '__main__':
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'draw_io', 'ch5_deployment.drawio')
