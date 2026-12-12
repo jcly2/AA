@@ -38,6 +38,7 @@ loop 가져갈 대상이 남아 있고 주기 안 (E4: 남으면 다음 주기�
   note right of SD : lease가 지난 행을 먼저, 그다음 오래된 순.\n한 행은 한 노드만 가져간다 (소유 노드 ID, 버전)
   SD --> ST : TargetList
   loop 대상마다 (노드당 초당 50건 이하)
+    note right of ST : 결제 대행 호출은 비동기로 초당 50건 이하로 보내고,\n완료마다 결과를 반영한다
     alt "정산 대기" 대여 (기본 흐름)
       ST -> ST : 이용 요금 계산(요금 정책 버전, 예약 수수료 차감)
       alt E3: 계산할 수 없음
@@ -55,7 +56,7 @@ loop 가져갈 대상이 남아 있고 주기 안 (E4: 남으면 다음 주기�
       PG --> PGW : 거래 결과
       PGW --> PY : TransactionResult
       PY -> SD : applyPaymentResult(paymentId, result)
-      note right of SD : 승인 / 실패(이용 요금은 미결제 등록) /\n"거래 없음"은 유예 30분까지 유지 (A2).\nE1: 응답이 없으면 다음 주기에 다시 조회,\n24시간이 지나면 "수기 확인 대상"
+      note right of SD : 승인(미결제 재결제는 [미결제 요금] 해소) /\n실패(이용 요금은 미결제 등록) /\n"거래 없음"은 유예 30분까지 유지 (A2).\nE1: 응답이 없으면 다음 주기에 다시 조회,\n24시간이 지나면 "수기 확인 대상"
       opt A3: 예약을 만들지 못한 예약 수수료가 승인으로 확인됨
         note right of SD : applyPaymentResult가 같은 트랜잭션에서\n[취소 기록]을 "환불 대기"로 만든다.\n환불은 다음 주기의 A4가 한다
       end
@@ -65,7 +66,9 @@ loop 가져갈 대상이 남아 있고 주기 안 (E4: 남으면 다음 주기�
       end
       PY --> ST : PaymentResult
       deactivate PY
-      ST -> SD : applySettlementResult(rentalId, version, paymentResult)
+      opt 유형이 "이용 요금"·"미결제 재결제" (대여 ID가 있는 결제)
+        ST -> SD : applySettlementResult(rentalId, version, paymentResult)
+      end
     else A4: "환불 대기" 취소 기록
       ST -> PY : refund(cancelId)
       activate PY
