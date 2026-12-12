@@ -18,23 +18,16 @@ end box
 
 loop 5초마다 (노드 안 스케줄러)
   activate RC
-  RC -> TD : findIncompleteJobs(now, maxCount)
-  note right of TD : [판정 작업]이 "대기"이고 투입 시각 기준\n(처음 40초, 재투입 뒤 60초)이 지난 작업,\n또는 알림 상태가 "요청 전"인 작업
-  TD --> RC : JobList
-  loop 작업마다
-    RC -> TD : updateEnqueuedAt(jobId, prevEnqueuedAt)
-    note right of TD : 투입 시각이 prevEnqueuedAt과 같을 때만 갱신\n(조건부 갱신. 6대가 함께 돌아도 한 노드만 성공)
-    TD --> RC : Boolean
-    alt true: 이 노드가 투입 시각을 갱신함
-      RC -> QG : requeueJob(jobId, rentalId, bikeId, dockId)
-      QG -> MQ : 재투입 큐에 적재(jobId, rentalId, bikeId, dockId)\n(브로커 2대 이상 기록 뒤 확인)
-      QG --> RC : EnqueueResult
-      opt 적재 실패
-        RC -> TD : revertEnqueuedAt(jobId, prevEnqueuedAt)
-        note over RC : 투입 시각을 되돌리고 이 주기를 멈춘다.\n5초 뒤 다음 주기에 다시 고르므로 큐가 복구되면 5초 안에 다시 들어간다
-      end
-    else false: 다른 노드가 먼저 갱신함
-      note over RC : 건너뜀 (중복 재투입 없음)
+  RC -> TD : claimIncompleteJobs(now, maxCount = 175)
+  note right of TD : 투입 시각 기준(처음 40초, 재투입 뒤 60초)이 지난\n"대기" 작업과 알림 상태 "요청 전"인 "완료" 작업을\n다른 노드가 잠근 행은 건너뛰고 오래된 순으로 골라\n투입 시각을 갱신한 뒤 갱신한 행만 돌려준다\n(6대가 서로 다른 행을 가져감, 합계 초당 약 200건)
+  TD --> RC : JobList(jobId, rentalId, bikeId, dockId, prevEnqueuedAt)
+  loop 가져간 작업마다
+    RC -> QG : requeueJob(jobId, rentalId, bikeId, dockId)
+    QG -> MQ : 재투입 큐에 적재(jobId, rentalId, bikeId, dockId)\n(브로커 2대 이상 기록 뒤 확인)
+    QG --> RC : EnqueueResult
+    opt 적재 실패
+      RC -> TD : revertEnqueuedAt(jobId, prevEnqueuedAt)
+      note over RC : 투입 시각을 되돌리고 이 주기를 멈춘다(남은 작업도 되돌림).\n5초 뒤 다음 주기에 다시 고르므로 큐가 복구되면 5초 안에 다시 들어간다
     end
   end
   deactivate RC

@@ -28,56 +28,70 @@ activate QF
 QF -> DM : runInspection(jobId, rentalId, bikeId, dockId)
 activate DM
 QF -> MQ : 보이지 않음 연장(jobId, 30초)
-note right of QF : 처리 중 10초마다 연장한다
-DM -> TD : getDockServiceStatus(dockId)
+note right of QF : 쥐고 있는 메시지 모두(최대 150건,\n촬영·판정 대기 포함) 10초마다 연장한다
+DM -> TD : getDockServiceStatus(jobId, dockId)
 TD --> DM : ServiceStatus
+note right of TD : 거치대 서비스 상태와 함께\n[판정 작업] 상태·알림 상태를 돌려준다
 
-alt 거치대 서비스 상태가 "판정 불가"(카메라 고장, QA-04)
-  note over DM : 촬영하지 않고 "판정 불가(확인 요청)"로 아래 A3를 수행
-else 촬영 가능
-  DM -> CG : requestCapture(dockId)
-  CG -> CM : 촬영 요청(거치대 ID)
-  CM --> CG : 촬영 영상(JPEG)
-  CG --> DM : Image
-  opt 3초 안에 응답 없음
-    note over DM, CG : requestCapture를 한 번 다시 보낸다
+alt 이미 "완료"이고 알림 상태 "요청 전" (재전달·재투입된 작업)
+  note over DM : 촬영·판정·결과 반영 없이 아래 A3의\n표시·알림 요청과 "요청함" 기록만 한다(QA-05)
+else 이미 "완료"(정상 판정, 또는 알림 상태 "요청함")
+  note over DM : 정상 판정이면 "대여 가능" 표시만 다시 요청하고,\n"요청함"이면 할 일 없이 끝낸다
+else "대기"
+  alt 거치대 서비스 상태가 "판정 불가"(카메라 고장, QA-04)
+    note over DM : 촬영하지 않고 imageLocation 없이\n"판정 불가(확인 요청)"로 아래 A3를 수행
+  else 촬영 가능
+    DM -> CG : requestCapture(dockId)
+    CG -> CM : 촬영 요청(거치대 ID)
+    CM --> CG : 촬영 영상(JPEG)
+    CG --> DM : Image
+    opt 3초 안에 응답 없음
+      note over DM, CG : requestCapture를 한 번 다시 보낸다
+    end
+    DM -> DM : 타이어 펑크·체인 이탈·부품 파손 판정
+    opt 판정할 수 없는 영상
+      note over DM, CG : 5초 뒤 한 번 재촬영한 뒤 다시 판정
+    end
+    opt 촬영 영상이 있음
+      DM -> VD : saveImage(jobId, image)
+      VD --> DM : ImageLocation
+    end
+    note over DM : 끝내 영상이 없으면 imageLocation 없이 "판정 불가"
   end
-  DM -> DM : 타이어 펑크·체인 이탈·부품 파손 판정
-  opt 판정할 수 없는 영상
-    note over DM, CG : 5초 뒤 한 번 재촬영한 뒤 다시 판정
-  end
-  DM -> VD : saveImage(jobId, image)
-  VD --> DM : ImageLocation
-end
 
-alt 이상 없음 (단계 12~13)
-  DM -> TD : applyInspectionResult(jobId, "대여 가능", 없음, imageLocation)
-  note right of TD : [판정 작업] "대기"이고 자전거가 "점검 중"일 때만\n반영 (중복 전달되어도 한 번). [자전거 상태]·[대여소 현황] 갱신
-  TD --> DM : ApplyResult
-  DM -> KG : requestDisplay(dockId, "대여 가능")
-  KG -> KS : 표시 요청(거치대 ID, 대여 가능)
-  KS --> KG : 표시 결과(완료)
-  KG --> DM : DisplayResult
-else A3: 이상 발견, 판정할 수 없는 영상, 영상 없음, 카메라 고장
-  DM -> TD : applyInspectionResult(jobId, "정비 필요", reason, imageLocation)
-  note right of TD : [자전거 상태] "정비 필요", [정비 대상 목록] 추가,\n알림 상태 "요청 전"을 같은 트랜잭션에 기록
-  TD --> DM : ApplyResult
-  DM -> KG : requestDisplay(dockId, "정비 필요")
-  KG -> KS : 표시 요청(거치대 ID, 정비 필요)
-  KS --> KG : 표시 결과(완료)
-  KG --> DM : DisplayResult
-  DM -> NG : sendNotification(담당 정비 담당자, "정비 필요", jobId)
-  NG -> PUSH : 알림 발송 요청(담당 정비 담당자, 정비 필요)
-  PUSH --> NG : 접수 응답
-  NG --> DM : AcceptResult
-  DM -> TD : updateNotificationState(jobId, "요청함")
-end
-opt E4: 표시·알림 실패 또는 응답 없음
-  note over DM : 실패를 기록하고 한 번 다시 요청한 뒤\n결과와 관계없이 "요청함"으로 바꾼다
+  alt 이상 없음 (단계 12~13)
+    DM -> TD : applyInspectionResult(jobId, "대여 가능", 없음, imageLocation)
+    note right of TD : [판정 작업] "대기"이고 자전거가 "점검 중"일 때만\n반영 (중복 전달되어도 한 번). [자전거 상태]·[대여소 현황] 갱신
+    TD --> DM : ApplyResult
+    DM -> KG : requestDisplay(dockId, "대여 가능")
+    KG -> KS : 표시 요청(거치대 ID, 대여 가능)
+    KS --> KG : 표시 결과(완료)
+    KG --> DM : DisplayResult
+    opt E4: 표시 실패 또는 응답 없음
+      note over DM : 실패를 기록하고 한 번 다시 요청한다\n(재시도하지 않는 부수 효과, [대여소 현황]에는 이미 반영)
+    end
+  else A3: 이상 발견, 판정할 수 없는 영상, 영상 없음, 카메라 고장
+    DM -> TD : applyInspectionResult(jobId, "정비 필요", reason, imageLocation)
+    note right of TD : [자전거 상태] "정비 필요", [정비 대상 목록] 추가,\n알림 상태 "요청 전"을 같은 트랜잭션에 기록
+    TD --> DM : ApplyResult
+    DM -> KG : requestDisplay(dockId, "정비 필요")
+    KG -> KS : 표시 요청(거치대 ID, 정비 필요)
+    KS --> KG : 표시 결과(완료)
+    KG --> DM : DisplayResult
+    DM -> NG : sendNotification(담당 정비 담당자, "정비 필요", jobId)
+    NG -> PUSH : 알림 발송 요청(담당 정비 담당자, 정비 필요, 알림 키 jobId)
+    PUSH --> NG : 접수 응답
+    NG --> DM : AcceptResult
+    opt E4: 표시·알림 실패 또는 응답 없음
+      note over DM : 실패를 기록하고 실패한 요청을 한 번 다시 보낸다
+    end
+    DM -> TD : updateNotificationState(jobId, "요청함")
+    note right of TD : E4 재요청까지 마친 뒤 결과와 관계없이 기록
+  end
 end
 DM --> QF : WorkResult
 deactivate DM
 QF -> MQ : 처리 완료(ack, jobId)
 deactivate QF
-note over MQ, QF : ack 전에 작업자가 멈추면 30초 뒤 다른 작업자에게 다시 전달된다.\n이미 "완료"면 촬영 없이 남은 표시·알림만 요청한다 (QA-05)
+note over MQ, QF : ack 전에 작업자가 멈추면 30초 뒤 다른 작업자에게 다시 전달된다 (QA-05)
 @enduml
