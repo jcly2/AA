@@ -67,6 +67,7 @@ alt "잠김"
   note right of RC2 : 이후 표시·알림은 그림 5-7의 [성공]과 같다.\n[판정 작업]은 confirmReturn이 "대기"로 함께 기록하므로\nRecheckInspection이 40초 뒤 재투입한다(QA-05, 그림 5-9)
 else "해제됨"
   RC2 -> TD2 : releaseReturn(rentalId, version 2)
+  note right of RC2 : 해제 결과(재거치 안내)는 같은 통보 일련번호의 기존 결과로 남아\n기다리던 ProcessReturn의 재조회에 그대로 돌아간다(A2)
 else 상태 조회도 응답 없음
   RC2 -> TD2 : markReturnNeedsCheck(rentalId, version 2, "잠금 응답 없음")
   RC2 -> ED2 : recordDeviceFault(deviceId, "응답 없음", recordedAt)

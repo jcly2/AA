@@ -116,7 +116,7 @@ node('PUSH', 'external system', '앱 푸시 서버 [1]', 2560, 160, 320, 80, fil
 
 # ---- Load Balancer
 node('LB', 'load balancer', 'Load Balancer [2] {Active 1, Standby(warm spare) 1, 가상 IP}', 160, 160, 560, 140)
-node('LB_ee', 'executionEnvironment', 'HAProxy(L4/L7) · keepalived(VRRP) / Linux', 20, 60, 520, 60, parent='LB')
+node('LB_ee', 'executionEnvironment', 'HAProxy(L7) · keepalived(VRRP, IPVS) / Linux', 20, 60, 520, 60, parent='LB')
 
 # ---- 애플리케이션 노드
 app_node('QR', '조회 노드 [3] {16 vCPU, 3대 모두 처리(N+1)}', 'JRE 17 · Tomcat 10(«HTTP») / Linux (조회 기능은 UC-01~05 범위 밖)',
