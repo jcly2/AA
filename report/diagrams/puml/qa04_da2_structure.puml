@@ -12,17 +12,17 @@ package "장비 감시 (노드 5대, 확대 규모)" as P3 {
   component "장비상태조회\n(MonitorEquipment)\n(그림 4-1의 컴포넌트)" as HC {
     portout "rDevice" as HC_OUT
     label " " as SP
-    component "주기스케줄러\n(ScheduleCheck)\n(200초에 구간 장치 배치)" as SC
-    component "재조회\n(RecheckDevice)\n(의심·복구 확인 30초 간격 2회,\n복구 감시 60초 간격)" as RQ
+    component "주기스케줄러\n(ScheduleCheck)\n(200초에 구간 장치 배치,\n구간 lease 3초 갱신,\n멈춘 노드의 구간 넘겨받기)" as SC
+    component "재조회\n(RecheckDevice)\n(의심·복구 확인 30초 간격 2회,\n복구 감시 60초 간격,\n구간을 넘겨받으면 큐 재구성)" as RQ
     () "IStatusQuery" as IPQ
     component "상태조회GW\n(StatusQueryGW)\n(비동기, 대기 제한 2초,\n결과는 요청한 부품에 돌려줌)" as PQ
     () "IQueryResult" as IJD
     () "IRecheck" as IRQ
-    component "판정\n(JudgeFault)\n(고장 응답 / 연속 3회 무응답,\n무응답 횟수 기록·재조회 요청,\n판정 뒤 서비스 조정·알림 요청)" as JD
+    component "판정\n(JudgeFault)\n(자가 진단 고장 응답 /\n연속 3회 무응답 판정,\n무응답 횟수 기록·재조회 요청,\n판정 뒤 서비스 조정·알림 요청)" as JD
   }
 }
 
-package "대여소 장치" as PX {
+package "대여소 장치 (400만 대)" as PX {
   component "인식리더기" as RDR <<external>>
   component "잠금장치" as LK <<external>>
   component "키오스크" as KS <<external>>
