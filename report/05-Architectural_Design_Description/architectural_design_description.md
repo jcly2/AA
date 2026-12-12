@@ -111,11 +111,11 @@ SW 컴포넌트가 배치되는 노드는 대여·반납, 후속 처리, 장비 
 범례: 그림 5-2와 같다. SettleFees와 PayFee는 같은 층의 이웃이라 결합 기호를 옆으로 눕혀 이었다(IFeePayment). ISettlementCycle는 결제처리 Timer가 부르는 주기 호출이다. IInspectionDelivery(후속 작업 큐 브로커의 InspectionQueue)는 받는 쪽(위, InspectionFC)과 보내는 쪽(아래, InspectionQueueGW)에 나누어 그렸다.<!-- 원본: `../diagrams/tools/gen_ch5_structure.py`(→ `../diagrams/draw_io/ch5_structure_followup_{simple,strict}.drawio`), PNG: `../diagrams/draw_io/png/ch5_structure_followup_*.png` -->
 
 설계 기법은 다음과 같이 적용했다.
-- **판정 작업자 풀 (QA-05)**: InspectionFC가 브로커에서 작업을 받는다(4장 QA-05의 Point-to-Point Messaging 스타일). 노드당 미리 받는 작업은 150건, 판정 동시 실행은 32건이다. InspectDamage는 결과 커밋과 알림 요청을 마친 뒤 처리 완료를 돌려주고, 그때 FC가 ack를 보낸다. RecheckInspection은 5초마다 미완료 작업을 재투입 큐에 다시 넣는다(Retry).
+- **판정 작업자 풀 (QA-05)**: InspectionFC가 브로커에서 작업을 받는다(4장 QA-05의 Point-to-Point Messaging 스타일). 노드당 미리 받는 작업은 150건(촬영 대기 포함, 쥐고 있는 메시지는 모두 10초마다 연장), CPU를 쓰는 판정 단계의 동시 실행은 32건이다. InspectDamage는 결과 커밋과 알림 요청을 마친 뒤 처리 완료를 돌려주고, 그때 FC가 ack를 보낸다. RecheckInspection은 5초마다 미완료 작업을 재투입 큐에 다시 넣는다(Retry).
 - **정산 (QA-03)**: SettleFees는 정산 DB에서 대상을 lease로 가져간다(4장 QA-03의 Repository Style). 결제와 환불은 PayFee에 맡긴다(UC-04 «include»). PayFee는 승인 요청 전에 결제 기록을 커밋하고 그 기록에서 이어 간다(write-ahead, Rollback). SettlementDAC의 부분 고유 제약이 같은 대상의 진행 중 결제를 하나로 막는다(Interlock).
 - **읽기 분리 (QA-01)**: 확정된 대여와 시스템 귀책 취소 예약은 TransactionReplicaDAC(조회용 복제본)로 읽는다. 거래 DB에는 판정 결과와 대여 제한 표시만 쓴다.
 
-**Multiplicity**: 그림 제목의 [6]처럼 컴포넌트마다 인스턴스 6개(노드마다 1개)를 둔다. 판정이 필요한 용량은 약 51 core로 5대분이고(4장), 1대가 멈춰도 처리량을 지키도록 예비 1대를 더해 6대가 모두 처리한다(N+1, QA-05). 노드 안에서는 InspectionFC가 작업을 150건까지 미리 받고 InspectDamage가 32건을 동시에 판정한다. SettleFees는 대상을 100건씩 가져가고, 정산 대상 등록과 매시간 대사는 등록 lease를 가진 1대만 한다(QA-03). PaymentGW는 노드당 초당 50건(6대 합계 300건)으로 결제 대행 시스템의 허용량 500건 아래에 머문다. TransactionDAC은 그룹 연결 상한 20을 넘지 않는다(QA-01).
+**Multiplicity**: 그림 제목의 [6]처럼 컴포넌트마다 인스턴스 6개(노드마다 1개)를 둔다. 판정이 필요한 용량은 약 51 core로 5대분이고(4장), 1대가 멈춰도 처리량을 지키도록 예비 1대를 더해 6대가 모두 처리한다(N+1, QA-05). 1대가 멈추면 남은 5대의 판정 처리량은 초당 약 110건이고, 초당 150건 쏠림이 1분 이어져도 추가 대기는 약 22초다(4장 QA-05 ① 행). 노드 안에서는 InspectionFC가 작업을 150건까지 미리 받고 InspectDamage가 32건을 동시에 판정한다. SettleFees는 대상을 100건씩 가져가고, 정산 대상 등록과 매시간 대사는 등록 lease를 가진 1대만 한다(QA-03). PaymentGW는 노드당 초당 50건(6대 합계 300건)으로 결제 대행 시스템의 허용량 500건 아래에 머문다. TransactionDAC은 그룹 연결 상한 20을 넘지 않는다(QA-01).
 
 ## Component List
 
@@ -132,8 +132,8 @@ SW 컴포넌트가 배치되는 노드는 대여·반납, 후속 처리, 장비 
 | system access | PaymentGW | 결제 인터페이스(HTTPS)로 승인, 거래 결과 조회, 취소를 비동기로 요청한다. 결과(응답 또는 시간 초과 10초)는 비동기 완료로 PayFee에 돌려주므로, 기다리는 동안 작업자를 붙잡지 않는다. 노드당 초당 50건 상한(승인·결과 조회·취소 합계). 동시 대기 상한은 노드당 500건(초당 50건 × 10초)이며, 상한에 닿으면 새 요청은 다음 토큰을 기다린다. 처리량 초과 응답 시 절반으로 감속(QA-03) | IPaymentApproval | 결제 승인, 거래 결과 조회, 결제 취소<br>· requestApproval(billingKey, amount, txNo): ApprovalResult<br>· queryTransaction(txNo): TransactionResult<br>· requestCancel(originalTxNo, cancelTxId, cancelAmount): CancelResult |
 | system access | PushGW | 대여·반납 노드와 같음 | INotification | 대여·반납 노드와 같음 |
 | data access | ReturnImageDAC | 영상 저장소(HTTPS 객체 접근)에 반납 영상을 30일 보관한다. 결과 커밋 전에 저장한다 | IImageRecord | 판정 작업 영상 저장<br>· saveImage(jobId, image): ImageLocation |
-| data access | TransactionDAC | 대여·반납 노드와 같은 컴포넌트(이 노드가 쓰는 인터페이스만 표시). 그룹 연결 상한 20 | IInspectionRecord | 판정 작업 1건의 처리 (InspectDamage가 씀): 거치대 서비스 상태 조회, 판정 결과 조건부 반영, 알림 상태 갱신<br>· getDockServiceStatus(dockId): ServiceStatus<br>· applyInspectionResult(jobId, result, reason, imageLocation): ApplyResult<br>· updateNotificationState(jobId, notificationState): void |
-|  |  |  | IPendingInspection | 미완료 판정 작업 조회와 투입 시각 조건부 갱신 (RecheckInspection이 씀). 판정 처리(IInspectionRecord)와 쓰는 컴포넌트가 달라 나누었다(ISP)<br>· findIncompleteJobs(now, maxCount): JobList<br>· updateEnqueuedAt(jobId, prevEnqueuedAt): Boolean |
+| data access | TransactionDAC | 대여·반납 노드와 같은 컴포넌트(이 노드가 쓰는 인터페이스만 표시). 그룹 연결 상한 20 | IInspectionRecord | 판정 작업 1건의 처리 (InspectDamage가 씀): 거치대 서비스 상태 조회, 판정 결과 조건부 반영, 알림 상태 갱신<br>· getDockServiceStatus(dockId): ServiceStatus<br>· applyInspectionResult(jobId, result, reason, imageLocation): ApplyResult (imageLocation은 촬영 실패·카메라 고장으로 "판정 불가"일 때만 비워 둔다)<br>· updateNotificationState(jobId, notificationState): void |
+|  |  |  | IPendingInspection | 미완료 판정 작업 조회와 투입 시각 조건부 갱신 (RecheckInspection이 씀). 판정 처리(IInspectionRecord)와 쓰는 컴포넌트가 달라 나누었다(ISP)<br>· findIncompleteJobs(now, maxCount): JobList<br>· updateEnqueuedAt(jobId, prevEnqueuedAt): Boolean<br>· revertEnqueuedAt(jobId, prevEnqueuedAt): void (재투입 큐 적재에 실패하면 투입 시각을 되돌려 다음 주기 5초 뒤 다시 고르게 함) |
 |  |  |  | IRentalRestriction | 이용자 대여 제한 표시 갱신<br>· updateRestriction(userId, reason, restricted): void |
 | data access | TransactionReplicaDAC | 조회용 복제본 접근(읽기 전용) | ISettlementSource | 확정 대여, 시스템 귀책 취소 예약 읽기 (겹쳐 읽기)<br>· readConfirmedRentals(from, to): RentalList<br>· readFaultCancelledReservations(from, to): ReservationList |
 | data access | SettlementDAC | 정산 DB 접근. [결제 기록]·[취소 기록]의 write-ahead와 부분 고유 제약, [결제 토큰], 정산 대상 lease·버전 | ISettlementRecord | 정산 대상·환불 대기 등록, 대상 가져가기, 정산 결과 반영, 정산 보류<br>· registerSettlements(rentals): Count<br>· registerRefunds(reservations): Count<br>· claimTargets(nodeId, maxCount, lease): TargetList<br>· applySettlementResult(rentalId, version, paymentResult): ApplyResult<br>· holdSettlement(rentalId, version, reason): void |
@@ -195,7 +195,7 @@ UC-01은 반납 확정(단계 1~9)과 파손 점검(단계 10~13)을 다른 노�
 4장 결정은 다음 위치에 나타난다.
 - **QA-01**: ProcessReturn은 반납 확정 표시를 마치면 결과를 돌려주고, ReturnFC가 곧바로 수신 확인을 보낸다. 이용자 알림과 판정 작업 적재는 그 뒤에 이어서 하므로 반납 응답 시간에 들지 않는다(그림 5-7). 촬영과 판정은 후속 처리 노드가 한다.
 - **QA-02**: startReturn이 lease와 버전을 기록한다. confirmReturn은 버전이 같을 때만 성공하고, 잠금 명령 직전에 lease를 확인한다.
-- **QA-05**: 적재 실패나 작업자 장애는 RecheckInspection과 큐 재전달이 처리한다. RecheckInspection은 5초마다 기준 시간(처음 40초, 재투입 뒤 60초)이 지난 미완료 작업을 고르고, 투입 시각 조건부 갱신(updateEnqueuedAt)에 성공한 노드만 재투입 큐에 넣는다(그림 5-9). 결과는 조건부 갱신이라 한 번만 반영된다.
+- **QA-05**: 적재 실패나 작업자 장애는 RecheckInspection과 큐 재전달이 처리한다. RecheckInspection은 5초마다 기준 시간(처음 40초, 재투입 뒤 60초)이 지난 미완료 작업을 고르고, 투입 시각 조건부 갱신(updateEnqueuedAt)에 성공한 노드만 재투입 큐에 넣는다(그림 5-9). 적재에 실패하면 투입 시각을 되돌리고 그 주기를 멈춰, 큐 장애 중에도 복구 뒤 5초 안에 다시 넣는다. 결과는 조건부 갱신이라 한 번만 반영된다. 거래 DB의 [판정 작업]이 작업의 원장(상태·투입 시각·알림 상태)이고 큐는 전달 수단이라, 큐에서 잃은 작업도 [판정 작업]으로 다시 찾는다. 정상 판정 뒤의 "대여 가능" 표시는 재시도하지 않는 부수 효과다(E4대로 한 번 다시 요청, [대여소 현황]에는 이미 반영).
 
 ## UC-02 자전거 대여
 UC-02는 대여·반납 노드 안에서 끝난다. 대여 승인 응답 뒤의 키오스크 표시까지 한 그림에 그렸다.
