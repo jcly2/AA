@@ -87,9 +87,9 @@ NODES = {
         title="장비 감시 노드 [3] (16 vCPU, 2대 + 예비 1대, 구간 lease)",
         presentation=[],
         business=[("BL_HC", "MonitorEquipment")],
-        parts={"BL_HC": [("SC", "ScheduleCheck\n(200초에 구간 장치 배치,\n구간 lease)"),
+        parts={"BL_HC": [("SC", "ScheduleCheck\n(200초에 구간 장치 배치,\n구간 lease·주기 완료 기록)"),
                          ("JD", "JudgeFault\n(고장 응답 / 연속 3회 무응답,\n서비스 조정·알림 마무리)"),
-                         ("RQ", "RecheckDevice\n(의심·복구 확인 30초,\n복구 감시 60초)")]},
+                         ("RQ", "RecheckDevice\n(의심·복구 확인 30초, 복구 감시 60초,\n넘겨받은 구간 큐 재구성)")]},
         sp_top=200,                      # IEquipmentStatusRecord 등 긴 이름이 이웃 연결점과 겹치지 않게
         deleg_top={"BL_HC": "SC"},       # 큰 컴포넌트의 위쪽 바깥 Port가 이어지는 부품
         system=[("GW_DS", "StatusQueryGW"), ("GW_PUSH", "PushGW")],
@@ -97,7 +97,7 @@ NODES = {
         ext_top={},
         ext_bottom={"GW_DS": ("IDeviceStatus", "rDeviceStatus «TCP» [*]"), "GW_PUSH": ("IAppPush", "rAppPush «HTTPS» [1]"),
                     "DA_EQ": ("IEquipmentStatusData", "rEquipmentStatusData «SQL» [1]"), "DA_TX": ("ITransactionData", "rTransactionData «SQL» [1]")},
-        links=[("ICheckCycle", "BL_HC", []), ("IQueryResult", "JD", ["SC", "RQ"]), ("IRecheck", "RQ", ["JD"]),
+        links=[("ICheckCycle", "BL_HC", []), ("IQueryResult", "JD", ["SC", "RQ"]), ("IRecheck", "RQ", ["JD", "SC"]),
                ("IStatusQuery", "GW_DS", ["SC", "RQ"]), ("INotification", "GW_PUSH", ["JD"]),
                ("ICheckAssignment", "DA_EQ", ["SC"]), ("IEquipmentStatusRecord", "DA_EQ", ["JD"]),
                ("IAbnormalDevice", "DA_EQ", ["RQ"]), ("IDockService", "DA_TX", ["JD"])]),
