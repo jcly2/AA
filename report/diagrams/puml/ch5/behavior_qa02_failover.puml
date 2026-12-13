@@ -19,6 +19,7 @@ box ":대여·반납 노드 2" #F7F7F7
   participant ":ProcessReturn" as RT2
   participant ":RecoverInterrupted" as RC2
   participant ":LockGW" as LG2
+  participant ":KioskGW" as KG2
   participant ":TransactionDAC" as TD2
   participant ":EquipmentStatusDAC" as ED2
 end box
@@ -64,24 +65,27 @@ LG2 --> RC2 : LockStatus
 alt "잠김"
   RC2 -> TD2 : confirmReturn(rentalId, version 2, lockedAt, returnDockId)
   TD2 --> RC2 : ConfirmResult(jobId)
-  note right of RC2 : 이후 표시·알림은 그림 5-7의 [성공]과 같다.\n[판정 작업]은 confirmReturn이 "대기"로 함께 기록하므로\nRecheckInspection이 40초 뒤 재투입한다(QA-05, 그림 5-9)
+  note right of RC2 : 이후 표시·알림은 그림 5-9의 [성공]과 같다.\n[판정 작업]은 confirmReturn이 "대기"로 함께 기록하므로\nRecheckInspection이 40초 뒤 재투입한다(QA-05, 그림 5-11)
 else "해제됨"
   RC2 -> TD2 : releaseReturn(rentalId, version 2)
+  RC2 -> KG2 : requestDisplay(dockId, "재거치 안내")
   note right of RC2 : 해제 결과(재거치 안내)는 같은 통보 일련번호의 기존 결과로 남아\n기다리던 ProcessReturn의 재조회에 그대로 돌아간다(A2)
 else 상태 조회도 응답 없음
   RC2 -> TD2 : markReturnNeedsCheck(rentalId, version 2, "잠금 응답 없음")
   RC2 -> ED2 : recordDeviceFault(deviceId, "응답 없음", recordedAt)
-  note right of RC2 : 표시·알림은 그림 5-7의 [E3 상태 조회도 응답 없음]과 같다
+  note right of RC2 : 표시·알림은 그림 5-9의 [E3 상태 조회도 응답 없음]과 같다
 end
 
 RT2 -> TD2 : startReturn(bikeId, dockId, tagTime, noticeSeq, nodeId=2)
-TD2 --> RT2 : WorkItem(기존 결과: 반납 확정)
-RT2 --> FC2 : ReturnResult(반납 확정)
+TD2 --> RT2 : WorkItem(기존 결과: alt에서 정리한 결과)
+RT2 --> FC2 : ReturnResult(반납 확정 / 재거치 안내 / 확인 필요)
+note right of RT2 : 결과는 위 alt 분기를 따른다:\n잠김 → 반납 확정, 해제됨 → 재거치 안내, 응답 없음 → 확인 필요
 deactivate RT2
 FC2 --> LB : Ack
 deactivate FC2
 LB --> RDR : Ack
 note over RT2, RC2 : 처리 중 요청 정리 완료: 멈춘 뒤 약 15초(목표 30초)
 
+note over RC2, LK : 대여 처리 행도 같은 lease·버전 절차로 넘겨받는다: queryLockStatus 뒤\n"해제됨"이면 confirmRental, "잠김"·응답 없음이면 cancelRental(그림 5-12의 E1·E2와 같은 정리)
 note over FC1, TD2 : 노드 1이 되살아나 버전 1로 confirmReturn을 보내면 버전이 맞지 않아 거부된다(Time stamp, 버전 펜싱).\n노드는 lease가 2초 이상 남았을 때만 장치 명령을 보내므로, 옛 노드의 잠금 명령은 넘겨받기 전에 끝나 그 결과가 queryLockStatus에 나타난다
 @enduml

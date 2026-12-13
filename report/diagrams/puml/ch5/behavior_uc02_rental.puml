@@ -25,7 +25,7 @@ note right of FC : 로그인 인증 확인
 FC -> RN : rentBike(userId, bikeId, requestId)
 activate RN
 RN -> TD : startRental(userId, bikeId, requestId, nodeId)
-note right of TD : 한 트랜잭션: 대여 제한 표시(결제수단·미결제 요금·\n진행 중인 대여·예약), [자전거 상태], 거치대 서비스 상태 확인.\n대여할 수 있으면 본인 예약 자전거는 예약을 "대여 전환"(A1)하고\n[자전거 상태] "대여 중"으로 선점, [대여 정보]와 처리 행(lease) 생성
+note right of TD : 한 트랜잭션: 대여 제한 표시(거래 DB. 미결제 요금 등은 정산 처리,\n결제수단 미등록은 UC-07이 갱신), 진행 중인 대여·예약, [자전거 상태], 거치대 서비스 상태 확인.\n대여할 수 있으면 본인 예약 자전거는 예약을 "대여 전환"(A1)하고\n[자전거 상태] "대여 중"으로 선점, [대여 정보]와 처리 행(lease) 생성
 TD --> RN : StartResult(처리 행, 또는\n거절 사유·해결 방법·대여 가능 자전거 수)
 
 alt E3: 같은 요청 ID로 다시 들어옴
@@ -62,7 +62,7 @@ else 대여 가능 (A1 포함)
     RN -> ED : recordDeviceFault(deviceId, "해제 실패", recordedAt)
     RN --> FC : RentalResult(대여 실패,\n다른 자전거 이용 안내, 예약이었으면 수수료 환불 예정)
     FC --> APP : RentalResult(대여 실패)
-    note over RN, TD : 예약 수수료의 [취소 기록] "환불 대기"는\n후속 처리 노드의 SettleFees가 등록한다 (QA-03, 그림 5-12)
+    note over RN, TD : 예약 수수료의 [취소 기록] "환불 대기"는\n후속 처리 노드의 SettleFees가 등록한다 (QA-03, 그림 5-14)
   else E2: 응답 없음
     RN -> TD : extendLease(rentalId, version)
     TD --> RN : ExpiresAt
