@@ -23,6 +23,9 @@ participant ":앱 푸시 서버" as PUSH <<external>>
 
 TM -> ST : runSettlementCycle(cycleTime)
 activate ST
+ST -> SD : renewRegistrationLease(nodeId)
+SD --> ST : RegistrationLease(보유 여부, 만료 시각, 세대)
+note right of SD : 등록 lease 10초. SettleFees가 3초마다 갱신하고\n주기 맨 앞에서 보유 여부를 확인한다. 보유 노드가 멈추면\n만료 뒤 다른 노드가 얻어 같은 범위로 이어받는다 (QA-03)
 opt 이 노드가 등록 lease를 가짐 (노드 1대)
   ST -> RP : readConfirmedRentals(from, to)
   note right of RP : 시작시각 = 직전 읽기 시각 - 10분 (겹쳐 읽기)

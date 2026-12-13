@@ -87,7 +87,7 @@ else "대기"
       note over DM : 실패를 기록하고 실패한 요청을 한 번 다시 보낸다
     end
     DM -> TD : updateNotificationState(jobId, "요청함")
-    note right of TD : E4 재요청까지 마친 뒤 결과와 관계없이 기록
+    note right of TD : E4 재요청까지 마친 뒤 결과와 관계없이 기록.\n실패는 관제 화면에 남고, 응답 없는 키오스크는\nQA-04 장비 감시가 고장으로 판정한다(재투입 반복 방지)
   end
 end
 DM --> QF : WorkResult
