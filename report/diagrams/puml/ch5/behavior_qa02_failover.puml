@@ -31,6 +31,7 @@ LB -> FC1 : notifyTag(dockId, bikeId, tagTime, noticeSeq)
 FC1 -> RT1 : acceptReturn(dockId, bikeId, tagTime, noticeSeq)
 RT1 -> TD1 : startReturn(bikeId, dockId, tagTime, noticeSeq, nodeId=1)
 TD1 --> RT1 : WorkItem(rentalId, version 1, lease 10초)
+note over RT1, LG1 : 명령 직전 lease가 2초 이상 남았는지 확인 (QA-02)
 RT1 -> LG1 : lock(dockId)
 LG1 -> LK : 잠금 명령(거치대 ID)
 destroy LG1
@@ -38,7 +39,7 @@ destroy LG1
 destroy FC1
 destroy RT1
 destroy TD1
-note over FC1, TD1 : 노드 1 중단. 수신 확인을 보내지 못함
+note over FC1, TD1 : 잠금 명령을 보낸 뒤 노드 1 중단. 수신 확인을 보내지 못함
 
 loop health check 1초 간격
   LB -> FC1 : health check 요청(처리 프로세스 응답 확인)
@@ -70,6 +71,7 @@ alt "잠김"
 else "해제됨"
   RC2 -> TD2 : releaseReturn(rentalId, version 2)
   RC2 -> KG2 : requestDisplay(dockId, "재거치 안내")
+  KG2 --> RC2 : DisplayResult
   note right of RC2 : 해제 결과(재거치 안내)는 같은 통보 일련번호의 기존 결과로 남아\n기다리던 ProcessReturn의 재조회에 그대로 돌아간다(A2)
 else 상태 조회도 응답 없음
   RC2 -> TD2 : markReturnNeedsCheck(rentalId, version 2, "잠금 응답 없음")
@@ -87,6 +89,6 @@ deactivate FC2
 LB --> RDR : Ack
 note over RT2, RC2 : 처리 중 요청 정리 완료: 멈춘 뒤 약 15초(목표 30초)
 
-note over RC2, LK : 대여 처리 행도 같은 lease·버전 절차로 넘겨받는다: queryLockStatus 뒤\n"해제됨"이면 confirmRental, "잠김"·응답 없음이면 cancelRental(그림 5-12의 E1·E2와 같은 정리)
+note over RC2, LK : 대여 처리 행도 같은 lease·버전 절차로 넘겨받는다: queryLockStatus 뒤\n"해제됨"이면 confirmRental, "잠김"이면 cancelRental, 응답 없음이면 cancelRental(…, "잠금 응답 없음")로\n[자전거 상태]·[확인 필요 목록]을 "확인 필요"로 두고 관제 관리자에게 알린다 (4장 QA-02, 그림 5-12 E2)
 note over FC1, TD2 : 노드 1이 되살아나 버전 1로 confirmReturn을 보내면 버전이 맞지 않아 거부된다(Time stamp, 버전 펜싱).\n노드는 lease가 2초 이상 남았을 때만 장치 명령을 보내므로, 옛 노드의 잠금 명령은 넘겨받기 전에 끝나 그 결과가 queryLockStatus에 나타난다
 @enduml
