@@ -279,6 +279,8 @@ QA-02 DA #1은 다음 위치에 나타난다.
 ## Deployment View
 ## Deployment Model
 
+그림 5-17은 이용자·관리자 단말과 대여소 장치망 – Load Balancer – 기능별 애플리케이션 노드 – 메시지 브로커·DB·객체 저장소로 이루어진 분산 계층 배치에, 4장 QA-01~05의 설계 결정(처리 유형별 노드 분리, 다중 처리 노드와 DB 이중화·lease, 정산 대상 분배, 적응형 조회, 복제 큐와 작업자 풀)을 반영한 최종 배치다.
+
 **그림 5-17. Deployment Model**
 ![Deployment Model](../diagrams/draw_io/png/ch5_deployment.png)
 범례: 입체 상자 = Node(«application server», «database server» 등은 노드 역할), 노드 안의 입체 상자 = 실행 환경(stereotype은 종류: «OS», «Java runtime», «web server», «TCP server», «proxy server», «failover daemon», «database system», «message broker», «object storage», «DB HA manager», «mobile app», «web browser». 위 층 → 아래 층 점선 화살표 = 위 층이 아래 층 위에서 동작), [n] = 노드·장치 수, {…} = 사양·인스턴스 역할(모두 처리(N+k) = 필요한 N대에 예비 k대를 더해 모두 처리, Primary = 모든 쓰기를 받는 원본, warm spare = 로그를 받아 두다가 승격되는 대기, Active·Standby, 리더·복제 = 큐마다 적재·전달을 맡는 1대와 기록을 받아 두는 2대), 원통 = DB·저장소, «artifact» = 실행 환경에 배포하는 것(애플리케이션 노드는 그 노드가 맡는 business logic 컴포넌트, 브로커는 큐 정의). 실선 화살표 = 통신 경로(Client → Server, 라벨 = 번호·Protocol·{상대 선택}, 양끝 숫자 = 그 경로에 참여하는 노드·장치 수(Multiplicity). 상대 선택은 health check = Load Balancer가 살아 있는 노드로, 큐 리더 = 아무 브로커에 연결하면 큐 리더로, 원본 = 원본만, 번갈아 = 클라이언트 측 부하 분산), 점선 화살표 = 복제·감시. 한 경로가 갈라진 선은 대상 장치마다 그린 것(C6, C7), 장치망 테두리에 닿는 선은 장치 4종 모두(C8)다.<!-- 원본: `../diagrams/tools/gen_ch5_deployment.py`(실행하면 `../diagrams/draw_io/ch5_deployment.drawio` 생성), PNG: `../diagrams/draw_io/png/ch5_deployment.png` -->
