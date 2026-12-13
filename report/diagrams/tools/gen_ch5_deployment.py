@@ -58,14 +58,14 @@ def stack_h(layers, top_h=EE_H):
     return TOP + top_h + (len(layers) - 1) * (EE_H + EE_GAP) + 16
 
 
-def stack(cid, layers, w, top_h=EE_H, inner=None):
+def stack(cid, layers, w, top_h=EE_H, inner=None, heights=None):
     """노드 안에 실행 환경을 층마다 따로 그리고, 위 층 → 아래 층을 점선 의존 화살표로 잇는다(교수님 예시와 같게).
     layers: 위에서 아래로 층 목록, 층마다 상자 이름 목록. inner(ee_id, ew, eh): 맨 위 층 첫 상자 안에 그릴 것."""
     y, prev, ew_all = TOP, None, w - 40
     for li, row in enumerate(layers):
-        h = top_h if li == 0 else EE_H
-        # 맨 위 층에 상자가 둘이면 아티팩트를 담는 첫 상자를 넓게(70%) 한다
-        fr = [1.0] if len(row) == 1 else ([0.7, 0.3] if li == 0 and inner else [0.5, 0.5])
+        h = heights[li] if heights else (top_h if li == 0 else EE_H)
+        # 맨 위 층에 상자가 둘이면 아티팩트를 담는 첫 상자를 넓게(70%) 한다. 층마다 높이를 주면(상자마다 아티팩트) 반씩 나눈다
+        fr = [1.0] if len(row) == 1 else ([0.7, 0.3] if li == 0 and inner and not heights else [0.5, 0.5])
         avail, bx = ew_all - 20 * (len(row) - 1), 20
         ids = []
         for k, name in enumerate(row):
@@ -73,7 +73,9 @@ def stack(cid, layers, w, top_h=EE_H, inner=None):
             eid = '%s_ee%d_%d' % (cid, li, k)
             node(eid, ee_stereo(name), name, bx, y, bw, h, parent=cid)
             ids.append(eid)
-            if li == 0 and k == 0 and inner:
+            if inner and heights:
+                inner(eid, bw, h, li, k)
+            elif li == 0 and k == 0 and inner:
                 inner(eid, bw, h)
             bx += bw + 20
         if prev:
@@ -98,6 +100,17 @@ deps = []  # 실행 환경 사이 의존(점선 화살표). 연결선을 다 그
 def app_node(cid, name, layers, x, y, w, arts):
     """맨 위 층 첫 실행 환경 안에 노드가 맡는 기능(Structure View business logic 컴포넌트)마다 «artifact»를
     2열로 둔다(작성 안내 52·54쪽). 5장 Deployment Specification의 Deployed BL Components와 같다."""
+    if isinstance(arts, dict):  # 실행 환경마다 그 환경에서 도는 컴포넌트를 1열로 둔다
+        heights = [max([48 + len(arts.get((li, k), [])) * 48 + 2 if arts.get((li, k)) else EE_H
+                        for k in range(len(row))]) for li, row in enumerate(layers)]
+
+        def inner_box(eid, ew, eh, li, k):
+            for i, a in enumerate(arts.get((li, k), [])):
+                artifact('%s_art%d_%d_%d' % (cid, li, k, i), a, 20, 48 + i * 48, ew - 40, eid)
+        h = TOP + sum(heights) + (len(layers) - 1) * EE_GAP + 16
+        node(cid, 'application server', name, x, y, w, h)
+        stack(cid, layers, w, inner=inner_box, heights=heights)
+        return
     rows = (len(arts) + 1) // 2
     top_h = 48 + rows * 48 + 2
 
@@ -202,7 +215,8 @@ app_node('QR', '조회 노드 [3] {16 vCPU, 3대 모두 처리(N+1), QA-01}', [[
          ['QueryStation'])
 app_node('TX', '대여·반납 노드 [3] {16 vCPU, 3대 모두 처리(N+2), QA-01·02}',
          [['Tomcat 10 («HTTP»)', 'Netty («TCP»)'], ['JRE 17'], [OS]], 600, 500, 600,
-         ['ProcessReturn', 'ProcessRental', 'ProcessReservation', 'RecoverInterrupted'])
+         # HTTP 요청(대여·예약)은 Tomcat, 리더기 TCP 통보(반납)는 Netty, 2초 주기 정리는 JRE 위 스케줄러에서 돈다
+         {(0, 0): ['ProcessRental', 'ProcessReservation'], (0, 1): ['ProcessReturn'], (1, 0): ['RecoverInterrupted']})
 app_node('AF', '후속 처리 노드 [6] {16 vCPU, 6대 모두 처리(N+1), QA-01·03·05}', [['JRE 17'], [OS]], 1240, 500, 560,
          ['InspectDamage', 'RecheckInspection', 'SettleFees', 'PayFee'])
 app_node('MON', '장비 감시 노드 [3] {16 vCPU, 3대 모두 처리(N+1), 구간 lease, QA-04}', [['JRE 17'], [OS]], 1880, 500, 560, ['MonitorEquipment'])
