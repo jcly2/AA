@@ -94,7 +94,7 @@ loop 장치목록의 장치마다 (200초에 고르게 배치, 비동기)
   opt 판정 "고장" 또는 "통신 단절" (A1, E1, A2)
     JD -> ED : recordJudgement(deviceId, judgement, judgedAt, leaseEpoch)
     ED --> JD : CommitResult
-    note right of ED : 후속 처리 상태 "요청 전"을 함께 기록.\n커밋되지 않으면(lease를 잃음) 이 장치의 조치를 멈춘다.\n거래 DB는 세대를 검사하지 않으므로 이 확인이 먼저다
+    note right of ED : 후속 처리 상태 "요청 전"을 함께 기록.\n커밋되지 않으면(lease를 잃음) 이 장치의 조치를 멈춘다.\n거래 DB는 세대를 검사하지 않으므로 이 확인이 먼저다.\n판정 커밋의 "요청 전"이 조치 기록 역할을 하므로, 확인 뒤 lease를 잃어도\n뒤의 조치는 같은 판정의 멱등한 반복이다 (4장 QA-04)
     JD -> TD : changeServiceStatus(dockIds, serviceStatus, judgedAt)
     note right of TD : 리더기·잠금 고장과 단절은 "대여·반납 중지",\n카메라는 "판정 불가", 키오스크는 "안내 불가".\n같은 트랜잭션에서 그 거치대의 "예약됨"을\n"취소(시스템 귀책)", 자전거를 "정비 필요"로 (A2).\n이미 같은 상태인 거치대는 건너뛰고, 같은 시점의\n단절 판정은 대여소별로 dockIds를 묶는다
     TD --> JD : CancelledReservations (예약 ID·이용자 ID)
