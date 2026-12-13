@@ -75,7 +75,8 @@ NODES = {
     "followup": dict(
         title="후속 처리 노드 [6] (16 vCPU, 5대 + 예비 1대, 모두 처리)",
         count=6, md="## 후속 처리 노드",
-        mult={"DA_TX": "{6, 그룹 연결 상한 20}"},
+        mult={"DA_TX": "{6, 그룹 연결 상한 20}", "FC_MQ": "{6, 선취 150건}", "BL_DM": "{6, 동시 판정 32건}",
+              "BL_RQ": "{6, 5초 주기}", "BL_ST": "{6, 대상 100건씩}", "GW_PG": "{6, 초당 50건}"},
         sp_top=170,                      # IPendingInspection·IRentalRestriction 등 긴 이름이 겹치지 않게
         pull=0.5,                        # 컴포넌트가 많아 업무 컴포넌트를 쓰는 쪽으로 당겨야 선이 덜 꼬인다
         presentation=[("FC_MQ", "InspectionFrontController")],
