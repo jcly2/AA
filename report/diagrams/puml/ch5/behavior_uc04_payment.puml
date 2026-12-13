@@ -26,7 +26,7 @@ PY -> SD : createPayment(requestId, targetId, type, amount)
 note right of SD : write-ahead: "승인 요청"으로 커밋하고 거래 고유번호 = 결제 기록 ID.\n(결제 대상 ID, 유형) 부분 고유 제약. 0원이면 "0원 처리"(A2)
 SD --> PY : Payment(paymentId, 상태)
 
-alt A1: 같은 대상·유형의 진행 중 기록이 이미 있음
+alt A1: 같은 대상·유형의 실패가 아닌 기록이 이미 있음\n(승인 요청·승인·0원 처리·결제 확인 중·수기 확인 대상)
   note over PY : 새 승인 요청 없이 기존 기록의 결과를 돌려준다
 else A2: 0원
   note over PY : 결제 대행 시스템을 호출하지 않고 "승인"을 돌려준다
