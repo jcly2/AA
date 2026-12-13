@@ -295,7 +295,7 @@ QA-02 DA #1은 다음 위치에 나타난다.
 
 **그림 5-17. Deployment Model**
 ![Deployment Model](../diagrams/draw_io/png/ch5_deployment.png)
-범례: 입체 상자 = Node(«application server», «database server» 등은 노드 역할), 노드 안의 입체 상자 = 실행 환경(stereotype은 종류: «OS», «Java runtime», «web server», «TCP server», «proxy server», «failover daemon», «database system», «message broker», «object storage», «DB HA manager», «mobile app», «web browser». 위 층 → 아래 층 점선 화살표 = 위 층이 아래 층 위에서 동작), [n] = 노드·장치 수, {…} = 사양·인스턴스 역할(모두 처리(N+k) = 필요한 N대에 예비 k대를 더해 모두 처리, Primary = 모든 쓰기를 받는 원본, warm spare = 로그를 받아 두다가 승격되는 대기, Active·Standby, 리더·복제 = 큐마다 적재·전달을 맡는 1대와 기록을 받아 두는 2대), 원통 = DB·저장소, «artifact» = 실행 환경에 배포하는 것(애플리케이션 노드는 그 노드가 맡는 business logic 컴포넌트, 브로커는 큐 정의). 실선 화살표 = 통신 경로(Client → Server, 라벨 = 번호·Protocol·{상대 선택}, 양끝 숫자 = 그 경로에 참여하는 노드·장치 수(Multiplicity). 상대 선택은 health check = Load Balancer가 살아 있는 노드로, 큐 리더 = 아무 브로커에 연결하면 큐 리더로, 원본 = 원본만, 번갈아 = 클라이언트 측 부하 분산), 점선 화살표 = 복제·감시. 한 경로가 갈라진 선은 대상 장치마다 그린 것(C6, C7), 장치망 테두리에 닿는 선은 장치 4종 모두(C8)다.<!-- 원본: `../diagrams/tools/gen_ch5_deployment.py`(실행하면 `../diagrams/draw_io/ch5_deployment.drawio` 생성), PNG: `../diagrams/draw_io/png/ch5_deployment.png` -->
+범례: 입체 상자 = Node(«application server», «database server» 등은 노드 역할), 노드 안의 입체 상자 = 실행 환경(stereotype은 종류: «OS», «Java runtime», «web server», «TCP server», «proxy server», «failover daemon», «database system», «message broker», «object storage», «DB HA manager», «mobile app», «web browser». 위 층 → 아래 층 점선 화살표 = 위 층이 아래 층 위에서 동작), [n] = 노드·장치 수, {…} = 사양·인스턴스 역할(모두 처리(N+k) = 필요한 N대에 예비 k대를 더해 모두 처리, Primary = 모든 쓰기를 받는 원본, warm spare = 로그를 받아 두다가 승격되는 대기, Active·Standby, 리더·복제 = 큐마다 적재·전달을 맡는 1대와 기록을 받아 두는 2대), 원통 = DB·저장소, «artifact» = 실행 환경에 배포하는 것(애플리케이션 노드는 그 노드가 맡는 business logic 컴포넌트, 브로커는 큐 정의). 같은 노드의 FrontController·GW·DAC는 그리지 않았고 Structure View(그림 5-2·5-4·5-6·5-8)와 같다. 실선 화살표 = 통신 경로(Client → Server, 라벨 = 번호·Protocol·{상대 선택}, 양끝 숫자 = 그 경로에 참여하는 노드·장치 수(Multiplicity). 상대 선택은 health check = Load Balancer가 살아 있는 노드로, 큐 리더 = 아무 브로커에 연결하면 큐 리더로, 원본 = 원본만, 번갈아 = 클라이언트 측 부하 분산), 점선 화살표 = 복제·감시. 한 경로가 갈라진 선은 대상 장치마다 그린 것(C6, C7), 장치망 테두리에 닿는 선은 장치 4종 모두(C8)다.<!-- 원본: `../diagrams/tools/gen_ch5_deployment.py`(실행하면 `../diagrams/draw_io/ch5_deployment.drawio` 생성), PNG: `../diagrams/draw_io/png/ch5_deployment.png` -->
 
 | 경로 | Client → Server | Protocol | Multiplicity | 상대 선택 | 주고받는 것 | 2장 External Interface |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -338,10 +338,10 @@ QA-02 DA #1은 다음 위치에 나타난다.
 | 관리자 단말 | 관제 관리자·정비 담당자·고객센터 상담원의 관리자 앱(개발 범위 밖) | 없음 |
 | 대여소 장치망 (인식 리더기, 잠금 장치, 거치대 카메라, 키오스크 [각 50만..100만]) | 거치대마다 1대씩. 리더기만 먼저 통보하고 나머지는 요청에 응답한다. 응답 시간(잠금 1초, 촬영 2초, 상태 0.5초)은 QA-01·QA-05의 전제이고, 4종 모두 QA-04 고장 탐지 대상이다 | 없음 |
 | Load Balancer [2] | Active 1대가 가상 IP로 받아 노드로 나누고, Standby 1대가 3초 무응답이면 넘겨받는다. 처리 상태가 없다(QA-02) | 없음 |
-| 대여·반납 노드 [3] | 반납·대여·예약·결제수단·관리자 조치. 지연에 민감한 처리만 모았다(QA-01). 필요 1대분, 교체 전 추가 장애까지 견디도록 예비 2대(QA-02). 멈춘 노드의 요청은 lease 만료(10초) 뒤 다른 노드가 넘겨받는다 | ProcessReturn<br>ProcessRental<br>ProcessReservation<br>RecoverInterrupted |
-| 후속 처리 노드 [6] | 파손 판정, 정산·결제·환불. 필요 5대분 + 예비 1대. 멈춘 노드의 판정은 큐 재전달, 정산은 대상 lease(30초)와 등록 lease(10초)가 만료된 뒤 이어받는다(QA-03, QA-05) | InspectDamage<br>RecheckInspection<br>SettleFees<br>PayFee |
-| 장비 감시 노드 [3] | 장치 상태 조회(UC-03). 필요 2대분 + 예비 1대. 대여소 구간을 lease로 나누어 맡고, 멈춘 노드의 구간은 10초 뒤 넘겨받는다(QA-04). 부하 시험 여유가 5% 미만이면 4대로 늘린다 | MonitorEquipment |
-| 조회 노드 [3] | 대여소·관제·이력 조회. 조회용 복제본을 읽는다. 필요 2대분 + 예비 1대(QA-01, QA-11) | QueryStation |
+| 대여·반납 노드 [3] | 반납·대여·예약·결제수단·관리자 조치. 지연에 민감한 처리만 모았다(QA-01). 필요 1대분, 교체 전 추가 장애까지 견디도록 예비 2대(QA-02). 예비도 평소 처리에 참여한다(모두 처리 N+k). 멈춘 노드의 요청은 lease 만료(10초) 뒤 다른 노드가 넘겨받는다 | ProcessReturn<br>ProcessRental<br>ProcessReservation<br>RecoverInterrupted |
+| 후속 처리 노드 [6] | 파손 판정, 정산·결제·환불. 필요 5대분 + 예비 1대. 예비도 평소 처리에 참여한다(모두 처리 N+k). 멈춘 노드의 판정은 큐 재전달, 정산은 대상 lease(30초)와 등록 lease(10초)가 만료된 뒤 이어받는다(QA-03, QA-05) | InspectDamage<br>RecheckInspection<br>SettleFees<br>PayFee |
+| 장비 감시 노드 [3] | 장치 상태 조회(UC-03). 필요 2대분 + 예비 1대. 예비도 평소 처리에 참여한다(모두 처리 N+k). 대여소 구간을 lease로 나누어 맡고, 멈춘 노드의 구간은 10초 뒤 넘겨받는다(QA-04). 부하 시험 여유가 5% 미만이면 4대로 늘린다 | MonitorEquipment |
+| 조회 노드 [3] | 대여소·관제·이력 조회. 조회용 복제본을 읽는다. 필요 2대분 + 예비 1대(QA-01, QA-11). 예비도 평소 처리에 참여한다(모두 처리 N+k) | QueryStation |
 | 후속 작업 큐 브로커 [3] | 판정 작업 전달(QA-05). 큐마다 리더 1대와 복제 2대, 2대 이상 기록되면 적재 확인. 리더가 멈추면 복제가 수 초 안에 넘겨받는다. 큐 정의 InspectionQueue(main, requeue)를 배포한다 | 없음 |
 | DB 감시 노드 [3] | 거래·정산·장비 상태 DB 원본을 1초마다 확인하고 10초 lease를 준다. 2대 이상이 3회 무응답을 확인하면 가장 앞선 대기 DB를 승격한다(Voting, QA-02) | 없음 |
 | 거래 DB 서버 [3] | [대여 정보], [자전거 상태], [대여소 현황], [예약 정보], [판정 작업]. 원본 1대 + 동기 대기 2대(다른 랙), 대기 1대 이상 기록 후 커밋(RPO 0, QA-02) | 없음 |
@@ -350,6 +350,6 @@ QA-02 DA #1은 다음 위치에 나타난다.
 | 장비 상태 DB 서버 [2] | [장비 상태], 조회 이력, [재배치 추천 목록], 구간 lease. 원본 1대 + 비동기 대기 1대. 승격 때 빠진 최근 결과는 다음 조회로 회복된다(QA-02, QA-04) | 없음 |
 | 영상 저장소 [1식] | 반납 영상 30일 보관(약 130TB, 확대 시 약 260TB), 3중 복제(QA-05) | 없음 |
 | 결제 대행 시스템 [1] | 외부 PG. 빌링키·승인·결과 조회·취소, 허용량 초당 500건. 응답 지연이 QA-03의 Stimulus다 | 없음 |
-| 앱 푸시 서버 [1] | 외부 알림 서비스. 판정 불가 확인 요청(QA-05)과 고장·단절 알림(QA-04)을 관리자에게 전달한다 | 없음 |
+| 앱 푸시 서버 [1] | 외부 알림 서비스. 판정 불가 확인 요청(QA-05)과 고장·단절 알림(QA-04)을 관리자에게, 반납 확정·예약 취소·결제 실패·환불 완료 알림을 이용자에게 전달한다 | 없음 |
 
 Deployed BL Components는 Structure View의 business logic 층 컴포넌트이고 그림 5-17의 «artifact»와 같다(대여·반납 4개, 후속 처리 4개, 장비 감시 1개, 조회 1개). 같은 노드에는 Structure View의 FrontController·GW·DAC도 함께 배치된다.
