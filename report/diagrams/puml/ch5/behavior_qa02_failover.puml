@@ -5,6 +5,7 @@ skinparam sequenceMessageAlign left
 skinparam responseMessageBelowArrow true
 skinparam maxMessageSize 260
 hide footbox
+autonumber
 title sd QA-02 대여·반납 노드 장애 시 처리 인수 (반납 처리 중 노드 1이 멈춤)
 participant ":인식 리더기" as RDR <<external>>
 participant ":Load Balancer" as LB <<load balancer>>

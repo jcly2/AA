@@ -7,9 +7,9 @@
 | --- | --- |
 | QA-01 DA #1 처리 유형별 전용 자원 분리 | SW 컴포넌트가 배치되는 노드 4종(대여·반납, 후속 처리, 장비 감시, 조회)마다 Structure View를 둔다. 조회 노드는 조회용 복제본을 읽어 조회 급증이 반납·대여로 번지지 않게 한다. 장치 요청은 응답을 받을 노드의 Gateway가 보낸다. 거래·정산·장비 상태 DB와 조회용 복제본에는 노드별 DAC가 따로 붙는다 |
 | QA-02 DA #1 다중 처리 노드와 DB lease 재배정 | 대여·반납 노드 3대가 Load Balancer [2] 뒤에서 모두 처리한다. RecoverInterrupted 컴포넌트가 있고, DB 서버는 원본과 동기 대기를 함께 둔다(그림 5-17). 장애 시 처리 인수는 그림 5-16 |
-| QA-03 DA #1 정산 노드들이 대상을 나누어 가져감 | 후속 처리 노드 6대의 SettleFees가 정산 DB에서 대상을 가져간다. PayFee는 write-ahead 결제 기록을 쓴다(그림 5-14·5-13) |
-| QA-04 DA #2 적응형 조회 주기 | MonitorEquipment는 안에 ScheduleCheck·RecheckDevice·JudgeFault를 둔 복합 컴포넌트다(그림 5-5·5-6·5-11) |
-| QA-05 DA #1 복제된 메시지 큐와 판정 작업자 풀 | 후속 작업 큐 브로커 [3]을 둔다. 대여·반납 노드는 InspectionQueueGW로 적재하고, 후속 처리 노드는 InspectionFrontController로 받는다. RecheckInspection이 재투입한다(그림 5-9·5-8·5-9) |
+| QA-03 DA #1 정산 노드들이 대상을 나누어 가져감 | 후속 처리 노드 6대의 SettleFees가 정산 DB에서 대상을 가져간다. PayFee는 write-ahead 결제 기록을 쓴다(그림 5-14·5-15) |
+| QA-04 DA #2 적응형 조회 주기 | MonitorEquipment는 안에 ScheduleCheck·RecheckDevice·JudgeFault를 둔 복합 컴포넌트다(그림 5-5·5-6·5-13) |
+| QA-05 DA #1 복제된 메시지 큐와 판정 작업자 풀 | 후속 작업 큐 브로커 [3]을 둔다. 대여·반납 노드는 InspectionQueueGW로 적재하고, 후속 처리 노드는 InspectionFrontController로 받는다. RecheckInspection이 재투입한다(그림 5-9·5-10·5-11) |
 
 **컴포넌트 식별 규칙**: 컴포넌트 유형은 입출력 위치로 정한다. 층은 위에서 아래로만 호출한다(Layer).
 
@@ -55,13 +55,13 @@ Deployment Model(그림 5-17)의 노드 중 SW 컴포넌트가 배치되는 노�
 
 **그림 5-1. 대여·반납 노드 Structure View (Simplified)**
 ![대여·반납 노드 Structure View Simplified](../diagrams/draw_io/png/ch5_structure_rental_simple.png)
-범례: 그림 5-2와 같다. 단, Simplified 버전이라 Port·use 의존 화살표를 그리지 않고, 노드 안의 제공·요구 연결은 맞물린 ball·socket 기호로만 나타낸다. 인터페이스의 operation은 Component List에 있다.
+범례: 그림 5-2와 같다. 단, Simplified 버전이라 Port·use 의존 화살표를 그리지 않고, 노드 안의 제공·요구 연결은 맞물린 ball·socket 기호로만 나타낸다. 인터페이스의 operation은 Component List에 있다. ProcessReservation의 예약 기록·결제 연결은 UC-01~05 범위 밖이라 그리지 않았다.
 
 <Strict version>
 
 **그림 5-2. 대여·반납 노드 Structure View (Strict)**
 ![대여·반납 노드 Structure View Strict](../diagrams/draw_io/png/ch5_structure_rental_strict.png)
-범례: «layer» 탭 묶음 = Layer, 점선 화살표 = Layer 의존(위 층이 아래 층을 호출. system access와 data access는 business logic 아래의 같은 단계로 나란히 두었으며 서로 호출하지 않는다), 아이콘이 있는 사각형 = Component, 원(ball) = 제공 인터페이스, 반원(socket) = 요구 인터페이스, ball과 socket이 맞물린 기호 = 노드 안의 제공·요구 연결(기호 옆 이름 = 인터페이스, ball 쪽 = 제공 컴포넌트), 선 위의 검은 점 = 한 인터페이스를 여러 컴포넌트가 쓰는 갈림(점 없이 지나가는 교차는 연결이 아님), 위쪽 끝의 ball·socket = 노드 밖에서 오는 요청·주기 호출, 아래쪽 끝의 socket(ILockDevice·ITransactionData 등) = 노드 밖 장치·외부 시스템·DB의 인터페이스, Strict 버전의 노드 안 연결 = 요구 Port에 단 socket에서 점선 화살표(use 의존)가 제공 쪽 ball을 가리킴(층이 다르면 ball을 아래 층 경계에 둠, 점선 위 검은 점 = 같은 ball로 가는 선이 합쳐지는 곳), 경계의 작은 사각형 = Port(Strict. 컴포넌트 안에 "Port 이름: 인터페이스"로 적음. p로 시작 = 제공 Port, r로 시작 = 요구 Port, 인터페이스마다 1개. 노드 안의 메서드 호출 Port에는 stereotype을 달지 않고, 일반 메서드 호출이 아닌 노드 밖과의 통신 Port에만 통신 방식 «HTTP»·«TCP»·«AMQP»·«HTTPS»·«SQL»과 [n] = 상대 노드·장치 수를 적음(Load Balancer를 거쳐 들어오는 FrontController의 Port는 상대가 Load Balancer의 가상 IP 1개라 [1])), 컴포넌트 이름 아래 {…} = Component Multiplicity(노드 대수만큼 인스턴스가 있음과 인스턴스마다의 동시 연결·주기 등 한도. 부품 컴포넌트는 큰 컴포넌트와 같아 생략). 그림 제목 = 노드 이름과 대수 [n].<!-- 원본: `../diagrams/tools/gen_ch5_structure.py`(실행하면 `../diagrams/draw_io/ch5_structure_rental_{simple,strict}.drawio` 생성), PNG: `../diagrams/draw_io/png/ch5_structure_rental_*.png` -->
+범례: «layer» 탭 묶음 = Layer, 점선 화살표 = Layer 의존(위 층이 아래 층을 호출. system access와 data access는 business logic 아래의 같은 단계로 나란히 두었으며 서로 호출하지 않는다), 아이콘이 있는 사각형 = Component, 원(ball) = 제공 인터페이스, 반원(socket) = 요구 인터페이스, ball과 socket이 맞물린 기호 = 노드 안의 제공·요구 연결(기호 옆 이름 = 인터페이스, ball 쪽 = 제공 컴포넌트), 선 위의 검은 점 = 한 인터페이스를 여러 컴포넌트가 쓰는 갈림(점 없이 지나가는 교차는 연결이 아님), 위쪽 끝의 ball·socket = 노드 밖에서 오는 요청·주기 호출, 아래쪽 끝의 socket(ILockDevice·ITransactionData 등) = 노드 밖 장치·외부 시스템·DB의 인터페이스, Strict 버전의 노드 안 연결 = 요구 Port에 단 socket에서 점선 화살표(use 의존)가 제공 쪽 ball을 가리킴(층이 다르면 ball을 아래 층 경계에 둠, 점선 위 검은 점 = 같은 ball로 가는 선이 합쳐지는 곳), 경계의 작은 사각형 = Port(Strict. 컴포넌트 안에 "Port 이름: 인터페이스"로 적음. p로 시작 = 제공 Port, r로 시작 = 요구 Port, 인터페이스마다 1개. 노드 안의 메서드 호출 Port에는 stereotype을 달지 않고, 일반 메서드 호출이 아닌 노드 밖과의 통신 Port에만 통신 방식 «HTTP»·«TCP»·«AMQP»·«HTTPS»·«SQL»과 [n] = 상대 노드·장치 수를 적음(Load Balancer를 거쳐 들어오는 FrontController의 Port는 상대가 Load Balancer의 가상 IP 1개라 [1])), 컴포넌트 이름 아래 {…} = Component Multiplicity(노드 대수만큼 인스턴스가 있음과 인스턴스마다의 동시 연결·주기 등 한도. 부품 컴포넌트는 큰 컴포넌트와 같아 생략). 그림 제목 = 노드 이름과 대수 [n]. ProcessReservation의 예약 기록·결제 연결은 UC-01~05 범위 밖이라 그리지 않았다.<!-- 원본: `../diagrams/tools/gen_ch5_structure.py`(실행하면 `../diagrams/draw_io/ch5_structure_rental_{simple,strict}.drawio` 생성), PNG: `../diagrams/draw_io/png/ch5_structure_rental_*.png` -->
 
 설계 기법은 다음과 같이 적용했다.
 - **Layer**: 층은 아래로만 호출한다. 앱 요청과 장치 통보는 Front Controller가 받아 업무 컴포넌트를 부른다.
@@ -76,11 +76,11 @@ Deployment Model(그림 5-17)의 노드 중 SW 컴포넌트가 배치되는 노�
 
 | Layer | Component | Component<br>Responsibility | Provided<br>Interfaces | Provided Interfaces 설명 |
 | --- | --- | --- | --- | --- |
-| presentation | RentalFrontController | 이용자 앱의 대여·예약 요청(HTTP, Load Balancer 경유)을 받아 인증을 확인하고 대여는 ProcessRental에, 예약은 ProcessReservation에 넘긴다. 같은 요청 ID의 재요청은 ProcessRental이 걸러낸다(UC-02 E3) | IRentalRequest | 이용자 앱의 대여·예약 요청. ProcessRental의 IRental, ProcessReservation의 IReservation과 operation이 같고, FrontController가 인증 확인을 더한다<br>· rentBike(userId: UserId, bikeId: BikeId, requestId: RequestId): RentalResult<br>· reserveBike(userId: UserId, bikeId: BikeId, requestId: RequestId): ReservationResult |
+| presentation | RentalFrontController | 이용자 앱의 대여·예약 요청(HTTP, Load Balancer 경유)을 받아 인증을 확인하고 대여는 ProcessRental에, 예약은 ProcessReservation에 넘긴다. 같은 요청 ID의 재요청은 대여는 ProcessRental이(UC-02 E3), 예약은 ProcessReservation이 걸러낸다 | IRentalRequest | 이용자 앱의 대여·예약 요청. ProcessRental의 IRental, ProcessReservation의 IReservation과 operation이 같고, FrontController가 인증 확인을 더한다<br>· rentBike(userId: UserId, bikeId: BikeId, requestId: RequestId): RentalResult<br>· reserveBike(userId: UserId, bikeId: BikeId, requestId: RequestId): ReservationResult |
 | presentation | ReturnFrontController | 인식 리더기의 상시 TCP 연결에서 태그 인식 통보를 받아 ProcessReturn에 넘기고, 처리 결과가 나오면 수신 확인을 보낸다. 수신 확인을 받지 못한 리더기는 다른 노드로 다시 보낸다(QA-02) | ITagNotice | 태그 인식 통보(거치대 ID, 자전거 ID, 인식 시각, 통보 일련번호)<br>· notifyTag(dockId: DockId, bikeId: BikeId, tagTime: DateTime, noticeSeq: long): Ack |
 | business logic | ProcessReturn | UC-01 단계 1~9와 A1·A2·E1~E4: 반납 처리 행 시작, 잠금, 반납 확정 커밋([판정 작업] 함께 기록), 키오스크 표시, 이용자 알림, 판정 작업 적재. 잠금 결과를 끝내 모르면 잠금 장치를 "응답 없음"으로 기록(E3). 표시·알림 실패는 노드 운영 로그에 남기고 알림을 한 번 다시 요청한다(E4. 공유 데이터가 아니므로 DAC를 거치지 않는다) | IReturnNotice | 반납 접수. 같은 자전거의 중복·지연 통보는 기존 결과를 돌려준다<br>· acceptReturn(dockId: DockId, bikeId: BikeId, tagTime: DateTime, noticeSeq: long): ReturnResult |
 | business logic | ProcessRental | UC-02: 대여 제한·자전거 상태·거치대 서비스 상태 확인, 선점(본인 예약 자전거는 예약을 "대여 전환", A1), 잠금 해제, 대여 확정. 해제 실패·결과 불명이면 대여를 취소하고 잠금 장치 이상을 기록한다(E1·E2). 예약 자전거였다면 cancelRental이 예약을 시스템 귀책 취소로 바꾸고, 환불 대기는 후속 처리 노드의 SettleFees가 등록한다. 키오스크 표시 실패는 노드 운영 로그에 남긴다(E4. 공유 데이터가 아니므로 DAC를 거치지 않는다) | IRental | 대여 요청. 같은 요청 ID는 한 번만 처리한다<br>· rentBike(userId: UserId, bikeId: BikeId, requestId: RequestId): RentalResult |
-| business logic | ProcessReservation | UC-09 자전거 예약 관리·수수료 결제(UC-01~05 밖이지만 4장 QA-01 노드 표에서 이 노드에 배치). 예약 수수료 결제 요청을 포함하지만, 예약 기록·결제 연결은 이 장의 UC 범위(UC-01~05) 밖이라 Structure View에 그리지 않는다. 예약 자전거의 대여 전환은 ProcessRental이 한다(UC-02 A1) | IReservation | 자전거 예약<br>· reserveBike(userId: UserId, bikeId: BikeId, requestId: RequestId): ReservationResult |
+| business logic | ProcessReservation | UC-09 자전거 예약 관리·수수료 결제(UC-01~05 밖이지만 4장 QA-01 노드 표에서 이 노드에 배치). 예약 수수료 결제 요청을 포함하지만, 예약 기록·결제 연결은 이 장의 UC 범위(UC-01~05) 밖이라 Structure View에 그리지 않는다. 예약 자전거의 대여 전환은 ProcessRental이 한다(UC-02 A1) | IReservation | 자전거 예약. 같은 요청 ID는 한 번만 처리한다<br>· reserveBike(userId: UserId, bikeId: BikeId, requestId: RequestId): ReservationResult |
 | business logic | RecoverInterrupted | 2초마다 lease가 지난 "반납 처리 중"·"대여 처리 중" 행을 넘겨받아, 잠금 상태 조회로 확정·취소·"확인 필요"로 정리한다(QA-02). 정리 결과에 따라 키오스크 표시와 이용자·관제 관리자 알림을 요청하고, 상태 조회에도 응답이 없으면 잠금 장치를 "응답 없음"으로 기록한다. 판정 작업은 적재하지 않는다: confirmReturn이 [판정 작업]을 "대기"로 함께 기록하므로 후속 처리 노드의 RecheckInspection이 40초 뒤 재투입한다(QA-05). 노드 안 스케줄러가 2초마다 부른다. 2장의 Timer Actor가 아닌 시스템 내부 주기 동작이라 제공 인터페이스를 두지 않는다 | N/A | |
 | system access | LockGW | 잠금 장치 인터페이스(TCP)로 잠금·해제 명령과 상태 조회를 보낸다. 응답 시간 초과 1초 | ILock | 잠금 명령 (ProcessReturn이 씀)<br>· lock(dockId: DockId): LockResult |
 |  |  |  | IUnlock | 해제 명령 (ProcessRental이 씀)<br>· unlock(dockId: DockId): UnlockResult |
@@ -217,7 +217,7 @@ UC-01은 반납 확정(단계 1~9)과 파손 점검(단계 10~13)을 다른 노�
 
 **그림 5-11. UC-01 자전거 반납 Sequence Diagram (미완료 판정 작업 재투입)**
 ![UC-01 미완료 판정 작업 재투입 Sequence](../diagrams/puml/png/behavior_uc01_recheck.png)
-범례: 세로선 = 컴포넌트 인스턴스(«external» = 노드 밖의 장치·외부 시스템), 회색 묶음(box) = 배치된 노드, 실선·채워진 화살촉 = 동기 요청, 실선·열린 화살촉 = 비동기 메시지, 점선 = 응답, alt·opt = 조건 분기, ref = Interaction Use, 노트 = 상태·조건 설명. Gateway와 장치 사이의 message는 2장 External Interface의 operation이다. 브로커와 주고받는 message(적재, 작업 전달, 보이지 않음 연장, 처리 완료)는 AMQP 메시지라 operation이 아니며, 인자는 실어 보내는 판정 작업 내용이다. 노드 구획 밖의 lifeline은 노드 밖의 장치·외부 시스템이다. 단 Timer(장비점검·결제처리)는 3장의 Timer Actor라 노드 밖에 그렸고 실제 호출은 그 노드의 스케줄러가 한다. 그림 5-15의 호출자는 후속 처리 노드의 SettleFees다. 리더기 통보는 Load Balancer를 L4로 그대로 지나가므로 Load Balancer는 장애 처리를 그린 그림 5-16에만 그렸다.<!-- 원본: `../diagrams/puml/ch5/behavior_uc01_return.puml`, `behavior_uc01_inspect.puml`, `behavior_uc01_recheck.puml`, PNG: `../diagrams/puml/png/behavior_uc01_*.png` -->
+범례: 메시지 앞 숫자 = 메시지 순서, 세로선 = 컴포넌트 인스턴스(«external» = 노드 밖의 장치·외부 시스템), 회색 묶음(box) = 배치된 노드, 실선·채워진 화살촉 = 동기 요청, 실선·열린 화살촉 = 비동기 메시지, 점선 = 응답, alt·opt = 조건 분기, ref = Interaction Use, 노트 = 상태·조건 설명. Gateway와 장치 사이의 message는 2장 External Interface의 operation이다. 브로커와 주고받는 message(적재, 작업 전달, 보이지 않음 연장, 처리 완료)는 AMQP 메시지라 operation이 아니며, 인자는 실어 보내는 판정 작업 내용이다. 노드 구획 밖의 lifeline은 노드 밖의 장치·외부 시스템이다. 단 Timer(장비점검·결제처리)는 3장의 Timer Actor라 노드 밖에 그렸고 실제 호출은 그 노드의 스케줄러가 한다. 그림 5-15의 호출자는 후속 처리 노드의 SettleFees다. 리더기 통보는 Load Balancer를 L4로 그대로 지나가므로 Load Balancer는 장애 처리를 그린 그림 5-16에만 그렸다.<!-- 원본: `../diagrams/puml/ch5/behavior_uc01_return.puml`, `behavior_uc01_inspect.puml`, `behavior_uc01_recheck.puml`, PNG: `../diagrams/puml/png/behavior_uc01_*.png` -->
 
 4장 결정은 다음 위치에 나타난다.
 - **QA-01**: ProcessReturn은 반납 확정 표시를 마치면 결과를 돌려주고, ReturnFrontController가 곧바로 수신 확인을 보낸다. 이용자 알림과 판정 작업 적재는 그 뒤에 이어서 하므로 반납 응답 시간에 들지 않는다(그림 5-9). 촬영과 판정은 후속 처리 노드가 한다.

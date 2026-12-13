@@ -5,6 +5,7 @@ skinparam sequenceMessageAlign left
 skinparam responseMessageBelowArrow true
 skinparam maxMessageSize 260
 hide footbox
+autonumber
 title sd UC-02 자전거 대여 (단계 1~9, A1~A3, E1~E4)
 
 participant ":이용자 앱" as APP <<external>>

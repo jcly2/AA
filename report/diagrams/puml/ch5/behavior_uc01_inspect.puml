@@ -5,6 +5,7 @@ skinparam sequenceMessageAlign left
 skinparam responseMessageBelowArrow true
 skinparam maxMessageSize 260
 hide footbox
+autonumber
 title sd UC-01 파손 점검 (단계 10~13, A3, E4)
 
 box ":후속 작업 큐 브로커" #F7F7F7
