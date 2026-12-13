@@ -20,7 +20,7 @@ end box
 loop 5초마다 (노드 안 스케줄러)
   activate RC
   RC -> TD : claimIncompleteJobs(now, maxCount = 175)
-  note right of TD : 투입 시각 기준(처음 40초, 재투입 뒤 60초)이 지난 작업, 곧\n"대기" 작업과 알림 상태 "요청 전"인 "완료" 작업을\n다른 노드가 잠근 행은 건너뛰고 오래된 순으로 골라\n투입 시각을 갱신한 뒤 갱신한 행만 돌려준다\n(6대가 서로 다른 행을 가져감, 합계 초당 약 200건)
+  note right of TD : 투입 시각 기준(처음 40초, 재투입 뒤 60초)이 지난 작업, 곧\n"대기" 작업과 알림 상태 "요청 전"인 "완료" 작업(결과 커밋 뒤 10초 경과)을\n다른 노드가 잠근 행은 건너뛰고 오래된 순으로 골라\n투입 시각을 갱신한 뒤 갱신한 행만 돌려준다\n(6대가 서로 다른 행을 가져감, 합계 초당 약 200건)
   TD --> RC : JobList(jobId, rentalId, bikeId, dockId, prevEnqueuedAt)
   loop 가져간 작업마다
     RC -> QG : requeueJob(jobId, rentalId, bikeId, dockId)

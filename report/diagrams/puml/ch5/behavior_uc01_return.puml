@@ -33,9 +33,9 @@ activate RT
 RT -> TD : startReturn(bikeId, dockId, tagTime, noticeSeq, nodeId)
 TD --> RT : WorkItem(rentalId, version, lease 만료 시각) 또는 기존 결과
 
-alt A2: 같은 자전거가 "반납 처리 중"이거나 이미 처리한 통보
+alt A2: 같은 자전거가 "반납 처리 중"이거나 이미 처리한 통보, 또는 인식 시각이 진행 중인 대여의 대여 시각보다 이른 지연 통보
   note over RT : 새 처리를 시작하지 않고\n진행 중·완료된 처리의 결과를 돌려준다
-  opt 인식 시각이 진행 중인 대여의 대여 시각보다 이름 (지연 통보)
+  opt 지연 통보
     RT -> TD : recordAbnormalTag(dockId, bikeId, "지연 통보")
     note right of TD : 그 대여는 바꾸지 않고 [확인 필요 목록]에\n이상 태그(거치대, 자전거, 인식 시각) 기록
   end
