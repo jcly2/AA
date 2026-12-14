@@ -6,7 +6,7 @@ skinparam responseMessageBelowArrow true
 skinparam maxMessageSize 260
 hide footbox
 autonumber
-title sd UC-01 파손 점검 (단계 10~13, A3, E4)
+title sd UC-01 파손 점검 (단계 8~11, A3, E4, E5)
 
 box ":후속 작업 큐 브로커" #F7F7F7
   participant ":후속작업큐" as MQ
@@ -60,7 +60,7 @@ else "대기"
     note over DM : 끝내 영상이 없으면 imageLocation 없이 "판정 불가"
   end
 
-  alt 이상 없음 (단계 12~13)
+  alt 이상 없음 (단계 10~11)
     DM -> TD : applyInspectionResult(jobId, "대여 가능", 없음, imageLocation)
     note right of TD : [판정 작업] "대기"이고 자전거가 "점검 중"일 때만\n반영 (중복 전달되어도 한 번). [자전거 상태]·[대여소 현황] 갱신
     TD --> DM : ApplyResult
@@ -83,11 +83,11 @@ else "대기"
     NG -> PUSH : 알림 발송 요청(담당 정비 담당자, 정비 필요, 알림 키 jobId)
     PUSH --> NG : 접수 응답
     NG --> DM : AcceptResult
-    opt E4: 표시·알림 실패 또는 응답 없음
-      note over DM : 실패를 기록하고 실패한 요청을 한 번 다시 보낸다
+    opt E4: 키오스크 표시 실패 / E5: 알림 발송 요청 실패 또는 응답 없음
+      note over DM : 실패를 기록하고 실패한 요청만 한 번 다시 보낸다
     end
     DM -> TD : updateNotificationState(jobId, "요청함")
-    note right of TD : E4 재요청까지 마친 뒤 결과와 관계없이 기록.\n실패는 노드 운영 로그에 남고, 응답 없는 키오스크는\nQA-04 장비 감시가 고장으로 판정한다(재투입 반복 방지).\n정비 대상은 결과 커밋 때 [정비 대상 목록]에 이미 있고\n앱이 실행 시 최신 상태를 조회하므로 푸시가 빠져도 남는다(가정 11)
+    note right of TD : E4·E5 재요청까지 마친 뒤 결과와 관계없이 기록.\n실패는 노드 운영 로그에 남고, 응답 없는 키오스크는\nQA-04 장비 감시가 고장으로 판정한다(재투입 반복 방지).\n정비 대상은 결과 커밋 때 [정비 대상 목록]에 이미 있고\n앱이 실행 시 최신 상태를 조회하므로 푸시가 빠져도 남는다(가정 11)
   end
 end
 DM --> QF : WorkResult

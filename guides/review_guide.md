@@ -259,7 +259,7 @@
 **후보안(Design Approach) 비교 & 도식**
 - [ ] 같은 Goal을 푸는 대안 2~3개(멘토 M14)를 **같은 추상화 수준·같은 View**로 비교한다(Deployment View ↔ Structure View 혼용 금지).
 - [ ] 도식에 나온 노드·컴포넌트·외부 연동이 해당 DA 설명·용량 표와 일치한다(예: `예약 처리`, `앱 푸시 서버`, `이용자 앱`, `키오스크` 누락 여부).
-- [ ] **UC 단계의 장치 상호작용마다 그 일을 하는 컴포넌트의 요구 인터페이스와 노드 경로가 있다.** 예: UC-01 단계 13(판정 뒤 키오스크 "대여 가능" 표시)은 파손판정 → IDisplay와 후속 처리 노드 ↔ 키오스크 경로로 Structure·Deployment View 모두에 보인다. 메시지 표에도 같은 행이 있다.
+- [ ] **UC 단계의 장치 상호작용마다 그 일을 하는 컴포넌트의 요구 인터페이스와 노드 경로가 있다.** 예: UC-01 단계 10~11(판정 뒤 키오스크 "대여 가능" 표시)은 파손판정 → IDisplay와 후속 처리 노드 ↔ 키오스크 경로로 Structure·Deployment View 모두에 보인다. 메시지 표에도 같은 행이 있다.
 - [ ] **요청 경로 규칙을 하나로 정하고 두 DA와 모든 그림에 같게 적용한다.** 밖에서 먼저 들어오는 요청(태그 인식 통보, 이용자 요청)은 dispatcher(Load Balancer, Dispatcher Style)를 거치고, 노드가 보낸 요청의 응답은 그 노드로 바로 돌아온다. 노드가 1대뿐이라는 이유로 한 DA에서만 dispatcher를 건너뛰지 않는다(뒤 QA에서 노드가 늘면 경로가 달라진다). dispatcher를 거치는 시간이 처리 시간 추정의 어느 구간에 들어가는지도 적는다.
 - [ ] **Deployment 그림 범례에 노드 수의 기준을 적는다.** 대안 비교용 처리 용량(예비 노드 없음)인지 최종 구성인지 밝히고, 최종 구성은 노드 구성 종합 표를 가리킨다.
 - [ ] 다중 노드가 Timer 등으로 동작할 때 겹침 조회·선등록·대사 같은 단발성/중복 불가 작업의 수행 주체(단일 리더 lease 또는 해시 구간 분담)가 명시돼 있다.
@@ -463,15 +463,15 @@ QA-01 Design Decision을 기준 사례로 삼는다. 다른 QA 절도 아래 형
 | --- | --- | --- |
 | 요금 계산 시각 | 원문대로 대여 시작 = 잠금 해제 확인, 대여 종료 = 반납 확정(잠금 확인). 예외로 관제 관리자가 나중에 잠금을 확인한 대여만 최초 태그 인식 시각까지 계산("안내 자료 확장") | 2장 가정 19, 3장 요금 계산 시각 규칙 |
 | 명세 대상 UC | UC-01 반납, UC-02 대여, UC-03 장비 고장 감지, UC-04 요금 결제(Included), UC-05 요금 정산·결제 후속 처리. 기준: 명세 QA 5개가 참조하는 UC를 모두 포함 | 3장 UC List 주석, `review.md` 4절 |
-| 명세 대상 QA | I·D가 모두 "상"인 QA-01~05. 보안·확장성 QA는 목록에서만 식별(선택지 A, 제외 근거 문구 추가 예정) | `discussion.md` 2절 |
+| 명세 대상 QA | I·D가 모두 "상"인 QA-01~05. 보안·확장성 QA는 목록에서만 식별(선택지 A). 제외 근거는 3장 QA List 아래 주석에 있음(12-14) | `discussion.md` 2절, 3장 QA List 주석 |
 | 장치 상태 조회 주기 | 요구사항으로 정하지 않고 QA-04를 만족하도록 4장 설계에서 정함 | UC-03 단계 1, `review.md` 6.1 |
-| 결제처리 Timer 주기 (12-03 갱신) | 중간 피드백(C28) 반영. 1분 주기로 네 대상(정산 대기, 결제 확인 중, 환불 대기, 취소 확인 중)을 매 주기 함께 처리. 1분은 QA-03 ⑤(반납 확정→결제 요청 99% 5분)을 만족하는 값. 주기 안에 못 마친 대상은 다음 주기에 먼저 처리(UC-05 E4). 결제 요청을 주기 안에 고르게 나눠 보내는 방식은 4장 설계 이슈 | 3장 Actor 구성, UC-05 단계 1·E4 |
+| 결제처리 Timer 주기 (12-03 갱신) | 중간 피드백(C28) 반영. 1분 주기로 네 대상(정산 대기, 결제 확인 중, 환불 대기, 취소 확인 중)을 매 주기 함께 처리. 1분은 반납 확정→결제 요청 99% 5분(12-14부터 QA-03 ⑤가 아니라 QA-03 목표치 설정 근거·Environment)을 만족하는 값. 주기 안에 못 마친 대상은 다음 주기에 먼저 처리(UC-05 E4). 결제 요청을 주기 안에 고르게 나눠 보내는 방식은 4장 설계 이슈 | 3장 Actor 구성, UC-05 단계 1·E4 |
 | 파손 판정 정확도 | 알고리즘·학습 데이터에 좌우되어 아키텍처로 보장하기 어려우므로 QA에서 제외하고 BG-04·BG-08로 관리 | QA-05 근거, `review.md` 6.2 |
 | QA-01 측정 대상 | 시간 목표는 UC-01 기본 흐름(잠금 정상 응답)으로 한정. 처리 누락 0건은 전체 반납에 적용 | `discussion.md` 1절 |
 | 장치 동작 방식 | 장치는 상태 조회에만 응답하고 스스로 보고하지 않음. 따라서 heartbeat는 4장 설계 대안이 아님 | 2장 가정 9 |
 | 카드 정보 | 시스템은 카드 번호를 받거나 저장하지 않고 빌링키만 저장 | 2장 가정 12 |
 | 수기 확인 건 종결 (12-01) | 24시간 넘게 확정되지 않은 결제·취소("수기 확인 대상")는 관제 관리자가 결제 대행사에 확인한 결과를 UC-11 A6으로 등록해 종결. UC-11 이름은 "대여소 현황 관제·확인 필요 건 처리" | 2장 가정 21, 부록 UC-11 |
-| QA-03 분리 (12-04) | 중간 피드백(C64~C67) 반영. QA-03은 결제 대행 시스템 응답 지연만 다루고(명세 대상 유지), 인식 리더기 중복·지연 재전송은 QA-09(I 상·D 중, 부록)로 분리. 기존 QA-09~12는 QA-10~13. QA-03 측정 기준은 5개(정산 대사 삭제), 결제처리 Timer 근거는 QA-03 ⑤. UC-01 A2에 늦게 도착한 지난 통보 처리 추가. 과거 리뷰 문서(review*.md, discussion*.md)의 QA 번호는 당시 기준 | 3장 QA 목록·QA-03, 부록 QA-09, UC-01 A2 |
+| QA-03 분리 (12-04) | 중간 피드백(C64~C67) 반영. QA-03은 결제 대행 시스템 응답 지연만 다루고(명세 대상 유지), 인식 리더기 중복·지연 재전송은 QA-09(I 상·D 중, 부록)로 분리. 기존 QA-09~12는 QA-10~13. QA-03 측정 기준은 5개(정산 대사 삭제), 결제처리 Timer 근거는 QA-03 ⑤(12-14에 ⑤를 근거로 내려 측정 기준 4개). UC-01 A2에 늦게 도착한 지난 통보 처리 추가. 과거 리뷰 문서(review*.md, discussion*.md)의 QA 번호는 당시 기준 | 3장 QA 목록·QA-03, 부록 QA-09, UC-01 A2 |
 | Use Case List 표 (12-03) | 중간 피드백(C29 "템플릿에 없는 테이블") 반영. md에는 근거 확인용으로 남기고 docx에서는 뺀다. md의 `<!-- docx 제외 시작 -->`~`<!-- docx 제외 끝 -->` 구간은 docx로 옮기지 않는다 | 3장 Use Case List |
 | 지자체 Stakeholder (12-03) | 중간 피드백(C6) 반영. "지자체 공공자전거 담당자"를 Stakeholder로 추가하고 BG-19(소속 지역 현황·고장 직접 확인, 중)를 SF-07에 연결. 기존 BG 번호는 유지 | 1장 Stakeholder·BG, 2장 SF-07 |
 | 파손 판정 주체 (12-03) | 카메라는 촬영만 하고 파손 판정은 시스템 내부에서 한다. 외부 판정 업체 API는 쓰지 않음(교수님 확인) | 2장 가정 10, `discussion_external_inspection_api_20261202.md` |
@@ -486,6 +486,12 @@ QA-01 Design Decision을 기준 사례로 삼는다. 다른 QA 절도 아래 형
 | 다른 QA 결론 미리 쓰지 않기 (12-11) | QA-01 절은 뒤 QA 절에서 정하는 결론(QA-04 조회 주기·적응형 조회, QA-02 Load Balancer 이중화 등)을 이미 정한 것처럼 쓰지 않는다. "QA-0N의 Design Decision에서 정한다"로만 넘긴다 | 4장 QA-01 1단계 표 Manage Sampling Rate, Decision 표 QA-04 행 |
 | Decision 표 행 (12-11) | 4장 Decision 표 5개의 행은 QA-01~05와 구축 및 운영 비용으로 고정하고, 그 밖의 관련 QA(QA-09·11·12)는 표 아래 "표 밖 관련 QA" 주석에 둔다 | 4장 각 Decision, 3.6.1 Decision |
 | 4장 Deployment 표기 (12-12) | 교수 지적("글이 너무 길다")으로 4장 Deployment 그림의 선 글을 짧게 줄이고, 노드 사이·노드 안 인터페이스는 Port와 제공(○)·요구(반원) 기호, 요구 → 제공 점선 화살표로 보인다. 그림 4-13(QA-03 DA #2)에 먼저 적용했고 다른 Deployment 그림은 아직 그대로다. 같은 표기를 Structure View 그림 4-15·4-18(QA-04 DA #1·#2)에도 적용해 drawio로 다시 그렸다. QA-04 Deployment 그림 4-16·4-19도 같은 표기로 다시 그리고, 선 글을 줄이며 연결 상한 10·관제·이용자 알림·Timer 주기를 넣었다 | `report/diagrams/draw_io/qa03_da2_deployment.drawio`, `qa04_da1_structure.drawio`, `qa04_da2_structure.drawio`, `qa04_da1_deployment.drawio`, `qa04_da2_deployment.drawio`, 4장 그림 4-13·4-15·4-16·4-18·4-19 범례 |
+| UC 흐름 단계 서술 (12-14) | 3장 리뷰 3건(자체·교수 2명) 반영. System 단계를 연달아 쓰지 않는다: 내부 기록·확인과 그 직후의 출력은 "…을 기록한 뒤 …에 보낸다" 한 단계로 합치고, 분기·계산은 기본 흐름에 넣지 않고 대안 흐름이나 주석(요금 계산 규칙, 공유 데이터 정의)으로 옮긴다. 장치·외부 시스템의 응답도 `인터페이스명.항목명`으로 쓴다. 이로 인해 UC-01~05 단계 번호가 바뀌었다(UC-01 1~5 반납 확정·8~11 파손 점검, UC-02 1~5, UC-03 1~4, UC-04 1~3, UC-05 1~3). 3.3의 "번갈아"와 "한 단계 = 한 동작"이 부딪히면 이 기준을 따른다 | 3장 UC-01~05, 4·5장 단계 인용 |
+| Timer UC 선행조건 (12-14) | UC-03·05의 "점검·처리 대상 존재"를 "없음"으로. 대상은 주기 도래 뒤 단계 2에서 정하고 없으면 그 주기를 끝낸다. UC-01·04("받은 뒤 판단")와 같은 기준 | 3장 UC-03·05 Pre-conditions |
+| UC-03 A2 자전거 상태 (12-14) | 12-01 architect N1 해소. 고장·단절 거치대의 예약은 취소·환불 대기로 두고 자전거는 "대여 가능"으로 되돌린다("정비 필요" 아님). 거치대가 대여 중지 상태인 동안은 UC-02 A2가 대여를 막는다 | 3장 UC-03 A2·상태 전이표, 4장 QA-04, 그림 5-13 |
+| UC-01 예외 분리·UC-02 판정 순서 (12-14) | UC-01 E4는 키오스크 표시 실패(단계 5·11, A3 단계 2), E5는 앱 푸시 발송 요청 실패(단계 7, A3 단계 4)로 나누고 실패한 요청만 다시 보낸다. E2(잠금 실패)는 [대여 정보]에 잠금 실패를 기록한다(QA-01 누락 판정용). UC-02는 A3(대여 제한)을 A1(본인 예약)보다 먼저 판정하고, 거절해도 예약은 유지(만료 시 UC-08) | 3장 UC-01·02, 그림 5-9·5-10 |
+| QA Measure 성격 (12-14) | QA-03 ⑤(결제 요청 5분)는 측정에서 빼서 목표치 설정 근거·Environment로 옮겼다(Type은 결함 감내성 유지). QA-01 처리 누락 0건과 QA-05 ③은 성능 QA에 두되 "일부를 버려 시간 목표를 맞추지 않았는지 확인하는 조건"으로 성격을 밝힌다. QA-04 ③·QA-05 ②는 "QA-01을 먼저 지키는 제약, QA-01 기준으로 잰다"로 적는다. 성능 QA에 누락 지표가 있다는 지적(P10)은 이 결정으로 답한다 | 3장 QA-01·03·04·05 |
+| "영구 저장" 표현 (12-14) | 3장 Post-condition·QA 문장의 "영구 저장"은 "이후 장애가 나도 유실되지 않는다"로 쓴다(3.0.1 설계 표현 회피). 2장 가정 19는 아직 바꾸지 않았다 | 3장 UC-01·02 Post, QA-01·02 |
 
 결정을 새로 내리거나 바꾸면 이 표에 한 줄 추가한다. 표의 `review.md`, `discussion.md`는 `reviews/`에 있다.
 
@@ -564,12 +570,6 @@ QA-01 Design Decision을 기준 사례로 삼는다. 다른 QA 절도 아래 형
   | OS·미들웨어 접근 | Wrapper |
 
 - **Layer**는 상위에서 하위로 가는 단방향 의존만 허용한다. 메시지 큐처럼 다른 노드에 있는 것은 하단 Gateway로 접근한다.
-- **컴포넌트 = 변경·빌드·배포의 단위**: 높은 응집도, 낮은 outgoing 결합도(High Fan-out 회피). CCP/CRP/REP로 판단한다(예: 탐지와 복구를 함께 바꾸면 컴포넌트 1개, 따로 바꾸면 2개).
-- **컴포넌트 명명** [Final p37]: 이름만으로 역할(UC/QA)을 알 수 있고 최종 결과를 동사로 드러낸다. 유형별 관행은 UI = Actor(+대표 BL) + UI, Front Controller = 이후 BL을 대표하는 이름 + FrontController, BL = 유스케이스 관점의 기능 동사(Controller·Handler·Service 접미어 자제), Gateway = 외부 시스템/장치 + Gateway 또는 여러 장치에 같은 목적이면 목적 + Gateway, DAC = 관리 데이터 + DAC, Wrapper = 플랫폼 요소 + Wrapper. 이 과제의 축약형(FC·GW)은 7절 결정을 따른다. 컴포넌트 이름에는 구현 방법을 써도 되지만 인터페이스 이름에는 동작 결과만 쓴다.
-- **Interface** [Final p39–41]: ISP를 지킨다(장치·Client별로 분리. 한 인터페이스의 일부 operation만 쓰는 Client가 있으면 나눈다). 이름은 제공 기능의 명세이고 구현·호출자(Client)에 독립적이다(암시하면 DIP·OCP 위반). 이름이 같은 인터페이스는 기능도 같아야 하고, operation set이 같은 인터페이스들은 하나로 합친다(IMonitor 예).
-- **Operation** [Final p42]: 이름이 기능 전체를 결과 중심으로 나타내고(outcome-revealing, implementation free), 여러 인터페이스에서 같은 기능은 같은 이름이다. 인자·반환 타입이 있고 구현이 아니라 명세(데이터 추상화)다.
-- **컴포넌트 설계 평가** [Final p36]: UC·QA를 충족하는 컴포넌트가 모두 있고 책임이 명확하다. 규모(너무 작으면 Shotgun surgery, 너무 크면 낮은 응집·강한 결합), 응집도(기능 하나·변경 요인 하나), 결합도(강한 incoming은 ripple effect, 강한 outgoing은 독립성 약화), Component/Port Multiplicity(성능·가용성), 노드 간 통신의 Protocol 표현과 Deployment View 일관성을 본다.
-- **Façade를 남용하지 않는다.** 메시지 하나를 받아 여러 컴포넌트에 나눠 보내면 Façade다. 받은 메시지를 한 컴포넌트에 그대로 넘기기만 하면 Façade가 아니다(Front Controller와 구분) [예제-F p174–175].
   - 표준 구성 [예제-F p143]: 상단(UI: 사용자 입출력 / SI: 외부 시스템·장치 요청의 공통 처리), 중간(Business logic), 하단(Data·외부 장치·외부 시스템·내부 플랫폼 접근), Sidecar(다른 Layer가 공통으로 쓰는 utility·platform service) [예제-F p156–157].
   - 컴포넌트는 자기 Layer 역할만 한다(SRP). Layer 안에 컴포넌트가 많으면 하위 Layer로 나눈다(Nested layering) [예제-F p142, p152].
   - Layer skipping을 허용하는지(Strict layering / Layer bridging)를 정하고 그림이 그 규칙을 따른다. 아래 Layer가 위로 알려야 하면 역방향 의존 대신 Callback 등록 인터페이스를 둔다(비동기 결과 통보도 Callback) [예제-F p142, p154–155].
@@ -580,25 +580,31 @@ QA-01 Design Decision을 기준 사례로 삼는다. 다른 QA 절도 아래 형
   - Pub-Sub: Publisher와 Subscriber 사이에 EventBus 컴포넌트를 두고 IPublish·ISubscribe 인터페이스로 잇는다.
 - **결합도** [예제-F p210–215]: 컴포넌트 의존 그래프에 순환이 없다(ADP, 직접·간접 양방향 통신 금지). High fan-out은 분할·병합·Façade로, High fan-in(ripple effect)은 너무 잘게 나뉜 Client 통합이나 낮은 응집도인 자신 분할로 줄인다.
 - **인터페이스 병합** [예제-F p238–239]: 한 컴포넌트가 인터페이스를 여러 개 제공하면 Client가 다를 수 있는지 본다. Client가 다를 수 있으면 나누고(Port 2개), 같은 Client가 함께 쓰면 하나로 합친다(Port 1개).
+- **컴포넌트 = 변경·빌드·배포의 단위**: 높은 응집도, 낮은 outgoing 결합도(High Fan-out 회피). CCP/CRP/REP로 판단한다(예: 탐지와 복구를 함께 바꾸면 컴포넌트 1개, 따로 바꾸면 2개).
+- **컴포넌트 명명** [Final p37]: 이름만으로 역할(UC/QA)을 알 수 있고 최종 결과를 동사로 드러낸다. 유형별 관행은 UI = Actor(+대표 BL) + UI, Front Controller = 이후 BL을 대표하는 이름 + FrontController, BL = 유스케이스 관점의 기능 동사(Controller·Handler·Service 접미어 자제), Gateway = 외부 시스템/장치 + Gateway 또는 여러 장치에 같은 목적이면 목적 + Gateway, DAC = 관리 데이터 + DAC, Wrapper = 플랫폼 요소 + Wrapper. 이 과제의 축약형(FC·GW)은 7절 결정을 따른다. 컴포넌트 이름에는 구현 방법을 써도 되지만 인터페이스 이름에는 동작 결과만 쓴다.
+- **Interface** [Final p39–41]: ISP를 지킨다(장치·Client별로 분리. 한 인터페이스의 일부 operation만 쓰는 Client가 있으면 나눈다). 이름은 제공 기능의 명세이고 구현·호출자(Client)에 독립적이다(암시하면 DIP·OCP 위반). 이름이 같은 인터페이스는 기능도 같아야 하고, operation set이 같은 인터페이스들은 하나로 합친다(IMonitor 예).
+- **Operation** [Final p42]: 이름이 기능 전체를 결과 중심으로 나타내고(outcome-revealing, implementation free), 여러 인터페이스에서 같은 기능은 같은 이름이다. 인자·반환 타입이 있고 구현이 아니라 명세(데이터 추상화)다.
+- **컴포넌트 설계 평가** [Final p36]: UC·QA를 충족하는 컴포넌트가 모두 있고 책임이 명확하다. 규모(너무 작으면 Shotgun surgery, 너무 크면 낮은 응집·강한 결합), 응집도(기능 하나·변경 요인 하나), 결합도(강한 incoming은 ripple effect, 강한 outgoing은 독립성 약화), Component/Port Multiplicity(성능·가용성), 노드 간 통신의 Protocol 표현과 Deployment View 일관성을 본다.
+- **Façade를 남용하지 않는다.** 메시지 하나를 받아 여러 컴포넌트에 나눠 보내면 Façade다. 받은 메시지를 한 컴포넌트에 그대로 넘기기만 하면 Façade가 아니다(Front Controller와 구분) [예제-F p174–175].
 - **Structure**: SW 컴포넌트가 배치되는 노드마다 구조도(Simplified/Strict)와 Component List가 있다(범위 밖 노드는 7절 "5장 범위" 결정을 따른다). Structure View는 SEI Module View에 대응하므로 UML component type으로 그리고, Layer는 «layer» package, Layer 의존은 점선 화살표(Depends-on), 노드 밖 요소는 경계 인터페이스로만 둔다 [Final p9, p14]. Strict 버전은 Port와 통신 stereotype(노드 밖 Port는 Protocol과 상대 수 `[n]`, 노드 안 Port는 «call»). 그림 제목이나 본문에 노드 대수(Multiplicity)와 그 근거(처리량·가용성)가 있다. 본문에 적은 기법이 그림에 보여야 한다.
 - **설계 기법 이름**: 본문의 Tactic 이름은 강의 `4.Architectural Tactics.pdf`에 있는 이름만 쓴다(예: Exception detection: Timeout, Reconfiguration, Retry, Time stamp, Increase Resources, Limit Event Response, Introduce Concurrency, Manage Sampling Rate, Removal from service, Ping/Echo, Interlock, Rollback). 강의에 없는 이름은 지적한다.
 - **Component List** [Final p92–93]: 열은 `Layer | Component | Component Responsibility | Provided Interfaces | Provided Interfaces 설명`이고, 제공 인터페이스가 여러 개면 앞 세 칸을 비운 줄로 잇는다. 설명 칸에 기능 설명과 operation(`· operation(인자): 반환`)이 있다(7절 결정). 그림의 컴포넌트·인터페이스와 표의 행이 빠짐없이 같다. 복합 컴포넌트 안의 부품 인터페이스도 "부품 ○○이 제공, 안에서만 씀"으로 적는다.
 - **Interface 명세**: 모든 제공 인터페이스에 operation·인자·반환 타입이 정의되어 있고(이 과제는 Component List 설명 칸), Sequence의 message가 그 operation과 이름·인자가 같다. Component·Port multiplicity가 성능·가용성 설계(4장 결정)와 맞다.
 - **Sequence**: lifeline은 컴포넌트 인스턴스(`인스턴스: 컴포넌트`)이고 노드 구획(box)이 Deployment의 노드와 같다. 복합 컴포넌트의 부품은 `컴포넌트/부품`으로, DB·저장소는 DAC 뒤에 있으므로 lifeline으로 그리지 않는다. message는 받는 쪽 인터페이스 operation이고 인자가 일치한다(Gateway와 장치 사이는 2장 External Interface의 operation). alt/opt/loop를 쓰고, «include»는 Interaction Use(ref)로 표현한다. UC와 동작이 일치한다. 템플릿은 Detailed UC 3개(QA와 관련이 클수록 좋음)이며 [Final p94], UC 흐름에 드러나지 않는 QA(노드 장애 인수 등)는 별도 Sequence로 그려도 된다.
   - **driver UC 전체 realization** [작성 방법 5.2]: 3장에서 상세 명세한 UC(이 과제는 UC-01~05)가 모두 Sequence로 있다. «include»로 부르는 UC(UC-04)도 ref 대상 그림으로 전체 흐름을 그린다. 도입 문장이 "일부 UC만 그린다"처럼 읽히면 지적한다.
-  - **대안·예외 흐름**: 각 UC의 A·E 흐름이 alt·opt·loop 조각이나 노트로 모두 나오고, 그림 제목의 흐름 목록(예: "A1~A5, E1~E4")이 그림 내용과 같다. 여러 분기에 걸치는 예외(예: UC-05 E1은 A1·A5 모두)는 해당 분기마다 표시한다. 본문이 "그림 5-n에 있다"고 가리키는 동작이 그 그림에 실제로 있다.
+  - **대안·예외 흐름**: 각 UC의 A·E 흐름이 alt·opt·loop 조각이나 노트로 모두 나오고, 그림 제목의 흐름 목록(예: "A1~A7, E1~E4")이 그림 내용과 같다. 여러 분기에 걸치는 예외(예: UC-05 E1은 A1·A5 모두)는 해당 분기마다 표시한다. 본문이 "그림 5-n에 있다"고 가리키는 동작이 그 그림에 실제로 있다.
   - **노드 밖과 주고받는 message의 인자**: 장치·외부 시스템으로 가는 message는 3장 UC 시나리오의 외부 인터페이스 operation 문구와 인자를 그대로 쓴다(예: `알림 발송 요청(담당 관제 관리자, 장비 고장)`). 브로커 메시지(적재, 작업 전달, 보이지 않음 연장, 처리 완료)는 AMQP 메시지라 operation이 아니지만 실어 보내는 내용을 인자로 적는다(`판정 작업 전달(jobId, rentalId, bikeId, dockId)`). 본문이 말하는 메시지가 그림에 모두 있다. 노트로만 둔 동작은 message로 바꿀 수 있는지 본다.
   - **노드 구획 밖 lifeline**: 장치·외부 시스템 외에 노드 밖에 둔 lifeline(Timer Actor, Interaction Use를 부르는 호출자)과 생략한 경유 노드(Load Balancer)는 범례에 그 이유와 실제 배치 노드를 적는다. 노드 안의 계산은 자기 호출(self message)로 둔다.
+  - **message와 operation 공개 범위** [예제-F p272]: 다른 컴포넌트에서 받는 message는 public operation(인터페이스에 있어야 함), self message는 private operation이다.
+  - **alt는 operand 하나만 실행된다** [예제-F p264–266]. 둘 다 일어날 수 있는 동작을 alt로 묶지 않는다. guard는 분기 전에 판단할 수 있어야 한다.
+  - **OCP** [예제-F p281–282]: 상대 외부 시스템·장치에 따라 if/else로 분기하는 동작은 OCP 위반이다. 상대별 Port를 두고 구성 시점에 매핑을 주입(DI)한다.
+  - **성능 반영** [예제-F p285–292]: sync vs async, polling vs event, 병렬화(data = Master-slave, task = Pipe-and-filter), loop 안의 반복 호출은 aggregate operation으로, 같은 상대에게 연달아 하는 호출은 high-level(Façade) operation으로, 비싼 호출은 cache로 줄인다. 4장에서 고른 성능 기법이 Sequence에 보여야 한다.
 - **Deployment**
   - EE는 «external» 노드, External Interface는 Comm. Path로 잇는다. 존재·방향·Protocol·Multiplicity가 모두 맞아야 한다.
   - 서버 → 스마트폰 방향 Comm. Path는 지적 대상이다.
   - 상대 노드가 N개면 LB, Broker 같은 선택 장치를 설계한다. 단, Primary가 1대인데 LB를 두면 지적받는다.
   - «execution environment»는 Protocol과 맞아야 한다(HTTP(S)면 Web Server).
   - 서버가 1대뿐이면 다운 시 대책을 적는다.
-  - **message와 operation 공개 범위** [예제-F p272]: 다른 컴포넌트에서 받는 message는 public operation(인터페이스에 있어야 함), self message는 private operation이다.
-  - **alt는 operand 하나만 실행된다** [예제-F p264–266]. 둘 다 일어날 수 있는 동작을 alt로 묶지 않는다. guard는 분기 전에 판단할 수 있어야 한다.
-  - **OCP** [예제-F p281–282]: 상대 외부 시스템·장치에 따라 if/else로 분기하는 동작은 OCP 위반이다. 상대별 Port를 두고 구성 시점에 매핑을 주입(DI)한다.
-  - **성능 반영** [예제-F p285–292]: sync vs async, polling vs event, 병렬화(data = Master-slave, task = Pipe-and-filter), loop 안의 반복 호출은 aggregate operation으로, 같은 상대에게 연달아 하는 호출은 high-level(Façade) operation으로, 비싼 호출은 cache로 줄인다. 4장에서 고른 성능 기법이 Sequence에 보여야 한다.
   - Comm. Path의 Protocol·방향은 Gateway port의 Protocol, Provided·Required 인터페이스와 일관되어야 한다.
   - 노드 이름과 역할(Primary, Hot/Warm/Cold Spare 등)을 쓰고, Spec의 BL 컴포넌트가 Structure와 같아야 한다.
   - 노드 안의 «artifact»는 그 노드 Structure View의 컴포넌트와 1:1로 같다(FC·GW·DAC 포함). 범위 밖이라 Structure View가 없는 노드는 아티팩트 없이 그 사실을 표시한다.

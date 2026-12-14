@@ -6,7 +6,7 @@ skinparam responseMessageBelowArrow true
 skinparam maxMessageSize 260
 hide footbox
 autonumber
-title sd UC-05 요금 정산·결제 후속 처리 (기본 흐름, A1~A5, E1~E4)
+title sd UC-05 요금 정산·결제 후속 처리 (기본 흐름, A1~A7, E1~E4)
 
 participant ":결제처리Timer" as TM <<timer>>
 box ":후속 처리 노드" #F7F7F7
@@ -59,7 +59,7 @@ loop 가져갈 대상이 남아 있고 주기 안 (E4: 남으면 다음 주기�
       else 계산됨
         ref over ST, PY, PGW, PG : UC-04 요금 결제 (그림 5-15)\nSettleFees → PayFee: pay(requestId, rentalId, userId, amount, "이용 요금"): PaymentResult
         ST -> SD : applySettlementResult(rentalId, version, paymentResult)
-        note right of SD : 승인·0원 → "정산 완료", 실패 → "미결제 전환",\n결과 불명 → "결제 확인 중" (버전 불일치면 거부)
+        note right of SD : 승인·0원 → "정산 완료"(기본 흐름), 실패 → "미결제 전환"(A6),\n결과 불명 → "결제 확인 중"(A7) (버전 불일치면 거부)
       end
     else A1·A2: "결제 확인 중" 결제
       ST -> PY : checkPayment(paymentId)
