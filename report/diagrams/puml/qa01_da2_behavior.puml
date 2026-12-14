@@ -44,7 +44,7 @@ LK --> WP : 잠금 결과(성공)
 WP -> OD : 반납 확정 커밋(대여 정보·자전거 상태·\n대여소 현황·판정 작업, 반납 전용 연결)\nconfirmReturn(rentalId, version, lockedAt, returnDockId)
 note over OD
 거래 DB는 두 DA 공통 구성
-(다른 처리의 쓰기는 연결 합계 30 안)
+(다른 처리의 쓰기는 연결 합계 35 안)
 end note
 WP -> KS : 표시 요청(거치대 ID, 반납 확정)
 KS --> WP : 표시 결과(완료)

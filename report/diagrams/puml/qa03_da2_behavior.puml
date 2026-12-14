@@ -23,11 +23,12 @@ participant "<<external>>\n:결제 대행 시스템" as PG
 participant "<<external>>\n:앱 푸시 서버" as PUSH
 TM -> M : 주기 도래\nrunSettlementCycle(cycleTime)
 M -> SDB : 대상 조회(오래된 순)\nlistSettlementTargets()
-M -> W1 : 50건 배정(배정 목록에 기록)\nassignTargets(targets)
+M -> W1 : 50건·요청 토큰 배정(배정 목록에 기록)\nassignTargets(targets, token)
 W1 -> SDB : 결제 기록 생성(승인 요청, 거래 고유번호 T1)\ncreatePayment(requestId, targetId, type, amount)
 W1 -> PG : 결제 승인 요청(빌링키, 금액, T1)
-destroy W1
 note over W1 : 작업자 1 중단
+W1 -[hidden]> PG
+destroy W1
 M -> M : 작업자 1 heartbeat(1초 간격) 3회 응답 없음
 note over M : 중단 뒤 약 3초
 M -> M : 작업자 1 배정분 회수\n("승인 요청" 기록이 있는 건은 결과 조회만)

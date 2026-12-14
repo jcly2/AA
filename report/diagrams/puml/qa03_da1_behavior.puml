@@ -24,10 +24,11 @@ TM -> S1 : 주기 도래\nrunSettlementCycle(cycleTime)
 S1 -> SDB : 대상 100건 가져감(소유 노드 1, 버전 1, lease 30초)\nclaimTargets(nodeId, maxCount, lease)
 S1 -> SDB : 결제 기록 생성(승인 요청, 거래 고유번호 T1)\ncreatePayment(requestId, targetId, type, amount)
 S1 -> PG : 결제 승인 요청(빌링키, 금액, T1)
-destroy S1
 note over S1
 노드 1 중단
 end note
+S1 -[hidden]> PG
+destroy S1
 TM -> S2 : 다음 주기 도래\nrunSettlementCycle(cycleTime)
 note over S2
 lease 30초 만료 뒤 다음 주기 맨 앞에서 lease 지난 행부터 가져감

@@ -10,7 +10,7 @@
         <mxCell id="e1" edge="1" parent="1" source="APPD" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;edgeStyle=none;jumpStyle=arc;jumpSize=6;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.40816326530612246;entryY=1;entryDx=0;entryDy=0;" target="LB" value="대여·예약 요청 초당 약 130건">
           <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="700" y="626" /></Array></mxGeometry>
         </mxCell>
-        <mxCell id="e2" edge="1" parent="1" source="LB" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;edgeStyle=none;jumpStyle=arc;jumpSize=6;exitX=0.4897959183673469;exitY=0;exitDx=0;exitDy=0;entryX=0.23076923076923078;entryY=1;entryDx=0;entryDy=0;" target="N_TX" value="health check 1초, 3회 실패 시 제외">
+        <mxCell id="e2" edge="1" parent="1" source="LB" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;edgeStyle=none;jumpStyle=arc;jumpSize=6;exitX=0.4897959183673469;exitY=0;exitDx=0;exitDy=0;entryX=0.23076923076923078;entryY=1;entryDx=0;entryDy=0;" target="N_TX" value="요청 분배, health check 1초">
           <mxGeometry relative="1" as="geometry">
             </mxGeometry>
         </mxCell>
@@ -38,10 +38,10 @@
         <mxCell id="DEVNET" parent="1" style="shape=cube;size=10;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;fillColor=none;verticalAlign=top;align=left;spacingLeft=6;spacingTop=4;fontStyle=1;" value="&lt;i&gt;«external device»&lt;/i&gt;&lt;br&gt;대여소 장치망" vertex="1">
           <mxGeometry height="419" width="165" x="90" y="40" as="geometry" />
         </mxCell>
-        <mxCell id="RDR" parent="DEVNET" style="shape=cube;size=10;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;fillColor=#F1F1F1;" value="&lt;i&gt;«external device»&lt;/i&gt;&lt;br&gt;인식리더기" vertex="1">
+        <mxCell id="RDR" parent="DEVNET" style="shape=cube;size=10;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;fillColor=#F1F1F1;" value="&lt;i&gt;«external device»&lt;/i&gt;&lt;br&gt;인식 리더기" vertex="1">
           <mxGeometry height="67.2" width="124" x="20.5" y="335.5" as="geometry" />
         </mxCell>
-        <mxCell id="LK" parent="DEVNET" style="shape=cube;size=10;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;fillColor=#F1F1F1;" value="&lt;i&gt;«external device»&lt;/i&gt;&lt;br&gt;잠금장치" vertex="1">
+        <mxCell id="LK" parent="DEVNET" style="shape=cube;size=10;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;fillColor=#F1F1F1;" value="&lt;i&gt;«external device»&lt;/i&gt;&lt;br&gt;잠금 장치" vertex="1">
           <mxGeometry height="67.2" width="124" x="20.5" y="61.5" as="geometry" />
         </mxCell>
         <mxCell id="KS" parent="DEVNET" style="shape=cube;size=10;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;fillColor=#F1F1F1;" value="&lt;i&gt;«external device»&lt;/i&gt;&lt;br&gt;키오스크" vertex="1">
@@ -52,7 +52,7 @@
         </mxCell>
         
         
-        <mxCell id="LB" parent="1" style="shape=cube;size=10;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;fillColor=#F1F1F1;" value="&lt;i&gt;«device»&lt;/i&gt;&lt;br&gt;Load Balancer [2]&lt;br&gt;{Active-Standby, 가상 IP}" vertex="1">
+        <mxCell id="LB" parent="1" style="shape=cube;size=10;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;fillColor=#F1F1F1;" value="&lt;i&gt;«device»&lt;/i&gt;&lt;br&gt;Load Balancer [2]&lt;br&gt;{Active-Standby}" vertex="1">
           <mxGeometry height="70" width="245" x="600" y="480" as="geometry" />
         </mxCell>
         <mxCell id="N_TX" parent="1" style="shape=cube;size=10;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;fillColor=none;verticalAlign=top;align=left;spacingLeft=6;spacingTop=4;fontStyle=1;" value="&lt;i&gt;«device»&lt;/i&gt;&lt;br&gt;대여·반납 노드 [3] {16 vCPU, 3대 모두 처리}" vertex="1">
