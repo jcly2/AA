@@ -120,7 +120,7 @@ loop 장치목록의 장치마다 (200초에 고르게 배치, 비동기)
 end
 
 SC -> ED : completeCycle(zone, cycleTime, leaseEpoch)
-note right of ED : 정상 장치의 점검 시각과 이번 주기 완료(단계 5)를\n구간마다 1건으로 기록한다
+note right of ED : 정상 장치의 점검 시각과 이번 주기 완료(단계 4)를\n구간마다 1건으로 기록한다
 opt E2: 다음 주기까지 조회하지 못한 장치가 남음
   SC -> ED : markIncomplete(devices, leaseEpoch)
 end

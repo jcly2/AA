@@ -48,7 +48,7 @@ note over RD, KS
 end note
 note over RT, KS
 단계 6~7 앱 푸시 알림도 확정 커밋 뒤에 보내 반납 응답 시간에 들지 않는다
-(앱 푸시 서버 연결은 QA-03에서 다룸)
+(앱 푸시 알림 규칙은 QA-05에서 다룸)
 end note
 RT ->> MQ : 판정 요청\nenqueueJob(jobId, rentalId, bikeId, dockId)
 deactivate RT
