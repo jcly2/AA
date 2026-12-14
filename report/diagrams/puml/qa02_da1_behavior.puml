@@ -13,13 +13,13 @@ skinparam noteBackgroundColor #FFFFFF
 skinparam noteBorderColor #181818
 hide footbox
 
-participant ":인식리더기" as RD
+participant ":인식 리더기\n(대여소 장치)" as RD
 participant ":Load Balancer" as LB
-participant ":반납처리\n(ProcessReturn)\n(노드 1)" as N1
-participant ":중단처리정리\n(RecoverInterrupted)\n(노드 2)" as SC
-participant ":반납처리\n(ProcessReturn)\n(노드 2)" as N2
+participant ":반납처리\n(ProcessReturn)\n(대여·반납 노드 1)" as N1
+participant ":중단처리정리\n(RecoverInterrupted)\n(대여·반납 노드 2)" as SC
+participant ":반납처리\n(ProcessReturn)\n(대여·반납 노드 2)" as N2
 participant ":거래DAC\n(TransactionDAC)\n(각 노드)" as TDB
-participant ":잠금장치" as LK
+participant ":잠금 장치\n(대여소 장치)" as LK
 RD -> LB : 태그 인식 통보
 LB -> N1 : 전달
 N1 -> TDB : 처리 행 기록(반납 처리 중, 소유 노드 1,\n버전 1, lease 10초)\nstartReturn(bikeId, dockId, tagTime, noticeSeq, nodeId)

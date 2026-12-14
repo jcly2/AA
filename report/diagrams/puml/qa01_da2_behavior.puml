@@ -13,14 +13,14 @@ skinparam noteBackgroundColor #FFFFFF
 skinparam noteBorderColor #181818
 hide footbox
 
-participant ":인식리더기" as RD
+participant ":인식 리더기\n(대여소 장치)" as RD
 participant ":메시지수신\n(ReceiveMessage)" as IN
 participant ":작업스케줄러\n(ScheduleWork)" as SC
 participant ":우선순위큐\n(PriorityQueue)" as Q
 participant ":공유작업자풀\n(SharedWorkerPool)\n(반납 처리 실행)" as WP
 participant ":거래DAC\n(TransactionDAC)" as OD
-participant ":잠금장치" as LK
-participant ":키오스크" as KS
+participant ":잠금 장치\n(대여소 장치)" as LK
+participant ":키오스크\n(대여소 장치)" as KS
 note over SC, WP
 같은 노드·런타임에서 작업자 대부분이 P3·P4 실행 중(비선점)
 판정의 메모리·캐시 점유와 GC 일시 정지는 반납 처리에도 걸림

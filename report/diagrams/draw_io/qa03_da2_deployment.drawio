@@ -7,7 +7,7 @@
         <mxCell id="e0" value="확정 대여 읽기" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.9;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="N_MS" target="RDB">
           <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="469" y="380" /></Array></mxGeometry>
         </mxCell>
-        <mxCell id="e1" value="대상 조회·등록&lt;br&gt;인계 때 목록 재구성" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=0.4167;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="N_MS" target="SDB">
+        <mxCell id="e1" value="대상 조회·등록, 인계 때 목록 재구성" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=0.4167;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="N_MS" target="SDB">
           <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="190" y="680" /><mxPoint x="765.5" y="680" /></Array></mxGeometry>
         </mxCell>
         <mxCell id="e2" value="배정 50건, 토큰 300건/초&lt;br&gt;heartbeat 1초" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.701;exitDx=0;exitDy=0;entryX=0;entryY=0.941;entryDx=0;entryDy=0;" edge="1" parent="1" source="N_MS" target="N_AF">
@@ -200,6 +200,11 @@
 <mxCell id="if132" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#181818;" vertex="1" parent="1"><mxGeometry x="744" y="142" width="8" height="8" as="geometry"/></mxCell>
 <mxCell id="if133" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#181818;" vertex="1" parent="1"><mxGeometry x="812" y="142" width="8" height="8" as="geometry"/></mxCell>
 <mxCell id="if134" value="ISettlementRecord" style="text;html=1;whiteSpace=nowrap;align=center;verticalAlign=middle;spacing=0;fontFamily=Malgun Gothic;fontSize=11;" vertex="1" parent="1"><mxGeometry x="730" y="174" width="100" height="14" as="geometry"/></mxCell>
+<mxCell id="e7" value="heartbeat 1초, 3회 누락 시 인계" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=0.1667;exitY=0;exitDx=0;exitDy=0;entryX=0.8333;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="N_MS" target="N_MS">
+  <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="100" y="0" /><mxPoint x="340" y="0" /></Array></mxGeometry>
+</mxCell>
+<mxCell id="e7_m0" value="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1"><mxGeometry x="78" y="14" width="20" height="18" as="geometry" /></mxCell>
+<mxCell id="e7_m1" value="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1"><mxGeometry x="342" y="14" width="20" height="18" as="geometry" /></mxCell>
 </root>
     </mxGraphModel>
   </diagram>

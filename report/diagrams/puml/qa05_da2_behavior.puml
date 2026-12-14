@@ -33,7 +33,7 @@ loop 1초마다 (작업자 2의 가져가기)
   note right of TD
   lease가 남은 작업 1의 행은 건너뛴다.
   lease 30초가 끝난 뒤의 가져가기에서
-  소유를 W2로 바꿔 작업 1을 가져간다
+  소유를 작업자 2로 바꿔 작업 1을 가져간다
   end note
 end
 note over W2
