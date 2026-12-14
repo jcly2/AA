@@ -6,7 +6,7 @@ skinparam responseMessageBelowArrow true
 skinparam maxMessageSize 260
 hide footbox
 autonumber
-title sd UC-01 자전거 반납 (반납 확정: 단계 1~7, A1, A2, E1~E5)
+title sd UC-01 자전거 반납 (반납 확정·표시: 단계 1~5, 이용자 알림: 단계 6~7, A1, A2, E1~E5)
 
 participant ":인식 리더기" as RDR <<external>>
 box ":대여·반납 노드" #F7F7F7

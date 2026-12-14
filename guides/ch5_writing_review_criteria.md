@@ -191,7 +191,7 @@ Interface·Operation 평가 기준 [안내 p39–42]
 
 ## 4. 검토 시 확인할 것 (현재 5장 기준)
 
-1. **"제시된 Diagram 및 표 양식만 작성"**: 노드마다 있는 설계 기법·Multiplicity 문단, 긴 범례, Behavior의 설명 문단이 이 규칙에 맞는지 본다.
+1. **"제시된 Diagram 및 표 양식만 작성"**: 노드마다 있는 설계 기법·Multiplicity 문단, 긴 범례, Behavior의 설명 문단이 이 규칙에 맞는지 본다. (12-14 결정: 서술 문단은 유지하고 범례만 기호 중심으로 줄인다. review_guide.md 7절)
 2. **Structure ↔ Deployment**: Port stereotype의 protocol이 Deployment 경로의 protocol과 같은지, Deployed BL Components가 business logic layer 컴포넌트와 같은지 본다.
 3. **Structure ↔ Behavior**: lifeline이 Structure View 컴포넌트와 같은지, message가 Component List의 operation·인자와 같은지, 메시지 방향이 의존 방향과 같은지 본다.
 4. **Behavior 표기**: 메시지 번호, 타입 있는 인자·반환, 반환 점선, 노드 구획, «include»의 ref를 본다.

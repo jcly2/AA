@@ -34,5 +34,5 @@ loop 5초마다 (노드 안 스케줄러)
   deactivate RC
 end
 
-ref over MQ : UC-01 파손 점검 (그림 5-10). InspectionFC는 재투입 큐를 먼저 받는다.\n이미 "완료"인 작업은 촬영 없이 남은 표시·알림만 한다
+ref over MQ : UC-01 파손 점검 (그림 5-10). InspectionFrontController는 재투입 큐를 먼저 받는다.\n이미 "완료"인 작업은 촬영 없이 남은 표시·알림만 한다
 @enduml

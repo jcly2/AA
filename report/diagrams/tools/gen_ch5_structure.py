@@ -75,7 +75,7 @@ NODES = {
     "followup": dict(
         title="후속 처리 노드 [6] (16 vCPU, 5대 + 예비 1대, 모두 처리)",
         count=6, md="## 후속 처리 노드",
-        mult={"DA_TX": "{6, 그룹 연결 상한 20}", "FC_MQ": "{6, 선취 150건}", "BL_DM": "{6, 동시 판정 32건}",
+        mult={"DA_TX": "{6, 연결 상한 판정 20·정산 5}", "FC_MQ": "{6, 선취 150건}", "BL_DM": "{6, 동시 판정 32건}",
               "BL_RQ": "{6, 5초 주기}", "BL_ST": "{6, 대상 100건씩}", "GW_PG": "{6, 초당 50건}"},
         sp_top=170,                      # IPendingInspection·IRentalRestriction 등 긴 이름이 겹치지 않게
         pull=0.5,                        # 컴포넌트가 많아 업무 컴포넌트를 쓰는 쪽으로 당겨야 선이 덜 꼬인다
@@ -92,7 +92,7 @@ NODES = {
                     "DA_ST": ("ISettlementData", "rSettlementData «SQL» [1]")},
         links=[("ISettlementCycle", "BL_ST", []), ("IInspection", "BL_DM", ["FC_MQ"]), ("IFeePayment", "BL_PAY", ["BL_ST"]),
                ("ICapture", "GW_CM", ["BL_DM"]), ("IDisplay", "GW_KS", ["BL_DM"]),
-               ("INotification", "GW_PUSH", ["BL_DM", "BL_PAY"]), ("IInspectionRequeue", "GW_MQ", ["BL_RQ"]),
+               ("INotification", "GW_PUSH", ["BL_DM", "BL_ST", "BL_PAY"]), ("IInspectionRequeue", "GW_MQ", ["BL_RQ"]),
                ("IPaymentApproval", "GW_PG", ["BL_PAY"]), ("IImageRecord", "DA_IMG", ["BL_DM"]),
                ("IInspectionRecord", "DA_TX", ["BL_DM"]), ("IPendingInspection", "DA_TX", ["BL_RQ"]),
                ("IRentalRestriction", "DA_TX", ["BL_ST"]),

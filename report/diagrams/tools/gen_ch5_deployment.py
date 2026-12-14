@@ -11,7 +11,7 @@ import os
 
 FONT = 'fontFamily=Malgun Gothic;fontSize=12;'
 FILL = 'fillColor=#F1F1F1;strokeColor=#181818;'
-EDGE = ('strokeColor=#181818;strokeWidth=1;html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;'
+EDGE = ('strokeColor=#181818;strokeWidth=1;html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=6;'
         'endArrow=open;endFill=0;labelBackgroundColor=#FFFFFF;' + FONT)
 CUBE = ('shape=cube;size=10;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;'
         'recursiveResize=0;strokeColor=#181818;' + FONT)
@@ -226,14 +226,14 @@ APP_BOTTOM = max(GEO[k][1] + GEO[k][3] for k in ('QR', 'TX', 'AF', 'MON'))
 LANE_TOP = APP_BOTTOM + 40  # 애플리케이션 노드 바로 아래부터 lane 15개
 Y = LANE_TOP + 14 * LANE_STEP + 40
 DBMS = 'PostgreSQL 16'
-store_node('RP', 'database server', '조회용 복제본 서버 [2] {비동기 복제, 2대 모두 읽기, QA-01}', DBMS, '거래 DB 복제본', 0, Y, 400)
+store_node('RP', 'database server', '조회용 복제본 서버 [2] {비동기 복제, 2대 모두 읽기, QA-01·11}', DBMS, '거래 DB 복제본', 0, Y, 400)
 store_node('TDB', 'database server', '거래 DB 서버 [3] {Primary 1, 동기 대기(warm spare) 2, QA-02}', DBMS, '거래 DB', 480, Y, 400)
 store_node('MQ', 'message server', '후속 작업 큐 브로커 [3] {리더 1 + 복제 2, 2대 기록, QA-05}', 'AMQP 메시지 브로커 (3중 복제 큐)',
            None, 960, Y, 400, art='InspectionQueue (main·requeue)')
-store_node('SDB', 'database server', '정산 DB 서버 [3] {Primary 1, 동기 대기(warm spare) 2, QA-03}', DBMS, '정산 DB', 1440, Y, 400)
+store_node('SDB', 'database server', '정산 DB 서버 [3] {Primary 1, 동기 대기(warm spare) 2, QA-02·03}', DBMS, '정산 DB', 1440, Y, 400)
 store_node('IMG', 'storage server', '영상 저장소 [1식] {3중 복제, 약 130TB, QA-05}', 'Ceph RGW (S3 API, 3중 복제 풀)',
            '반납 영상 (30일)', 1920, Y, 400)
-store_node('EDB', 'database server', '장비 상태 DB 서버 [2] {Primary 1, 비동기 대기(warm spare) 1, QA-04}', DBMS, '장비 상태 DB', 2400, Y, 480)
+store_node('EDB', 'database server', '장비 상태 DB 서버 [2] {Primary 1, 비동기 대기(warm spare) 1, QA-02·04}', DBMS, '장비 상태 DB', 2400, Y, 480)
 # DB 감시 노드: 상용 DB 고가용성 관리 소프트웨어만 두므로 아티팩트가 없다(Structure View 대상 아님)
 DW_L = [['DB 고가용성 관리 SW (다수결 감시·자동 승격)'], [OS]]
 DW_Y = Y + GEO['TDB'][3] + 120
@@ -288,10 +288,10 @@ lane_edges([
     ('AF', 'RP', 'C15 «SQL·JDBC» 6 → 2 {번갈아}', '0.2', '0.8'),
     ('AF', 'IMG', 'C16 «HTTPS·S3 API» 6 → 1', '0.7', '0.5'),
 ], top=LANE_TOP)
-# C11b: 후속 처리 노드가 브로커에 맺는 구독 연결(Client → Server). 작업은 이 연결로 브로커가 보낸다. 곧게 내려간다
+# C11b: 후속 처리 노드가 브로커에 맺는 구독 연결(Client → Server, 작성안내 Comm. Path 방향). 작업은 이 연결로 브로커가 보낸다. 곧게 내려간다
 C11B_X = 1324
 edge('AF', 'MQ', 'C11b «AMQP» 6 → 3 {구독, 큐 리더}', exit_=('%.4f' % ((C11B_X - GEO['AF'][0]) / GEO['AF'][2]), '1'),
-     entry=('%.4f' % ((C11B_X - GEO['MQ'][0]) / GEO['MQ'][2]), '0'), lpos=0.9, loff=(86, 0))
+     entry=('%.4f' % ((C11B_X - GEO['MQ'][0]) / GEO['MQ'][2]), '0'), lpos=-0.25, loff=(86, 0))
 # C17: 두 DB 서버 사이가 좁아 라벨이 선을 가리므로 아래로 돌려 라벨을 선 위에 둔다
 # C17: 복제본이 원본에 연결해 커밋 로그를 받아 간다(Client = 복제본)
 edge('RP', 'TDB', 'C17 «DB 복제» 2 → 1', dashed=True, exit_=('0.9', '1'), entry=('0.1', '1'),

@@ -46,7 +46,7 @@ else 응답 없음
   note right of SDB : ("거래 없음"·"처리 중"과 응답 없음 모두)\n다음 주기에 같은 T1로 다시 조회,\n"거래 없음"이면 유예 30분 뒤 실패 확정,\n1시간 안에 확정
 else "실패"
   PG --> W2 : 실패
-  W2 -> TD : 대여 제한 표시 먼저 걸기(버전 +1, 더 큰 버전만 받음)\nupdateRestriction(userId, reason, restricted, restrictionVersion)
+  W2 -> TD : 대여 제한 표시 먼저 걸기(시퀀스의 새 버전, 더 큰 버전만 받음)\nupdateRestriction(userId, reason, restricted, restrictionVersion)
   W2 -> SDB : 결제 기록 "실패", 정산 상태 "미결제 전환",\n[미결제 요금] 등록, 제한 버전(한 트랜잭션)\napplyPaymentResult(paymentId, result)\napplySettlementResult(rentalId, version, paymentResult)
   note right of TD : 제한은 먼저 걸고 해제는 나중에 푼다.\n커밋 전에 멈추면 표시만 남아 잠시 잘못 거절하며,\n다음 주기와 매시간 대사가 정산 DB 기준으로 바로잡는다
   W2 -> PUSH : 알림 발송 요청(이용자, 결제 실패)
