@@ -183,8 +183,8 @@ Interface·Operation 평가 기준 [안내 p39–42]
 
 | 주제 | 양식 | 작성안내 | 이 과제의 기준 |
 |---|---|---|---|
-| Behavior View 개수 | Architectural driver로 식별된 **각 UC** | **Detailed UC 3개**, QA 관련이 클수록 좋음 [p94] | 결정 필요. 현재 5장은 UC-01~05 전부와 QA-02 장애 시나리오를 그렸다 |
-| «interface» operation 정의 | 그림에 없음 (operation은 Component List 설명) | 예시 그림에 «interface» 상자 [p32–33] | 결정 필요. 2026-12-12에 사용자 요청으로 Simplified 그림의 «interface» 목록을 지웠고, 현재 operation은 Component List에만 있다 |
+| Behavior View 개수 | Architectural driver로 식별된 **각 UC** | **Detailed UC 3개**, QA 관련이 클수록 좋음 [p94] | 결정(12-14): 명세 UC-01~05를 모두 그리고(UC-01은 반납 확정·파손 점검·재투입 3장, UC-04는 UC-05의 ref), 흐름에 드러나지 않는 QA-02 노드 장애 처리를 따로 그린다. Behavior View 첫머리에 QA 달성과 직접 관련된 UC 3개(UC-01·03·05)를 먼저 밝힌다 |
+| «interface» operation 정의 | 그림에 없음 (operation은 Component List 설명) | 예시 그림에 «interface» 상자 [p32–33] | 결정(12-12): Simplified 그림의 «interface» 상자를 지웠다. operation은 Component List "Provided Interfaces 설명"에 `· operation(인자: 타입): 반환`으로만 적고, Sequence message와 이름·인자를 같게 한다 |
 | «artifact» | Deployment 예시에 없음 | Deployment View 설명 그림에 있음 [p52] | 둘 다 허용으로 본다. 현재 5장은 BL 컴포넌트별 «artifact»를 그린다 |
 | Component List 범위 | 예시는 관리 서버에만 | 노드마다 [p92–93] | 노드마다 둔다 |
 | Port Multiplicity | Strict 예시에 `r제어[1..Elevator 수]` | Component/Port Multiplicity 설계 [p36] | 현재는 노드 밖 Port에만 `[n]`. 노드 안 Port에도 필요한지 검토 |
