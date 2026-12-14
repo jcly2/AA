@@ -4,48 +4,36 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="e0" edge="1" parent="1" source="RDR" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;" target="LB" value="태그 인식 통보&lt;br&gt;초당 100건">
-          <mxGeometry relative="1" as="geometry" />
+        <mxCell id="e0" edge="1" parent="1" source="RDR" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;edgeStyle=none;jumpStyle=arc;jumpSize=6;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.2857142857142857;entryDx=0;entryDy=0;" target="LB" value="태그 인식 통보 초당 100건">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="560" y="409.1" /><mxPoint x="560" y="500" /></Array></mxGeometry>
         </mxCell>
-        <mxCell id="e1" edge="1" parent="1" source="APPD" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;" target="LB" value="대여·예약 요청&lt;br&gt;대여 초당 100건·예약 30건">
-          <mxGeometry relative="1" as="geometry" />
+        <mxCell id="e1" edge="1" parent="1" source="APPD" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;edgeStyle=none;jumpStyle=arc;jumpSize=6;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.40816326530612246;entryY=1;entryDx=0;entryDy=0;" target="LB" value="대여·예약 요청 초당 약 130건">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="700" y="626" /></Array></mxGeometry>
         </mxCell>
-        <mxCell id="e2" edge="1" parent="1" source="LB" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;" target="N_TX" value="요청 전달 초당 약 230건&lt;br&gt;health check 1초, 3회 실패 시 제외">
+        <mxCell id="e2" edge="1" parent="1" source="LB" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;edgeStyle=none;jumpStyle=arc;jumpSize=6;exitX=0.4897959183673469;exitY=0;exitDx=0;exitDy=0;entryX=0.23076923076923078;entryY=1;entryDx=0;entryDy=0;" target="N_TX" value="health check 1초, 3회 실패 시 제외">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="560" y="460" />
-            </Array>
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
-        <mxCell id="e3" edge="1" parent="1" source="LK" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.45;entryDx=0;entryDy=0;" target="N_TX" value="잠금 명령·상태 조회 초당 약 200건&lt;br&gt;lease 2초 이상 남을 때만 명령&lt;br&gt;정리 때 상태 조회 최대 300건 동시(시간 초과 1초)">
+        <mxCell id="e3" edge="1" parent="1" source="LK" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;edgeStyle=none;jumpStyle=arc;jumpSize=6;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.3651351351351351;entryDx=0;entryDy=0;" target="N_TX" value="잠금 명령·상태 조회 초당 약 200건">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e4" edge="1" parent="1" source="KS" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.75;entryDx=0;entryDy=0;" target="N_TX" value="표시 요청">
+        <mxCell id="e4" edge="1" parent="1" source="KS" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;edgeStyle=none;jumpStyle=arc;jumpSize=6;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.7354054054054054;entryDx=0;entryDy=0;" target="N_TX" value="표시 요청">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e5" edge="1" parent="1" source="N_TX" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=0.59;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="TDB" value="처리 행(소유·버전·lease 10초)&lt;br&gt;확정 커밋&lt;br&gt;lease 만료 행 스캔 2초&lt;br&gt;정리용 연결 최대 30">
+        <mxCell id="e5" edge="1" parent="1" source="N_TX" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;edgeStyle=none;jumpStyle=arc;jumpSize=6;exitX=0.9230769230769231;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="TDB" value="처리 행 lease 10초·확정 커밋">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="1080" y="577" />
-            </Array>
-          </mxGeometry>
+            <Array as="points"><mxPoint x="1080" y="440" /><mxPoint x="1356.5" y="440" /></Array></mxGeometry>
         </mxCell>
-        <mxCell id="e6" edge="1" parent="1" source="TDB" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;" target="SBY" value="동기 복제&lt;br&gt;1대 이상 확인 뒤 커밋">
+        <mxCell id="e6" edge="1" parent="1" source="TDB" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;edgeStyle=none;jumpStyle=arc;jumpSize=6;exitX=1;exitY=0.6932773109243697;exitDx=0;exitDy=0;entryX=0;entryY=0.6932773109243697;entryDx=0;entryDy=0;" target="SBY" value="동기 복제, 1대 이상 확인 뒤 커밋">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e7" edge="1" parent="1" source="N_DW" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;dashed=1;endArrow=open;endFill=0;exitX=1;exitY=0.7;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="TDB" value="1초 확인·lease 10초&lt;br&gt;갱신 끊기면 8초에 읽기 전용">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="1264" y="596" />
-            </Array>
-          </mxGeometry>
+        <mxCell id="e7" edge="1" parent="1" source="N_DW" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;dashed=1;endArrow=open;endFill=0;edgeStyle=none;jumpStyle=arc;jumpSize=6;exitX=1;exitY=0.6349206349206349;exitDx=0;exitDy=0;entryX=0;entryY=0.37815126050420167;entryDx=0;entryDy=0;" target="TDB" value="1초 확인·lease 10초">
+          <mxGeometry relative="1" as="geometry" x="-0.3">
+            </mxGeometry>
         </mxCell>
-        <mxCell id="e8" edge="1" parent="1" source="N_DW" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;edgeStyle=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;dashed=1;endArrow=open;endFill=0;exitX=1;exitY=0.9;exitDx=0;exitDy=0;" target="SBY" value="로그 위치 비교&lt;br&gt;승격(세대 번호 +1)">
+        <mxCell id="e8" edge="1" parent="1" source="N_DW" style="strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;rounded=0;html=1;fontFamily=Malgun Gothic;fontSize=12;labelBackgroundColor=#FFFFFF;dashed=1;endArrow=open;endFill=0;edgeStyle=none;jumpStyle=arc;jumpSize=6;exitX=1;exitY=0.8994708994708994;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="SBY" value="승격(세대 번호 +1)">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="1350" y="650" />
-            </Array>
-          </mxGeometry>
+            <Array as="points"><mxPoint x="1150" y="650" /><mxPoint x="1150" y="700" /><mxPoint x="1836" y="700" /></Array></mxGeometry>
         </mxCell>
         <mxCell id="DEVNET" parent="1" style="shape=cube;size=10;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;fillColor=none;verticalAlign=top;align=left;spacingLeft=6;spacingTop=4;fontStyle=1;" value="&lt;i&gt;«external device»&lt;/i&gt;&lt;br&gt;대여소 장치망" vertex="1">
           <mxGeometry height="419" width="165" x="90" y="40" as="geometry" />
@@ -60,21 +48,21 @@
           <mxGeometry height="67.2" width="124" x="20.5" y="198.5" as="geometry" />
         </mxCell>
         <mxCell id="APPD" parent="1" style="shape=cube;size=10;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;fillColor=none;verticalAlign=top;align=left;spacingLeft=6;spacingTop=4;fontStyle=1;" value="&lt;i&gt;«external device»&lt;/i&gt;&lt;br&gt;이용자 단말&lt;br&gt;(이용자 앱)" vertex="1">
-          <mxGeometry height="72" width="151" x="23" y="611" as="geometry" />
+          <mxGeometry height="72" width="151" x="250" y="590" as="geometry" />
         </mxCell>
         
         
-        <mxCell id="LB" parent="1" style="shape=cube;size=10;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;fillColor=#F1F1F1;" value="&lt;i&gt;«device»&lt;/i&gt;&lt;br&gt;Load Balancer [2] {Active-Standby}&lt;br&gt;서로 1초 확인, 3회 실패 시&lt;br&gt;가상 IP 인계(약 1초)" vertex="1">
-          <mxGeometry height="96" width="245" x="335" y="537" as="geometry" />
+        <mxCell id="LB" parent="1" style="shape=cube;size=10;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;fillColor=#F1F1F1;" value="&lt;i&gt;«device»&lt;/i&gt;&lt;br&gt;Load Balancer [2]&lt;br&gt;{Active-Standby, 가상 IP}" vertex="1">
+          <mxGeometry height="70" width="245" x="600" y="480" as="geometry" />
         </mxCell>
-        <mxCell id="N_TX" parent="1" style="shape=cube;size=10;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;fillColor=none;verticalAlign=top;align=left;spacingLeft=6;spacingTop=4;fontStyle=1;" value="&lt;i&gt;«device»&lt;/i&gt;&lt;br&gt;대여·반납 노드 [3] {16 vCPU}" vertex="1">
-          <mxGeometry height="442.6" width="695.7" x="687" y="-120" as="geometry" />
+        <mxCell id="N_TX" parent="1" style="shape=cube;size=10;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;fillColor=none;verticalAlign=top;align=left;spacingLeft=6;spacingTop=4;fontStyle=1;" value="&lt;i&gt;«device»&lt;/i&gt;&lt;br&gt;대여·반납 노드 [3] {16 vCPU, 3대 모두 처리}" vertex="1">
+          <mxGeometry height="370" width="520" x="600" y="0" as="geometry" />
         </mxCell>
         <mxCell id="N_TX_EE" parent="N_TX" style="shape=cube;size=8;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;fillColor=none;verticalAlign=top;align=left;spacingLeft=6;spacingTop=2;labelBackgroundColor=#FFFFFF;" value="&lt;i&gt;«executionEnvironment»&lt;/i&gt; 애플리케이션 런타임" vertex="1">
-          <mxGeometry x="12" y="50" width="668.7" height="377.6" as="geometry" />
+          <mxGeometry x="12" y="50" width="490" height="305" as="geometry" />
         </mxCell>
         <mxCell id="A_RT" parent="N_TX_EE" style="html=1;whiteSpace=wrap;rounded=1;arcSize=6;absoluteArcSize=1;fillColor=#F1F1F1;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;" value="&lt;i&gt;«artifact»&lt;/i&gt;&lt;br&gt;반납처리&lt;br&gt;(ProcessReturn)" vertex="1">
-          <mxGeometry height="55" width="124.3" x="12" y="168.8" as="geometry" />
+          <mxGeometry height="55" width="124.3" x="12" y="130" as="geometry" />
         </mxCell>
         <mxCell id="A_RT__icon" parent="A_RT" style="shape=note;size=5;html=1;fillColor=#F1F1F1;strokeColor=#181818;" value="" vertex="1">
           <mxGeometry height="14" width="12" x="106.3" y="5" as="geometry" />
@@ -86,37 +74,37 @@
           <mxGeometry height="14" width="12" x="106.3" y="5" as="geometry" />
         </mxCell>
         <mxCell id="A_RV" parent="N_TX_EE" style="html=1;whiteSpace=wrap;rounded=1;arcSize=6;absoluteArcSize=1;fillColor=#F1F1F1;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;" value="&lt;i&gt;«artifact»&lt;/i&gt;&lt;br&gt;예약처리&lt;br&gt;(ProcessReservation)" vertex="1">
-          <mxGeometry height="55" width="145.9" x="12" y="307.6" as="geometry" />
+          <mxGeometry height="55" width="145.9" x="12" y="230" as="geometry" />
         </mxCell>
         <mxCell id="A_RV__icon" parent="A_RV" style="shape=note;size=5;html=1;fillColor=#F1F1F1;strokeColor=#181818;" value="" vertex="1">
           <mxGeometry height="14" width="12" x="127.9" y="5" as="geometry" />
         </mxCell>
         <mxCell id="A_RC" parent="N_TX_EE" style="html=1;whiteSpace=wrap;rounded=1;arcSize=6;absoluteArcSize=1;fillColor=#F1F1F1;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;" value="&lt;i&gt;«artifact»&lt;/i&gt;&lt;br&gt;중단처리정리&lt;br&gt;(RecoverInterrupted)" vertex="1">
-          <mxGeometry height="55" width="148.8" x="504.9" y="307.6" as="geometry" />
+          <mxGeometry height="55" width="148.8" x="320" y="30" as="geometry" />
         </mxCell>
         <mxCell id="A_RC__icon" parent="A_RC" style="shape=note;size=5;html=1;fillColor=#F1F1F1;strokeColor=#181818;" value="" vertex="1">
           <mxGeometry height="14" width="12" x="130.8" y="5" as="geometry" />
         </mxCell>
         <mxCell id="A_TD" parent="N_TX_EE" style="html=1;whiteSpace=wrap;rounded=1;arcSize=6;absoluteArcSize=1;fillColor=#F1F1F1;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;" value="&lt;i&gt;«artifact»&lt;/i&gt;&lt;br&gt;거래DAC&lt;br&gt;(TransactionDAC)" vertex="1">
-          <mxGeometry height="55" width="144.0" x="505.3" y="30" as="geometry" />
+          <mxGeometry height="55" width="144.0" x="320" y="130" as="geometry" />
         </mxCell>
         <mxCell id="A_TD__icon" parent="A_TD" style="shape=note;size=5;html=1;fillColor=#F1F1F1;strokeColor=#181818;" value="" vertex="1">
           <mxGeometry height="14" width="12" x="126.0" y="5" as="geometry" />
         </mxCell>
         <mxCell id="A_SD" parent="N_TX_EE" style="html=1;whiteSpace=wrap;rounded=1;arcSize=6;absoluteArcSize=1;fillColor=#F1F1F1;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;" value="&lt;i&gt;«artifact»&lt;/i&gt;&lt;br&gt;정산DAC&lt;br&gt;(SettlementDAC)" vertex="1">
-          <mxGeometry height="55" width="144.0" x="505.3" y="168.8" as="geometry" />
+          <mxGeometry height="55" width="144.0" x="320" y="230" as="geometry" />
         </mxCell>
         <mxCell id="A_SD__icon" parent="A_SD" style="shape=note;size=5;html=1;fillColor=#F1F1F1;strokeColor=#181818;" value="" vertex="1">
           <mxGeometry height="14" width="12" x="126.0" y="5" as="geometry" />
         </mxCell>
         <mxCell id="N_DW" parent="1" style="shape=cube;size=10;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;fillColor=none;verticalAlign=top;align=left;spacingLeft=6;spacingTop=4;fontStyle=1;" value="&lt;i&gt;«device»&lt;/i&gt;&lt;br&gt;DB 감시 노드 [3]" vertex="1">
-          <mxGeometry height="189" width="231" x="639" y="464" as="geometry" />
+          <mxGeometry height="189" width="231" x="880" y="480" as="geometry" />
         </mxCell>
         <mxCell id="N_DW_EE" parent="N_DW" style="shape=cube;size=8;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;fillColor=none;verticalAlign=top;align=left;spacingLeft=6;spacingTop=2;labelBackgroundColor=#FFFFFF;" value="&lt;i&gt;«executionEnvironment»&lt;/i&gt;&lt;br&gt;DB 고가용성 관리&lt;br&gt;소프트웨어&lt;br&gt;(다수결 감시·자동 승격)" vertex="1">
           <mxGeometry x="27" y="50" width="176" height="105.6" as="geometry" />
         </mxCell>
         <mxCell id="D_TX" parent="1" style="shape=cube;size=10;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;fillColor=none;verticalAlign=top;align=left;spacingLeft=6;spacingTop=4;fontStyle=1;" value="&lt;i&gt;«device»&lt;/i&gt;&lt;br&gt;거래 DB 원본 서버" vertex="1">
-          <mxGeometry height="169.6" width="200.5" x="1167.5" y="451" as="geometry" />
+          <mxGeometry height="169.6" width="200.5" x="1260" y="480" as="geometry" />
         </mxCell>
         <mxCell id="D_TX_EE" parent="D_TX" style="shape=cube;size=8;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;fillColor=none;verticalAlign=top;align=left;spacingLeft=6;spacingTop=2;labelBackgroundColor=#FFFFFF;" value="&lt;i&gt;«executionEnvironment»&lt;/i&gt;&lt;br&gt;DBMS" vertex="1">
           <mxGeometry x="8.5" y="50" width="176" height="111.6" as="geometry" />
@@ -125,7 +113,7 @@
           <mxGeometry height="47.6" width="71" x="52.5" y="52" as="geometry" />
         </mxCell>
         <mxCell id="D_SB" parent="1" style="shape=cube;size=10;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;fillColor=none;verticalAlign=top;align=left;spacingLeft=6;spacingTop=4;fontStyle=1;" value="&lt;i&gt;«device»&lt;/i&gt;&lt;br&gt;거래 DB 동기 대기 서버 [2] {다른 랙}" vertex="1">
-          <mxGeometry height="169.6" width="312" x="1586" y="508" as="geometry" />
+          <mxGeometry height="169.6" width="312" x="1680" y="480" as="geometry" />
         </mxCell>
         <mxCell id="D_SB_EE" parent="D_SB" style="shape=cube;size=8;flipH=1;boundedLbl=1;html=1;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=12;fillColor=none;verticalAlign=top;align=left;spacingLeft=6;spacingTop=2;labelBackgroundColor=#FFFFFF;" value="&lt;i&gt;«executionEnvironment»&lt;/i&gt;&lt;br&gt;DBMS" vertex="1">
           <mxGeometry x="68" y="50" width="176" height="111.6" as="geometry" />
@@ -134,60 +122,60 @@
           <mxGeometry height="47.6" width="118" x="29" y="52" as="geometry" />
         </mxCell>
         <mxCell id="e0_m0" value="*" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="248.9" y="467.6" width="20" height="18" as="geometry" />
+          <mxGeometry x="238" y="388" width="20" height="18" as="geometry" />
         </mxCell>
         <mxCell id="e0_m1" value="2" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="385.8" y="523.9" width="20" height="18" as="geometry" />
+          <mxGeometry x="575" y="480" width="20" height="18" as="geometry" />
         </mxCell>
         <mxCell id="e1_m0" value="*" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="181.8" y="634.1" width="20" height="18" as="geometry" />
+          <mxGeometry x="404" y="606" width="20" height="18" as="geometry" />
         </mxCell>
         <mxCell id="e1_m1" value="2" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="307.2" y="588.1" width="20" height="18" as="geometry" />
+          <mxGeometry x="704" y="552" width="20" height="18" as="geometry" />
         </mxCell>
         <mxCell id="e2_m0" value="2" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="482.5" y="525.7" width="20" height="18" as="geometry" />
+          <mxGeometry x="724" y="458" width="20" height="18" as="geometry" />
         </mxCell>
         <mxCell id="e2_m1" value="3" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="701.9" y="325.7" width="20" height="18" as="geometry" />
+          <mxGeometry x="724" y="372" width="20" height="18" as="geometry" />
         </mxCell>
         <mxCell id="e3_m0" value="*" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="270.6" y="132.5" width="20" height="18" as="geometry" />
+          <mxGeometry x="238" y="114" width="20" height="18" as="geometry" />
         </mxCell>
         <mxCell id="e3_m1" value="3" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="659.6" y="60.2" width="20" height="18" as="geometry" />
+          <mxGeometry x="578" y="114" width="20" height="18" as="geometry" />
         </mxCell>
         <mxCell id="e4_m0" value="*" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="270.7" y="269.1" width="20" height="18" as="geometry" />
+          <mxGeometry x="238" y="251" width="20" height="18" as="geometry" />
         </mxCell>
         <mxCell id="e4_m1" value="3" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="659.6" y="193.2" width="20" height="18" as="geometry" />
+          <mxGeometry x="578" y="251" width="20" height="18" as="geometry" />
         </mxCell>
         <mxCell id="e5_m0" value="3" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="1074.4" y="328.7" width="20" height="18" as="geometry" />
+          <mxGeometry x="1084" y="372" width="20" height="18" as="geometry" />
         </mxCell>
         <mxCell id="e5_m1" value="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="1202.5" y="555.8" width="20" height="18" as="geometry" />
+          <mxGeometry x="1362" y="456" width="20" height="18" as="geometry" />
         </mxCell>
         <mxCell id="e6_m0" value="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="1304.0" y="585.8" width="20" height="18" as="geometry" />
+          <mxGeometry x="1396" y="594" width="20" height="18" as="geometry" />
         </mxCell>
         <mxCell id="e6_m1" value="2" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="1658.5" y="604.0" width="20" height="18" as="geometry" />
+          <mxGeometry x="1755" y="594" width="20" height="18" as="geometry" />
         </mxCell>
         <mxCell id="e7_m0" value="3" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="876.0" y="599.3" width="20" height="18" as="geometry" />
+          <mxGeometry x="1114" y="578" width="20" height="18" as="geometry" />
         </mxCell>
         <mxCell id="e7_m1" value="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="1201.0" y="595.6" width="20" height="18" as="geometry" />
+          <mxGeometry x="1300" y="578" width="20" height="18" as="geometry" />
         </mxCell>
         <mxCell id="e8_m0" value="3" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="875.6" y="637.6" width="20" height="18" as="geometry" />
+          <mxGeometry x="1114" y="652" width="20" height="18" as="geometry" />
         </mxCell>
         <mxCell id="e8_m1" value="2" style="text;html=1;align=center;verticalAlign=middle;resizable=0;labelBackgroundColor=#FFFFFF;fontFamily=Malgun Gothic;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="1660.5" y="646.9" width="20" height="18" as="geometry" />
+          <mxGeometry x="1840" y="656" width="20" height="18" as="geometry" />
         </mxCell>
-      </root>
+      <mxCell id="if1" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#181818;" vertex="1" parent="1"><mxGeometry x="928" y="203.5" width="8" height="8" as="geometry" /></mxCell><mxCell id="if2" style="endArrow=none;html=1;rounded=0;strokeColor=#181818;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="914" y="207.5" as="sourcePoint" /><mxPoint x="928" y="207.5" as="targetPoint" /></mxGeometry></mxCell><mxCell id="if3" value="" style="ellipse;html=1;fillColor=#FFFFFF;strokeColor=#181818;" vertex="1" parent="1"><mxGeometry x="902" y="201.5" width="12" height="12" as="geometry" /></mxCell><mxCell id="if4" value="ITransactionRecord" style="text;html=1;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;fontFamily=Malgun Gothic;fontSize=11;" vertex="1" parent="1"><mxGeometry x="786" y="185.5" width="110" height="16" as="geometry" /></mxCell><mxCell id="if5" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#181818;" vertex="1" parent="1"><mxGeometry x="928" y="319" width="8" height="8" as="geometry" /></mxCell><mxCell id="if6" style="endArrow=none;html=1;rounded=0;strokeColor=#181818;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="914" y="323" as="sourcePoint" /><mxPoint x="928" y="323" as="targetPoint" /></mxGeometry></mxCell><mxCell id="if7" value="" style="ellipse;html=1;fillColor=#FFFFFF;strokeColor=#181818;" vertex="1" parent="1"><mxGeometry x="902" y="317" width="12" height="12" as="geometry" /></mxCell><mxCell id="if8" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#181818;" vertex="1" parent="1"><mxGeometry x="744.3" y="203.5" width="8" height="8" as="geometry" /></mxCell><mxCell id="if9" style="endArrow=none;html=1;rounded=0;strokeColor=#181818;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="752.3" y="207.5" as="sourcePoint" /><mxPoint x="760.3" y="207.5" as="targetPoint" /></mxGeometry></mxCell><mxCell id="if10" value="" style="shape=requiredInterface;html=1;fillColor=none;direction=west;strokeColor=#181818;" vertex="1" parent="1"><mxGeometry x="760.3" y="197.5" width="12" height="20" as="geometry" /></mxCell><mxCell id="if11" style="endArrow=open;endFill=0;endSize=8;dashed=1;html=1;rounded=0;strokeColor=#181818;jumpStyle=arc;jumpSize=6;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="772.3" y="207.5" as="sourcePoint" /><mxPoint x="902" y="207.5" as="targetPoint" /></mxGeometry></mxCell><mxCell id="if12" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#181818;" vertex="1" parent="1"><mxGeometry x="744.3" y="103.5" width="8" height="8" as="geometry" /></mxCell><mxCell id="if13" style="endArrow=none;html=1;rounded=0;strokeColor=#181818;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="752.3" y="107.5" as="sourcePoint" /><mxPoint x="760.3" y="107.5" as="targetPoint" /></mxGeometry></mxCell><mxCell id="if14" value="" style="shape=requiredInterface;html=1;fillColor=none;direction=west;strokeColor=#181818;" vertex="1" parent="1"><mxGeometry x="760.3" y="97.5" width="12" height="20" as="geometry" /></mxCell><mxCell id="if15" style="endArrow=open;endFill=0;endSize=8;dashed=1;html=1;rounded=0;strokeColor=#181818;jumpStyle=arc;jumpSize=6;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="772.3" y="107.5" as="sourcePoint" /><mxPoint x="908" y="201.5" as="targetPoint" /><Array as="points"><mxPoint x="908" y="107.5" /></Array></mxGeometry></mxCell><mxCell id="if16" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#181818;" vertex="1" parent="1"><mxGeometry x="765.9" y="288" width="8" height="8" as="geometry" /></mxCell><mxCell id="if17" style="endArrow=none;html=1;rounded=0;strokeColor=#181818;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="773.9" y="292" as="sourcePoint" /><mxPoint x="781.9" y="292" as="targetPoint" /></mxGeometry></mxCell><mxCell id="if18" value="" style="shape=requiredInterface;html=1;fillColor=none;direction=west;strokeColor=#181818;" vertex="1" parent="1"><mxGeometry x="781.9" y="282" width="12" height="20" as="geometry" /></mxCell><mxCell id="if19" style="endArrow=open;endFill=0;endSize=8;dashed=1;html=1;rounded=0;strokeColor=#181818;jumpStyle=arc;jumpSize=6;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="793.9" y="292" as="sourcePoint" /><mxPoint x="908" y="213.5" as="targetPoint" /><Array as="points"><mxPoint x="908" y="292" /></Array></mxGeometry></mxCell><mxCell id="if20" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#181818;" vertex="1" parent="1"><mxGeometry x="765.9" y="319" width="8" height="8" as="geometry" /></mxCell><mxCell id="if21" style="endArrow=none;html=1;rounded=0;strokeColor=#181818;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="773.9" y="323" as="sourcePoint" /><mxPoint x="781.9" y="323" as="targetPoint" /></mxGeometry></mxCell><mxCell id="if22" value="" style="shape=requiredInterface;html=1;fillColor=none;direction=west;strokeColor=#181818;" vertex="1" parent="1"><mxGeometry x="781.9" y="313" width="12" height="20" as="geometry" /></mxCell><mxCell id="if23" style="endArrow=open;endFill=0;endSize=8;dashed=1;html=1;rounded=0;strokeColor=#181818;jumpStyle=arc;jumpSize=6;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="793.9" y="323" as="sourcePoint" /><mxPoint x="902" y="323" as="targetPoint" /></mxGeometry></mxCell><mxCell id="if24" value="ISettlementRecord" style="text;html=1;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;fontFamily=Malgun Gothic;fontSize=11;" vertex="1" parent="1"><mxGeometry x="799.9" y="329" width="100" height="16" as="geometry" /></mxCell><mxCell id="if25" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#181818;" vertex="1" parent="1"><mxGeometry x="946" y="131" width="8" height="8" as="geometry" /></mxCell><mxCell id="if26" style="endArrow=none;html=1;rounded=0;strokeColor=#181818;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="950" y="139" as="sourcePoint" /><mxPoint x="950" y="147" as="targetPoint" /></mxGeometry></mxCell><mxCell id="if27" value="" style="shape=requiredInterface;html=1;fillColor=none;direction=north;strokeColor=#181818;" vertex="1" parent="1"><mxGeometry x="940" y="147" width="20" height="12" as="geometry" /></mxCell><mxCell id="if28" style="endArrow=open;endFill=0;endSize=8;dashed=1;html=1;rounded=0;strokeColor=#181818;jumpStyle=arc;jumpSize=6;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="950" y="159" as="sourcePoint" /><mxPoint x="908" y="201.5" as="targetPoint" /><Array as="points"><mxPoint x="950" y="167" /><mxPoint x="908" y="167" /></Array></mxGeometry></mxCell><mxCell id="if29" value="lease가 2초 이상 남을 때만&lt;br&gt;잠금·해제 명령" style="shape=note;size=10;whiteSpace=wrap;html=1;align=left;spacingLeft=6;fillColor=#FFFFFF;strokeColor=#181818;fontFamily=Malgun Gothic;fontSize=11;" vertex="1" parent="1"><mxGeometry x="300" y="18" width="210" height="40" as="geometry" /></mxCell><mxCell id="if30" style="rounded=0;strokeColor=#181818;strokeWidth=1;endArrow=none;startArrow=none;dashed=1;html=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="510" y="38" as="sourcePoint" /><mxPoint x="600" y="38" as="targetPoint" /></mxGeometry></mxCell></root>
     </mxGraphModel>
   </diagram>
 </mxfile>

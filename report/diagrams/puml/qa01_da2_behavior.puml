@@ -31,17 +31,17 @@ note over IN
 상태 조회 응답이 함께 들어옴
 (QoS로 대역만 나누고 수신 처리는 함께 씀)
 end note
-IN -> SC : 작업 등록(거치대 ID, 자전거 ID,\n인식 시각, 통보 일련번호)
-SC -> Q : P1 큐에 넣음(가장 높은 우선순위)
-WP -> SC : 다음 작업 요청(P1 전용 core 작업자)
-SC -> Q : 가장 높은 우선순위 작업 꺼냄
+IN -> SC : 작업 등록(반납 처리)\nsubmitWork(workType, dockId, bikeId, tagTime, noticeSeq)
+SC -> Q : P1 큐에 넣음(가장 높은 우선순위)\npushWork(priority, work)
+WP -> SC : 다음 작업 요청(P1 전용 core 작업자)\ntakeNextWork(workerId)
+SC -> Q : 가장 높은 우선순위 작업 꺼냄\npopHighestWork()
 Q --> SC : P1 작업(반납 처리)
 SC --> WP : P1 작업(반납 처리)
 activate WP
-WP -> OD : 반납 처리 시작 조건부 갱신(진행 중인 대여 확인,\n최초 인식 시각·통보 일련번호 기록,\n없음 → 반납 처리 중, 반납 전용 연결)
+WP -> OD : 반납 처리 시작 조건부 갱신(진행 중인 대여 확인,\n최초 인식 시각·통보 일련번호 기록,\n없음 → 반납 처리 중, 반납 전용 연결)\nstartReturn(bikeId, dockId, tagTime, noticeSeq, nodeId)
 WP -> LK : 잠금 명령(거치대 ID)
 LK --> WP : 잠금 결과(성공)
-WP -> OD : 반납 확정 커밋(대여 정보·자전거 상태·\n대여소 현황·판정 작업, 반납 전용 연결)
+WP -> OD : 반납 확정 커밋(대여 정보·자전거 상태·\n대여소 현황·판정 작업, 반납 전용 연결)\nconfirmReturn(rentalId, version, lockedAt, returnDockId)
 note over OD
 거래 DB는 두 DA 공통 구성
 (다른 처리의 쓰기는 연결 합계 30 안)
@@ -55,10 +55,10 @@ note over RD, KS
 (목표 P95 2.5초, 최대 4초)
 end note
 note over WP, KS
-단계 8~9 앱 푸시 알림도 확정 커밋 뒤에 보내 반납 응답 시간에 들지 않는다
+단계 6~7 앱 푸시 알림도 확정 커밋 뒤에 보내 반납 응답 시간에 들지 않는다
 (앱 푸시 서버 연결은 QA-03에서 다룸)
 end note
-WP ->> SC : 작업 등록(판정 요청: 대여 ID, 자전거 ID, 거치대 ID)
+WP ->> SC : 작업 등록(판정 요청)\nsubmitWork(workType, rentalId, bikeId, dockId)
 deactivate WP
-SC -> Q : P4 큐에 넣음
+SC -> Q : P4 큐에 넣음\npushWork(priority, work)
 @enduml

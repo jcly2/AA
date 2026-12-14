@@ -21,10 +21,10 @@ participant ":키오스크\n(대여소 장치)" as KS
 participant ":반납영상DAC\n(ReturnImageDAC)\n(각 노드)" as ID
 participant ":거래DAC\n(TransactionDAC)\n(각 노드)" as TD
 participant "<<external>>\n:앱 푸시 서버" as PUSH
-MQ -> W1 : 판정 작업(판정 작업 ID, 자전거 ID, 거치대 ID)
+MQ -> W1 : 판정 작업 전달(판정 작업 ID, 자전거 ID, 거치대 ID)\n(브로커 메시지)
 W1 -> CM : 촬영 요청(거치대 ID)
 CM --> W1 : 촬영 영상(JPEG)
-W1 -> MQ : 처리 중 연장(10초마다)
+W1 -> MQ : 처리 중 연장(10초마다)\n(브로커 메시지)
 note over W1
 작업자 1 중단
 (결과 커밋·ack 전)
@@ -33,28 +33,28 @@ MQ -> MQ : 연장이 끊기고 30초가 지나 재전달
 note right of MQ
 중단 → 재전달 최대 약 30초
 end note
-MQ -> W2 : 같은 판정 작업
+MQ -> W2 : 같은 판정 작업 재전달\n(브로커 메시지)
 W2 -> CM : 촬영 요청(거치대 ID)
 CM --> W2 : 촬영 영상(JPEG)
 W2 -> W2 : 판정
-W2 -> ID : 영상 저장
-ID --> W2 : 저장 완료
+W2 -> ID : 영상 저장\nsaveImage(jobId, image)
+ID --> W2 : 저장 완료\nImageLocation
 alt 이상 없음
-  W2 -> TD : 판정 결과 조건부 갱신\n(대기 → 완료, 점검 중 → 대여 가능)
-  TD --> W2 : 커밋 완료
+  W2 -> TD : 판정 결과 조건부 갱신\n(대기 → 완료, 점검 중 → 대여 가능)\napplyInspectionResult(jobId, result, reason, imageLocation)
+  TD --> W2 : 커밋 완료\nApplyResult
   W2 -> KS : "대여 가능" 표시 요청 (UC-01 단계 10~11)
   KS --> W2 : 표시 결과
 else 정비 필요 또는 판정 불가
-  W2 -> TD : 판정 결과 조건부 갱신(대기 → 완료,\n점검 중 → 정비 필요·판정 불가, 알림 상태 "요청 전")
-  TD --> W2 : 커밋 완료
+  W2 -> TD : 판정 결과 조건부 갱신(대기 → 완료,\n점검 중 → 정비 필요·판정 불가, 알림 상태 "요청 전")\napplyInspectionResult(jobId, result, reason, imageLocation)
+  TD --> W2 : 커밋 완료\nApplyResult
   W2 -> KS : 정비 필요·판정 불가 표시 요청
   KS --> W2 : 표시 결과
   W2 -> PUSH : 정비 담당자 알림 발송 요청(알림 키: 판정 작업 ID)
   PUSH --> W2 : 접수 응답
-  W2 -> TD : 알림 상태 "요청 전" → "요청함"
+  W2 -> TD : 알림 상태 "요청 전" → "요청함"\nupdateNotificationState(jobId, notificationState)
   TD --> W2 : 커밋 완료
 end
-W2 -> MQ : 처리 완료(ack)
+W2 -> MQ : 처리 완료(ack)\n(브로커 메시지)
 note over MQ, TD
 반납 확정 → 판정 반영 약 35초 = 재전달 대기 최대 약 30초 + 다시 처리 약 3~5초 (< 1분)
 작업자 1이 결과 커밋 뒤 ack 전에 멈췄다면, 작업자 2는 이미 "완료"임을 보고

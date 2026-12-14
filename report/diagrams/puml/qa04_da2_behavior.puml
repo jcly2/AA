@@ -25,38 +25,38 @@ participant ":앱푸시서버" as PUSH
 note over DEV
 t=0 통신 단절
 end note
-TM -> SC : 점검 주기 도래(200초 간격)
-SC -> PQ : 조회 요청(장치 ID, 최대 200초 뒤)
+TM -> SC : 점검 주기 도래(200초 간격)\nrunCheckCycle(cycleTime)
+SC -> PQ : 조회 요청(장치 ID, 최대 200초 뒤)\nqueryStatus(deviceId, deviceType, timeout)
 PQ -> DEV : 상태 조회
 PQ -> PQ : 대기 제한 2초 초과
-PQ --> SC : 조회 결과(시간 초과)
-SC -> JD : 시간 초과 통보
-JD -> ED : 무응답 1회 기록
-JD -> RQ : 의심 장치 등록(30초 간격 2회)
+PQ --> SC : 조회 결과(시간 초과)\nQueryResult
+SC -> JD : 시간 초과 통보\nnotifyTimeout(deviceId, queriedAt)
+JD -> ED : 무응답 1회 기록\nrecordCheckResult(deviceId, result, counts, checkedAt, leaseEpoch)
+JD -> RQ : 의심 장치 등록(30초 간격 2회)\nregisterRecheck(deviceId, interval, count)
 loop 재조회 2회 (30초 간격, 앞 조회의 대기 제한이 끝난 뒤부터 잼)
-RQ -> PQ : 조회 요청(장치 ID)
+RQ -> PQ : 조회 요청(장치 ID)\nqueryStatus(deviceId, deviceType, timeout)
 PQ -> DEV : 상태 조회
 alt 응답 없음 (단절이 이어짐)
 PQ -> PQ : 대기 제한 2초 초과
-PQ --> RQ : 조회 결과(시간 초과)
-RQ -> JD : 시간 초과 통보
-JD -> ED : 무응답 횟수 1 증가(3회째면 "통신 단절" 판정 기록)
+PQ --> RQ : 조회 결과(시간 초과)\nQueryResult
+RQ -> JD : 시간 초과 통보\nnotifyTimeout(deviceId, queriedAt)
+JD -> ED : 무응답 횟수 1 증가(3회째면 "통신 단절" 판정 기록)\nrecordCheckResult(deviceId, result, counts, checkedAt, leaseEpoch)\n(3회째) recordJudgement(deviceId, judgement, judgedAt, leaseEpoch)
 else 정상 응답 (순단이 끝남)
 DEV --> PQ : 상태 응답
-PQ --> RQ : 조회 결과(상태 응답)
-RQ -> JD : 상태 응답 통보
-JD -> ED : 무응답 횟수를 0으로 되돌림(단절로 판정하지 않음)
-JD -> RQ : 재조회 해제
+PQ --> RQ : 조회 결과(상태 응답)\nQueryResult
+RQ -> JD : 상태 응답 통보\nnotifyStatus(deviceId, status, respondedAt)
+JD -> ED : 무응답 횟수를 0으로 되돌림(단절로 판정하지 않음)\nrecordCheckResult(deviceId, result, counts, checkedAt, leaseEpoch)
+JD -> RQ : 재조회 해제\ncancelRecheck(deviceId)
 end
 end
 opt 연속 3회 무응답 (통신 단절 판정)
-JD -> TD : 대여소 단위 서비스 중지(예약 취소 포함)
+JD -> TD : 대여소 단위 서비스 중지(예약 취소 포함)\nchangeServiceStatus(dockIds, serviceStatus, judgedAt)
 note over TD
 판정 → 중지 반영 약 3초
 예약 취소는 같은 트랜잭션
 end note
 JD -> PUSH : 알림 발송 요청(관제: 통신 단절, 이용자: 예약 취소)
-JD -> RQ : 복구 감시 등록(60초 간격)
+JD -> RQ : 복구 감시 등록(60초 간격)\nregisterRecheck(deviceId, interval, count)
 end
 note over TM, PUSH
 탐지 최악 약 4.5분: 200초 + 30초 × 2 + 대기 2초 × 3 + 기록·중지·알림 약 5초

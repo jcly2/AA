@@ -25,23 +25,23 @@ note over DEV
 t=0 통신 단절
 end note
 loop 주기 1~3 (80초 간격, 첫 조회는 최대 80초 뒤)
-TM -> SC : 점검 주기 도래
-SC -> PQ : 조회 요청(장치 ID)
+TM -> SC : 점검 주기 도래\nrunCheckCycle(cycleTime)
+SC -> PQ : 조회 요청(장치 ID)\nqueryStatus(deviceId, deviceType, timeout)
 PQ -> DEV : 상태 조회
 alt 응답 없음 (단절이 이어짐)
 PQ -> PQ : 대기 제한 2초 초과
-PQ --> SC : 조회 결과(시간 초과)
-SC -> JD : 시간 초과 통보
-JD -> ED : 무응답 횟수 1 증가(3회째면 "통신 단절" 판정 기록)
+PQ --> SC : 조회 결과(시간 초과)\nQueryResult
+SC -> JD : 시간 초과 통보\nnotifyTimeout(deviceId, queriedAt)
+JD -> ED : 무응답 횟수 1 증가(3회째면 "통신 단절" 판정 기록)\nrecordCheckResult(deviceId, result, counts, checkedAt, leaseEpoch)\n(3회째) recordJudgement(deviceId, judgement, judgedAt, leaseEpoch)
 else 정상 응답 (순단이 끝남)
 DEV --> PQ : 상태 응답
-PQ --> SC : 조회 결과(상태 응답)
-SC -> JD : 상태 응답 통보
-JD -> ED : 무응답 횟수를 0으로 되돌림(단절로 판정하지 않음)
+PQ --> SC : 조회 결과(상태 응답)\nQueryResult
+SC -> JD : 상태 응답 통보\nnotifyStatus(deviceId, status, respondedAt)
+JD -> ED : 무응답 횟수를 0으로 되돌림(단절로 판정하지 않음)\nrecordCheckResult(deviceId, result, counts, checkedAt, leaseEpoch)
 end
 end
 opt 연속 3회 무응답 (통신 단절 판정)
-JD -> TD : 대여소 단위 서비스 중지(예약 취소 포함)
+JD -> TD : 대여소 단위 서비스 중지(예약 취소 포함)\nchangeServiceStatus(dockIds, serviceStatus, judgedAt)
 note over TD
 판정 → 중지 반영 약 3초
 예약 취소는 같은 트랜잭션

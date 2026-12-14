@@ -20,7 +20,7 @@ participant ":키오스크\n(대여소 장치)" as KS
 participant ":반납영상DAC\n(ReturnImageDAC)\n(각 노드)" as ID
 participant ":거래DAC\n(TransactionDAC)\n(각 노드)" as TD
 participant "<<external>>\n:앱 푸시 서버" as PUSH
-W1 -> TD : 대기 작업 가져가기(최대 50건, 소유 W1, lease 30초)
+W1 -> TD : 대기 작업 가져가기(최대 50건, 소유 W1, lease 30초)\nleaseInspectionJobs(workerId, maxCount, lease)
 TD --> W1 : 가져간 작업 목록(판정 작업 ID, 자전거 ID, 거치대 ID)
 W1 -> CM : 촬영 요청(거치대 ID)
 note over W1
@@ -28,12 +28,12 @@ note over W1
 (결과 커밋 전)
 end note
 loop 1초마다 (작업자 2의 가져가기)
-  W2 -> TD : 대기이거나 lease가 끝난 작업 가져가기(최대 50건)
+  W2 -> TD : 대기이거나 lease가 끝난 작업 가져가기(최대 50건)\nleaseInspectionJobs(workerId, maxCount, lease)
   TD --> W2 : 가져간 작업 목록
   note right of TD
   lease가 남은 작업 1의 행은 건너뛴다.
   lease 30초가 끝난 뒤의 가져가기에서
-  소유 W2, 버전 증가로 작업 1을 가져간다
+  소유를 W2로 바꿔 작업 1을 가져간다
   end note
 end
 note over W2
@@ -43,11 +43,11 @@ end note
 W2 -> CM : 촬영 요청(거치대 ID)
 CM --> W2 : 촬영 영상(JPEG)
 W2 -> W2 : 판정
-W2 -> ID : 영상 저장
-ID --> W2 : 저장 완료
+W2 -> ID : 영상 저장\nsaveImage(jobId, image)
+ID --> W2 : 저장 완료\nImageLocation
 alt 이상 없음
-  W2 -> TD : 판정 결과 조건부 갱신\n(대기 → 완료, 점검 중 → 대여 가능)
-  TD --> W2 : 커밋 완료
+  W2 -> TD : 판정 결과 조건부 갱신\n(대기 → 완료, 점검 중 → 대여 가능)\napplyInspectionResult(jobId, result, reason, imageLocation)
+  TD --> W2 : 커밋 완료\nApplyResult
   W2 -> KS : "대여 가능" 표시 요청 (UC-01 단계 10~11)
   KS --> W2 : 표시 결과
   note right of KS
@@ -55,13 +55,13 @@ alt 이상 없음
   ([대여소 현황]에는 반영되어 대여에는 지장 없음)
   end note
 else 정비 필요 또는 판정 불가
-  W2 -> TD : 판정 결과 조건부 갱신(대기 → 완료,\n점검 중 → 정비 필요·판정 불가, 알림 상태 "요청 전")
-  TD --> W2 : 커밋 완료
+  W2 -> TD : 판정 결과 조건부 갱신(대기 → 완료,\n점검 중 → 정비 필요·판정 불가, 알림 상태 "요청 전")\napplyInspectionResult(jobId, result, reason, imageLocation)
+  TD --> W2 : 커밋 완료\nApplyResult
   W2 -> KS : 정비 필요·판정 불가 표시 요청
   KS --> W2 : 표시 결과
   W2 -> PUSH : 정비 담당자 알림 발송 요청(알림 키: 판정 작업 ID)
   PUSH --> W2 : 접수 응답
-  W2 -> TD : 알림 상태 "요청 전" → "요청함"
+  W2 -> TD : 알림 상태 "요청 전" → "요청함"\nupdateNotificationState(jobId, notificationState)
   TD --> W2 : 커밋 완료
   note right of TD
   ack가 없으므로 "요청함" 전에 멈추면

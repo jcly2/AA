@@ -35,10 +35,10 @@ end note
 
 RD -> RT : 태그 인식 통보(거치대 ID, 자전거 ID,\n인식 시각, 통보 일련번호)
 activate RT
-RT -> TDB : 반납 처리 시작 조건부 갱신(진행 중인 대여 확인,\n최초 인식 시각·통보 일련번호 기록, 없음 → 반납 처리 중)
+RT -> TDB : 반납 처리 시작 조건부 갱신(진행 중인 대여 확인,\n최초 인식 시각·통보 일련번호 기록, 없음 → 반납 처리 중)\nstartReturn(bikeId, dockId, tagTime, noticeSeq, nodeId)
 RT -> LK : 잠금 명령(거치대 ID)
 LK --> RT : 잠금 결과(성공)
-RT -> TDB : 반납 확정 커밋(대여 정보·자전거 상태·\n대여소 현황·판정 작업)
+RT -> TDB : 반납 확정 커밋(대여 정보·자전거 상태·\n대여소 현황·판정 작업)\nconfirmReturn(rentalId, version, lockedAt, returnDockId)
 RT -> KS : 표시 요청(거치대 ID, 반납 확정)
 KS --> RT : 표시 결과(완료)
 note over RD, KS
@@ -47,10 +47,10 @@ note over RD, KS
 (목표 P95 2.5초, 최대 4초)
 end note
 note over RT, KS
-단계 8~9 앱 푸시 알림도 확정 커밋 뒤에 보내 반납 응답 시간에 들지 않는다
+단계 6~7 앱 푸시 알림도 확정 커밋 뒤에 보내 반납 응답 시간에 들지 않는다
 (앱 푸시 서버 연결은 QA-03에서 다룸)
 end note
-RT ->> MQ : 판정 요청(대여 ID, 자전거 ID, 거치대 ID)
+RT ->> MQ : 판정 요청\nenqueueJob(jobId, rentalId, bikeId, dockId)
 deactivate RT
-MQ ->> DM : 판정 작업 전달(대여 ID, 자전거 ID, 거치대 ID)
+MQ ->> DM : 판정 작업 전달(대여 ID, 자전거 ID, 거치대 ID)\n(브로커 메시지)
 @enduml

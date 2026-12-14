@@ -19,29 +19,32 @@ participant ":정산결제\n(SettleFees)\n(후속 처리 노드 1)" as W1
 participant ":정산결제\n(SettleFees)\n(후속 처리 노드 2)" as W2
 participant ":정산DAC\n(SettlementDAC)\n(각 노드)" as SDB
 participant ":결제대행시스템" as PG
-TM -> M : 주기 도래
-M -> SDB : 대상 조회(오래된 순)
-M -> W1 : 50건 배정(배정 목록에 기록)
-W1 -> SDB : 결제 기록 생성(승인 요청, 거래 고유번호 T1)
+TM -> M : 주기 도래\nrunSettlementCycle(cycleTime)
+M -> SDB : 대상 조회(오래된 순)\nlistSettlementTargets()
+M -> W1 : 50건 배정(배정 목록에 기록)\nassignTargets(targets)
+W1 -> SDB : 결제 기록 생성(승인 요청, 거래 고유번호 T1)\ncreatePayment(requestId, targetId, type, amount)
 W1 -> PG : 결제 승인 요청(빌링키, 금액, T1)
 destroy W1
 note over W1 : 작업자 1 중단
 M -> M : 작업자 1 heartbeat(1초 간격) 3회 응답 없음
 note over M : 중단 뒤 약 3초
 M -> M : 작업자 1 배정분 회수\n("승인 요청" 기록이 있는 건은 결과 조회만)
-M -> W2 : T1 결과 조회 배정
+M -> W2 : T1 결과 조회 배정\nassignResultCheck(txNo)
 W2 -> PG : 거래 결과 조회(T1)
 alt "승인"
   PG --> W2 : 승인
-  W2 -> SDB : 결제 기록 "승인", 정산 상태 "정산 완료"(한 트랜잭션)
-else "거래 없음"·"처리 중" 또는 응답 없음(10초)
+  W2 -> SDB : 결제 기록 "승인", 정산 상태 "정산 완료"(한 트랜잭션)\napplyPaymentResult(paymentId, result)\napplySettlementResult(rentalId, version, paymentResult)
+else "거래 없음"·"처리 중"
   PG --> W2 : 거래 없음 / 처리 중
-  W2 -> SDB : 결제 기록·정산 상태 "결제 확인 중"
-  note right of SDB : 다음 주기에 같은 T1로 다시 조회,\n"거래 없음"이면 유예 30분 뒤 실패 확정,\n1시간 안에 확정
+  W2 -> SDB : 결제 기록·정산 상태 "결제 확인 중"\napplyPaymentResult(paymentId, result)\napplySettlementResult(rentalId, version, paymentResult)
+else 응답 없음
+  W2 -> W2 : 10초 시간 초과(Timeout)
+  W2 -> SDB : 결제 기록·정산 상태 "결제 확인 중"\napplyPaymentResult(paymentId, result)\napplySettlementResult(rentalId, version, paymentResult)
+  note right of SDB : ("거래 없음"·"처리 중"과 응답 없음 모두)\n다음 주기에 같은 T1로 다시 조회,\n"거래 없음"이면 유예 30분 뒤 실패 확정,\n1시간 안에 확정
 else "실패"
   PG --> W2 : 실패
-  W2 -> SDB : 결제 기록 "실패", 정산 상태 "미결제 전환",\n[미결제 요금] 등록(한 트랜잭션)
+  W2 -> SDB : 결제 기록 "실패", 정산 상태 "미결제 전환",\n[미결제 요금] 등록(한 트랜잭션)\napplyPaymentResult(paymentId, result)\napplySettlementResult(rentalId, version, paymentResult)
 end
-W2 -> M : 처리 완료 보고(T1, 배정 목록에서 삭제)
+W2 -> M : 이번 배정 처리 종료 보고(T1, 배정 목록에서 삭제.\n"결제 확인 중"이면 확정이 아니라 다음 주기 재조회 대상으로 남음)\nreportAssignmentDone(txNo)
 note over W2, PG : 새 거래 고유번호로 다시 승인 요청하지 않음
 @enduml
