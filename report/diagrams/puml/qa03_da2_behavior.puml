@@ -18,6 +18,7 @@ participant ":정산마스터\n(SettlementMaster)\n(정산 마스터)" as M
 participant ":정산결제\n(SettleFees)\n(후속 처리 노드 1)" as W1
 participant ":정산결제\n(SettleFees)\n(후속 처리 노드 2)" as W2
 participant ":정산DAC\n(SettlementDAC)\n(각 노드)" as SDB
+participant ":거래DAC\n(TransactionDAC)\n(각 노드)" as TD
 participant "<<external>>\n:결제 대행 시스템" as PG
 participant "<<external>>\n:앱 푸시 서버" as PUSH
 TM -> M : 주기 도래\nrunSettlementCycle(cycleTime)
@@ -44,7 +45,10 @@ else 응답 없음
   note right of SDB : ("거래 없음"·"처리 중"과 응답 없음 모두)\n다음 주기에 같은 T1로 다시 조회,\n"거래 없음"이면 유예 30분 뒤 실패 확정,\n1시간 안에 확정
 else "실패"
   PG --> W2 : 실패
-  W2 -> SDB : 결제 기록 "실패", 정산 상태 "미결제 전환",\n[미결제 요금] 등록(한 트랜잭션)\napplyPaymentResult(paymentId, result)\napplySettlementResult(rentalId, version, paymentResult)
+  W2 -> SDB : 결제 기록 "실패", 정산 상태 "미결제 전환",\n[미결제 요금] 등록, 대여 제한 "반영 전"(한 트랜잭션)\napplyPaymentResult(paymentId, result)\napplySettlementResult(rentalId, version, paymentResult)
+  W2 -> TD : 대여 제한 표시 조건부 갱신\nupdateRestriction(userId, reason, restricted)
+  W2 -> SDB : 대여 제한 "반영함"\nmarkRestrictionApplied(userId)
+  note right of TD : 실패하거나 노드가 멈추면 다음 주기와\n매시간 대사가 "반영 전"을 다시 반영
   W2 -> PUSH : 알림 발송 요청(이용자, 결제 실패)
   PUSH --> W2 : 접수 응답
 end
