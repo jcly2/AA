@@ -436,7 +436,7 @@ Component·Interface 작성 기준
 통신 컴포넌트·Layer 규칙 [예제-F p136–155, p194–197]
 - 사용자 입력은 UI, 다른 노드에서 오는 입력은 FrontController, 다른 노드로 나가는 출력은 외부 노드별 Gateway, DB 접근은 DAC, OS·플랫폼 접근은 Wrapper가 맡는다.
 - UI는 상단, Gateway는 하단에 둔다. BL은 다른 노드와 직접 통신하지 않는다. 상향 통보는 Callback으로 한다.
-- Port 수는 Communication Path 수와 맞아야 한다. Provided·Required 방향은 Communication Path 방향과 일치해야 한다 [예제-F p224–240].
+- Port 수는 Communication Path 수와 맞아야 한다 [예제-F p136]. Provided·Required 방향은 Communication Path 방향과 일치해야 한다 [예제-F p224–240].
 - Operation은 하나의 기능만 하고, Provider 관점 이름을 쓴다(send·request 같은 Client 관점 이름은 부적합). Command 연산과 Event 연산을 구분하고, 비동기는 Callback 인자를 쓴다 [예제-F p243–252].
 
 Component List 표 양식: `Layer | Component | Component Responsibility | Provided Interfaces | Provided Interfaces 설명`
@@ -480,11 +480,11 @@ Component List 표 양식: `Layer | Component | Component Responsibility | Provi
 추가 규칙
 - Node stereotype 예: «application server», «mobile device», «embedded device». Execution environment 예: «OS», «database system», «web server», «web browser». 노드 속성은 tag로 적을 수 있다 [Final p53–55].
 - 외부 노드는 «external system»·«external device»로 표기하고 multiplicity를 적는다. **모든 communication path에 protocol**을 표기한다 [Final p95].
-- 서버가 1대뿐이면 down 시 대책이 있어야 한다. Load balancer는 같은 서비스를 하는 backend가 여럿일 때만 쓰고, primary가 1대면 primary + standby로 충분하다 [예제-F p115, p122–123].
+- 서버가 1대뿐이면 down 시 대책이 있어야 한다. Load balancer는 같은 서비스를 하는 backend가 여럿일 때만 쓰고, primary가 1대면 primary + standby로 충분하다 [예제-F p115, p122–123]. 노드를 모두 Primary로 두고 LB로 나누기만 하면 Recoverability가 없다. 장애 노드를 빼는 것과 Spare가 넘겨받는 것은 다르다 [예제-F p122].
 
 **5.3.2 Deployment Specification**
-- Infrastructure model에 표시된 **각 노드별로** `Name | Description | Deployed BL Components` [양식 p30]
-- Description: 노드가 기능·QA 측면에서 하는 **역할**을 구체적으로. 복수 multiplicity면 **각 instance 역할**과 **그렇게 구성한 근거** [양식 p30; Final p97]
+- Infrastructure model에 표시된 **각 노드별로** `Name | Description | Deployed BL Components` [양식 p30–31]
+- Description: 노드가 기능·QA 측면에서 하는 **역할**을 구체적으로. 복수 multiplicity면 **각 instance 역할**과 **그렇게 구성한 근거** [양식 p31; Final p97]
 - Deployed BL Components: 해당 노드에 배치되는 business logic 컴포넌트. **Structure View의 business logic layer 컴포넌트와 일치** [양식 p31]
 
 | Name | Deployed BL Components(예시) |
@@ -522,7 +522,7 @@ Component List 표 양식: `Layer | Component | Component Responsibility | Provi
 | Message 인자 | Interface 연산 인자 | 같은 인자 | 양식 p28 |
 | `<<include>>` | Interaction Use | include 관계를 Sequence에서 Interaction Use로 | 양식 p28 |
 | Dependency | Message 방향 | 같은 방향 | Final p46 |
-| Sequence의 lifeline | Deployment Node | 배치 대상 노드 일치 | 양식 p28 |
+| Sequence의 lifeline | Deployment Node | 배치 대상 노드 일치 | 양식 p27 |
 | External Interface·Association | Communication Path | 존재·방향·Protocol·multiplicity | 양식 p29 |
 | Comm. Path | 메시지 전송 | 메시지가 오가는 곳에만 경로 존재 | 양식 p29 |
 | «execution environment» | Protocol | 프로토콜에 맞는 실행 환경 | 양식 p30 |

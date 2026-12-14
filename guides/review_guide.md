@@ -2,7 +2,7 @@
 
 공공자전거 대여 시스템 소프트웨어 아키텍처 명세(2026 AA 인증과제)를 리뷰할 때 쓰는 기준이다. 리뷰어(사람 또는 AI)는 리뷰를 시작하기 전에 이 문서를 먼저 읽는다.
 
-- 작성일: 2026-12-01 (2026-12-06 개정: 4장 Design Decision 체크리스트 3.6절, 전 장 공통 리뷰 판정 원칙 3.0.2절, Final 피드백 패턴 P22~P28 및 제출본 대조 근거 보완 / 2026-12-09 개정: QA-04·05 Design Decision 리뷰 기준을 3.0.2·3.6·3.6.1절에 추가 / 2026-12-10 개정: 5장 리뷰 기준(Module View 표기, 명명, Interface·Operation, Component List, Sequence·Deployment 일관성)을 8.2·8.3절에, 5장 결정을 7절에 추가 / 2026-12-11 개정: 장별 컴포넌트 이름 표기(3장 한글, 4장 "한글 (영문)", 5장 영문)를 3.6절·7절·8.3절에 추가 / 2026-12-11 개정: 5장 Behavior·Deployment 작성 방법 대조 기준(driver UC 전체 realization, 브로커·외부 message 인자, 노드 밖 lifeline, 인스턴스 역할 표기, 동시 연결 수, 실행 환경 QA 근거, Specification의 BL·외부 노드 QA 역할)을 8.2·8.3절에, 제출 docx 장 재구성 시 주의점을 6절에, Deployed BL 영문 결정을 7절에 추가)
+- 작성일: 2026-12-01 (2026-12-06 개정: 4장 Design Decision 체크리스트 3.6절, 전 장 공통 리뷰 판정 원칙 3.0.2절, Final 피드백 패턴 P22~P28 및 제출본 대조 근거 보완 / 2026-12-09 개정: QA-04·05 Design Decision 리뷰 기준을 3.0.2·3.6·3.6.1절에 추가 / 2026-12-10 개정: 5장 리뷰 기준(Module View 표기, 명명, Interface·Operation, Component List, Sequence·Deployment 일관성)을 8.2·8.3절에, 5장 결정을 7절에 추가 / 2026-12-11 개정: 장별 컴포넌트 이름 표기(3장 한글, 4장 "한글 (영문)", 5장 영문)를 3.6절·7절·8.3절에 추가 / 2026-12-11 개정: 5장 Behavior·Deployment 작성 방법 대조 기준(driver UC 전체 realization, 브로커·외부 message 인자, 노드 밖 lifeline, 인스턴스 역할 표기, 동시 연결 수, 실행 환경 QA 근거, Specification의 BL·외부 노드 QA 역할)을 8.2·8.3절에, 제출 docx 장 재구성 시 주의점을 6절에, Deployed BL 영문 결정을 7절에 추가 / 2026-12-14 개정: Final 피드백 예제 대조로 빠진 기준(정확성 저해 요인 4분류, Fault 유형별 탐지 Tactic, Tactic·개념 목적 구분, Layer 구성·Nested·Skipping·Sidecar, UI 컴포넌트, 패턴별 확인, ADP·Fan-in, 인터페이스 병합, Sequence의 public/private·alt·OCP·성능 반영)을 8.1·8.2절에 추가, Façade 규칙을 예제 p174–175대로 바로잡고 Pre/Post-condition 형식을 양식 분석 문서 9절 ①에 맞춤)
 - 적용 범위: 1~3장(1차 평가)은 3~7절, 4~6장(2차 평가)은 3.0의 A14~A19, 3.0.1 중 해당 장에 적용되는 공통 항목, 3.0.2, 3.5~3.6, 4절(P22~P28), 5절(M6~M16), 8절
 - 양식의 장별 작성 규칙은 `guides/report-template-analysis.md`에 있다. 이 문서는 그 규칙을 **리뷰 관점의 점검 항목**으로 바꾸고, 평가 피드백 패턴, 멘토 코멘트, 이 과제에서 내린 결정을 더한 것이다.
 
@@ -166,7 +166,8 @@
 - [ ] 첫 단계의 입력이 들어와도 UC를 시작하지 않는 **타당한(사용자도 수긍할) 조건**이다.
 - [ ] **첫 단계 시점에 판정할 수 있는** 조건이다(UC 수행 도중에 판정하는 것은 대안·예외 흐름으로).
 - [ ] 우리 시스템의 설계로 막을 수 있는 상황(예: 메모리 부족)은 선행 조건이 아니다.
-- [ ] 형식: `조건N(이름): 설명, 미충족 시 시스템 동작`
+- [ ] 형식: `조건N(이름): 설명`. 조건 칸에는 상태만 쓰고, 미충족 시 시스템 동작(action)은 대안·예외 흐름에 쓴다. 양식의 "미충족시 시스템동작설명"과 다르게 Interim 강의 기준을 따른다(양식 분석 문서 9절 ①) [Interim p66, p113].
+- [ ] Post-condition도 같다. 시스템 상태 변화만 쓰고 action(알림 발송 등)은 쓰지 않는다.
 - [ ] 늘 참인 조건(예: 장치 400만 대에 "점검할 장치가 있다")은 의미가 없으므로 "없음"으로 쓴다.
 
 **Flow of Events**
@@ -520,7 +521,23 @@ QA-01 Design Decision을 기준 사례로 삼는다. 다른 QA 절도 아래 형
   - 성능: 입력 → 처리 → 출력 경로 중 **병목**과 부족한 자원은 무엇인가
   - 가용성: 탐지 대상(Source), Fault 유형(Stimulus), 탐지·복구 결과(Response), 속도(Measure)가 각각 무엇이고 왜 어려운가
   - 변경용이성: 변경 항목(Stimulus)과 반영 시점(개발 시점인지 실행 시점인지)은 무엇이고 왜 어려운가
-  - 정확성: 정확성을 저해하는 요인(데이터 부족·노이즈, 계산 로직)은 무엇인가
+  - 정확성: 정확성을 저해하는 요인은 무엇인가. 입력 데이터 쪽(① 데이터 부족·불완전, ② 데이터 부정확)과 처리·추론 쪽(③ 적합한 처리 로직의 부재·한계, ④ 추론의 불확실성)으로 나눠 본다 [예제-F p16–17]
+  - 가용성의 탐지·복구 **속도**는 결국 성능 문제다(Control resource demand: 탐지 주기·대상 우선순위 / Manage resources: 탐지·복구 전용 서버, 기초 데이터 cache). 탐지 **정확도**는 탐지 기법 선택 문제다 [예제-F p15]
+- **장애 탐지 기법은 대상과 Fault 유형으로 고른다** [예제-F p59–60]. 대상(노드 HW·OS / Application 컴포넌트)과 유형은 QAS의 Source·Stimulus로 정한다.
+
+  | Fault 유형 | Tactic |
+  | --- | --- |
+  | Crash | Ping/echo, Heartbeat (Liveness) |
+  | Omission, Incorrect timing | Timeout, Sequence number, Timestamp |
+  | Incorrect response | Condition monitoring, Exception detection, Sanity checking, Voting |
+
+  Incorrect response를 탐지해야 하는데 Ping/echo·Heartbeat만 쓰면 부족하다.
+- **비슷한 Tactic·개념을 목적으로 구분한다.** 이름이 비슷하다고 같은 문제를 푸는 대안으로 비교하지 않는다.
+  - Introduce concurrency(서로 다른 작업을 병렬로, task parallelism, blocking 시간 감소, Pipe-and-filter) vs Maintain multiple copies of computation(같은 작업을 다른 데이터에, data parallelism, 자원 경합 감소, LB·Master-slave) [예제-F p48]
+  - Replication(동시 접근 경합 감소) vs Cache(접근 속도 향상, 무엇을 cache할지 결정) [예제-F p50]
+  - Layer는 Structure View, Tier는 Infrastructure View(2-tier, 3-tier), MSA는 Deployment View(노드마다 artifact 하나, DB 공유 없음) [예제-F p52–54]
+  - Load Balancer(네트워크 패킷 라우팅으로 부하 분산) vs Service Broker·Dispatcher(요청에 맞는 서버를 골라 전달하고 결과를 그대로 돌려줌) vs Message Broker(Pub-Sub, 메시지별 구독자에게 전달) [예제-F p56]
+  - LB로 모든 노드를 Primary로 쓰는 것과 Redundancy(Primary + Spare)는 다르다. 장애 노드를 빼기만 하면 Recoverability가 없다 [예제-F p122]
 - **후보안은 같은 문제, 같은 수준, 같은 View로 비교한다.**
   - 목적이 다른 패턴끼리 비교하지 않는다(Adapter는 구조 패턴, Abstract Factory는 생성 패턴).
   - 탐지 수준을 맞춘다. 프로세스 crash를 탐지해야 하는데 노드 수준의 Ping/Echo를 쓰면 불일치다.
@@ -552,7 +569,17 @@ QA-01 Design Decision을 기준 사례로 삼는다. 다른 QA 절도 아래 형
 - **Interface** [Final p39–41]: ISP를 지킨다(장치·Client별로 분리. 한 인터페이스의 일부 operation만 쓰는 Client가 있으면 나눈다). 이름은 제공 기능의 명세이고 구현·호출자(Client)에 독립적이다(암시하면 DIP·OCP 위반). 이름이 같은 인터페이스는 기능도 같아야 하고, operation set이 같은 인터페이스들은 하나로 합친다(IMonitor 예).
 - **Operation** [Final p42]: 이름이 기능 전체를 결과 중심으로 나타내고(outcome-revealing, implementation free), 여러 인터페이스에서 같은 기능은 같은 이름이다. 인자·반환 타입이 있고 구현이 아니라 명세(데이터 추상화)다.
 - **컴포넌트 설계 평가** [Final p36]: UC·QA를 충족하는 컴포넌트가 모두 있고 책임이 명확하다. 규모(너무 작으면 Shotgun surgery, 너무 크면 낮은 응집·강한 결합), 응집도(기능 하나·변경 요인 하나), 결합도(강한 incoming은 ripple effect, 강한 outgoing은 독립성 약화), Component/Port Multiplicity(성능·가용성), 노드 간 통신의 Protocol 표현과 Deployment View 일관성을 본다.
-- **Façade를 남용하지 않는다.** 메시지 하나를 여러 컴포넌트에 나눠 보내는 것은 Façade가 아니다.
+- **Façade를 남용하지 않는다.** 메시지 하나를 받아 여러 컴포넌트에 나눠 보내면 Façade다. 받은 메시지를 한 컴포넌트에 그대로 넘기기만 하면 Façade가 아니다(Front Controller와 구분) [예제-F p174–175].
+  - 표준 구성 [예제-F p143]: 상단(UI: 사용자 입출력 / SI: 외부 시스템·장치 요청의 공통 처리), 중간(Business logic), 하단(Data·외부 장치·외부 시스템·내부 플랫폼 접근), Sidecar(다른 Layer가 공통으로 쓰는 utility·platform service) [예제-F p156–157].
+  - 컴포넌트는 자기 Layer 역할만 한다(SRP). Layer 안에 컴포넌트가 많으면 하위 Layer로 나눈다(Nested layering) [예제-F p142, p152].
+  - Layer skipping을 허용하는지(Strict layering / Layer bridging)를 정하고 그림이 그 규칙을 따른다. 아래 Layer가 위로 알려야 하면 역방향 의존 대신 Callback 등록 인터페이스를 둔다(비동기 결과 통보도 Callback) [예제-F p142, p154–155].
+- **UI 컴포넌트** [예제-F p165–166]: 사용자 입출력만 구현한다. MVC·MVP·MVVM에서 Model은 BL이다. Model이 바뀌면 같은 프로세스 안은 Observer, 다른 프로세스는 Pub-Sub으로 UI에 알린다. UI Port는 Context Diagram의 External Interface와 맞추고, 인터페이스는 화면별로 둔다.
+- **패턴별 확인** [예제-F p181–190]
+  - Master-slave: 의도(성능 = data parallelism, 가용성 = routing, 정확성 = voting)를 밝히고 그에 맞게 나누고 합친다.
+  - Pipe-and-filter: Filter는 독립적으로 동시에 돌고, Filter를 부르는 message는 비동기다.
+  - Pub-Sub: Publisher와 Subscriber 사이에 EventBus 컴포넌트를 두고 IPublish·ISubscribe 인터페이스로 잇는다.
+- **결합도** [예제-F p210–215]: 컴포넌트 의존 그래프에 순환이 없다(ADP, 직접·간접 양방향 통신 금지). High fan-out은 분할·병합·Façade로, High fan-in(ripple effect)은 너무 잘게 나뉜 Client 통합이나 낮은 응집도인 자신 분할로 줄인다.
+- **인터페이스 병합** [예제-F p238–239]: 한 컴포넌트가 인터페이스를 여러 개 제공하면 Client가 다를 수 있는지 본다. Client가 다를 수 있으면 나누고(Port 2개), 같은 Client가 함께 쓰면 하나로 합친다(Port 1개).
 - **Structure**: SW 컴포넌트가 배치되는 노드마다 구조도(Simplified/Strict)와 Component List가 있다(범위 밖 노드는 7절 "5장 범위" 결정을 따른다). Structure View는 SEI Module View에 대응하므로 UML component type으로 그리고, Layer는 «layer» package, Layer 의존은 점선 화살표(Depends-on), 노드 밖 요소는 경계 인터페이스로만 둔다 [Final p9, p14]. Strict 버전은 Port와 통신 stereotype(노드 밖 Port는 Protocol과 상대 수 `[n]`, 노드 안 Port는 «call»). 그림 제목이나 본문에 노드 대수(Multiplicity)와 그 근거(처리량·가용성)가 있다. 본문에 적은 기법이 그림에 보여야 한다.
 - **설계 기법 이름**: 본문의 Tactic 이름은 강의 `4.Architectural Tactics.pdf`에 있는 이름만 쓴다(예: Exception detection: Timeout, Reconfiguration, Retry, Time stamp, Increase Resources, Limit Event Response, Introduce Concurrency, Manage Sampling Rate, Removal from service, Ping/Echo, Interlock, Rollback). 강의에 없는 이름은 지적한다.
 - **Component List** [Final p92–93]: 열은 `Layer | Component | Component Responsibility | Provided Interfaces | Provided Interfaces 설명`이고, 제공 인터페이스가 여러 개면 앞 세 칸을 비운 줄로 잇는다. 설명 칸에 기능 설명과 operation(`· operation(인자): 반환`)이 있다(7절 결정). 그림의 컴포넌트·인터페이스와 표의 행이 빠짐없이 같다. 복합 컴포넌트 안의 부품 인터페이스도 "부품 ○○이 제공, 안에서만 씀"으로 적는다.
@@ -568,6 +595,10 @@ QA-01 Design Decision을 기준 사례로 삼는다. 다른 QA 절도 아래 형
   - 상대 노드가 N개면 LB, Broker 같은 선택 장치를 설계한다. 단, Primary가 1대인데 LB를 두면 지적받는다.
   - «execution environment»는 Protocol과 맞아야 한다(HTTP(S)면 Web Server).
   - 서버가 1대뿐이면 다운 시 대책을 적는다.
+  - **message와 operation 공개 범위** [예제-F p272]: 다른 컴포넌트에서 받는 message는 public operation(인터페이스에 있어야 함), self message는 private operation이다.
+  - **alt는 operand 하나만 실행된다** [예제-F p264–266]. 둘 다 일어날 수 있는 동작을 alt로 묶지 않는다. guard는 분기 전에 판단할 수 있어야 한다.
+  - **OCP** [예제-F p281–282]: 상대 외부 시스템·장치에 따라 if/else로 분기하는 동작은 OCP 위반이다. 상대별 Port를 두고 구성 시점에 매핑을 주입(DI)한다.
+  - **성능 반영** [예제-F p285–292]: sync vs async, polling vs event, 병렬화(data = Master-slave, task = Pipe-and-filter), loop 안의 반복 호출은 aggregate operation으로, 같은 상대에게 연달아 하는 호출은 high-level(Façade) operation으로, 비싼 호출은 cache로 줄인다. 4장에서 고른 성능 기법이 Sequence에 보여야 한다.
   - Comm. Path의 Protocol·방향은 Gateway port의 Protocol, Provided·Required 인터페이스와 일관되어야 한다.
   - 노드 이름과 역할(Primary, Hot/Warm/Cold Spare 등)을 쓰고, Spec의 BL 컴포넌트가 Structure와 같아야 한다.
   - 노드 안의 «artifact»는 그 노드 Structure View의 컴포넌트와 1:1로 같다(FC·GW·DAC 포함). 범위 밖이라 Structure View가 없는 노드는 아티팩트 없이 그 사실을 표시한다.
